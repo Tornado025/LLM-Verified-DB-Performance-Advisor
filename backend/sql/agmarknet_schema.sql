@@ -36,7 +36,9 @@ CREATE TABLE IF NOT EXISTS agm_price (
     UNIQUE (market_id, commodity_id, variety, grade, arrival_date)
 );
 
--- Staging table for COPY from the downloaded CSV (raw API strings).
+-- Staging table for COPY from the downloaded CSV (raw API strings). The first
+-- eleven columns follow the CSV order; stage_id preserves file order and
+-- src_part names the source part, so every rejected row can be traced back.
 CREATE UNLOGGED TABLE IF NOT EXISTS agm_stage (
     arrival_date   text,
     commodity      text,
@@ -48,5 +50,16 @@ CREATE UNLOGGED TABLE IF NOT EXISTS agm_stage (
     min_price      text,
     modal_price    text,
     state          text,
-    variety        text
+    variety        text,
+    stage_id       bigserial,
+    src_part       text
+);
+
+-- Rows the loader did not put into agm_price, with the reason. Kept in the
+-- database so data-quality numbers in the paper can be re-derived.
+CREATE TABLE IF NOT EXISTS agm_reject (
+    stage_id  bigint,
+    src_part  text,
+    reason    text NOT NULL,
+    raw       jsonb NOT NULL
 );

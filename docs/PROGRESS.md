@@ -1695,3 +1695,26 @@ Agmarknet (M5, not in this commit): the offset-paged download is incomplete
 because the API's row order is unstable between calls (262,938 cross-page
 duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
 (district x commodity, each checked against its total) is running.
+
+## 2026-12-07 M5 — complete Agmarknet download, agm_golden reloaded
+
+- `scripts/agmarknet_download_partitioned.py` (district x commodity code, 3,350
+  partitions): a single response where the partition fits in 5,000 rows,
+  otherwise sorted paging with repeated passes until distinct rows reach the
+  partition total. Every partition finished with rows = total and no
+  duplicates inside a response.
+- Server faults seen and handled: spells of HTTP 504 / read timeouts (retries
+  now back off up to 5 min; a partition that still fails is set aside for the
+  next run), and replies with total 0 for partitions and one district (Bidar)
+  that have rows (zero totals are now re-asked before being trusted, and
+  re-fetched on resume). 14 partitions and the Bidar district total were hit
+  and re-fetched.
+- Coverage: state total 4,049,619 = sum of the 44 district totals; partitions
+  hold 4,049,601 rows; 18 rows unaccounted (1-4 in each of 12 districts).
+- `agmarknet_load.py --data-dir ~/data/agmarknet/Karnataka_partitioned
+  --replace`: 4,049,601 staged, 4,048,055 loaded into agm_price, 1,546
+  rejected as natural-key duplicates (1,054 exact, 492 with conflicting
+  prices; the offset-paged copy had 263,960). 430 markets, 202 commodities,
+  44 districts, 2001-01-10 to 2026-12-05; accounting_ok. Report:
+  experiments/results/agmarknet_load_agm_golden.json.
+

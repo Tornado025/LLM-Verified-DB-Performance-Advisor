@@ -12,7 +12,7 @@ becomes necessary. Status values: `todo`, `in progress`, `done (commit)`,
 | M2 | Claims and race statistics: "verifies" wording, limitations, pre-set race divisor, defence paragraph | done (commit) |
 | M3 | Unbiased speedups: confirmation run of the race winner on a fresh copy | done (commit) |
 | M4 | RQ2 ground truth: planted effects of known size, guard verdicts scored against them | todo |
-| M5 | Agmarknet data: profile, full Karnataka download, loader into `agm_golden` | in progress (re-download) |
+| M5 | Agmarknet data: profile, full Karnataka download, loader into `agm_golden` | done (commit) |
 | M6 | Agmarknet feasibility benchmark (5 queries) and the expand / limited / stop decision | todo |
 | M7 | Agmarknet as a second domain (only if M6 says expand) | todo |
 | M8 | Real LLM providers: Gemini (code done), Ollama open model, smoke runs | in progress |
@@ -79,8 +79,11 @@ check of the RQ2 simulation rather than a replacement for it.
   is unstable between calls, so it holds 262,938 cross-page duplicates and misses
   about as many source rows (3,786,681 distinct of 4,049,619). The complete copy
   comes from `scripts/agmarknet_download_partitioned.py` (district x commodity
-  partitions, each checked against its own total). `agm_golden` must be reloaded
-  from it before M6.
+  partitions, each checked against its own total). Result (2026-12-07): all 3,350
+  partitions complete with no duplicates; district totals sum to the state total
+  (4,049,619); partitions hold 4,049,601 rows, so 18 rows (1-4 in each of 12
+  districts) are unaccounted, most likely commodity codes the seed download
+  never saw.
 - Loader (`scripts/agmarknet_load.py`): staged COPY, rejects with reasons,
   natural-key deduplication, `agm_golden` template.
 - Acceptance: the profile and load reports in `experiments/results/`; staged

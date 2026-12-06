@@ -10,10 +10,13 @@ already on disk are skipped, so an interrupted run resumes where it stopped.
 Large data must stay outside OneDrive (project rule); the default is
 ~/data/agmarknet, overridable with AGMARKNET_DATA_DIR or --out-dir.
 
-Caveat recorded in the manifest: the API pages by offset over a live dataset.
-If the source adds rows during a long download, page boundaries can shift and
-rows can be duplicated or missed. The loader deduplicates on the natural key,
-and the manifest's total is compared with the loaded count.
+Known defect, measured 2026-12-06: the API does not return rows in a stable
+order between calls, so offset paging duplicates some rows and misses others
+(Karnataka: 262,938 cross-page duplicates, about 6.5% of the total, with the
+same number of source rows never fetched). Deduplication removes the
+duplicates but cannot recover the missed rows. Use this script only for a
+quick profile; for a complete copy use `agmarknet_download_partitioned.py`,
+which partitions by district and commodity and checks every partition's total.
 """
 
 from __future__ import annotations

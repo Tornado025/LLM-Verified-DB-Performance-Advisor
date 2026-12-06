@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "database": "agm_golden",
+    "state": "Karnataka",
+    "resource_id": "35985678-0d79-46b4-9ed6-6f13308a1d24",
+    "source_updated": "2026-12-05T23:34:47Z",
+    "licence": "Government Open Data Licence - India (GODL)",
+    "manifest_total_at_start": 4049619,
+    "manifest_rows_downloaded": 4049601,
+    "parts_loaded": 3350,
+    "parts_in_manifest": 3350,
+    "partial_load": false,
+    "created_at": "2026-12-06T20:48:15.425925+00:00",
+    "seconds": 155.59638154599816,
+    "timings": {
+      "copy_seconds": 17.705451764995814,
+      "normalize_seconds": 136.2067787670021,
+      "vacuum_analyze_seconds": 0.5000706450009602
+    }
+  },
+  "staged_rows": 4049601,
+  "rows": {
+    "agm_price": 4048055,
+    "agm_market": 430,
+    "agm_commodity": 202,
+    "districts": 44,
+    "rejected": 1546
+  },
+  "rejects_by_reason": {
+    "duplicate_conflict": 492,
+    "duplicate_exact": 1054
+  },
+  "date_range": [
+    "2001-01-10",
+    "2026-12-05"
+  ],
+  "rows_by_year": {
+    "2001": 266,
+    "2002": 94658,
+    "2003": 115269,
+    "2004": 95931,
+    "2005": 112978,
+    "2006": 119959,
+    "2007": 128961,
+    "2008": 154967,
+    "2009": 153804,
+    "2010": 179098,
+    "2011": 186530,
+    "2012": 207766,
+    "2013": 145913,
+    "2014": 155178,
+    "2015": 184349,
+    "2016": 176179,
+    "2017": 183715,
+    "2018": 196041,
+    "2019": 185950,
+    "2020": 216003,
+    "2021": 181115,
+    "2022": 186445,
+    "2023": 174784,
+    "2024": 150876,
+    "2025": 105746,
+    "2026": 255574
+  },
+  "kept_with_quality_flags": {
+    "min_gt_max": 410,
+    "modal_outside_min_max": 3490,
+    "modal_zero": 0,
+    "min_or_max_missing": 0
+  },
+  "sizes_bytes": {
+    "database": 783727639,
+    "agm_price_total": 774406144,
+    "agm_price_heap": 367738880
+  },
+  "commodity_codes_with_several_names": [
+    {
+      "commodity_code": "14",
+      "names": [
+        "Sunflower",
+        "Sunflower/Sunflower Seed"
+      ]
+    },
+    {
+      "commodity_code": "165",
+      "names": [
+        "Green Avare (W)",
+        "Green Avare(W)"
+      ]
+    },
+    {
+      "commodity_code": "172",
+      "names": [
+        "Mango (Raw-Ripe)",
+        "Mango(Raw-Ripe)"
+      ]
+    },
+    {
+      "commodity_code": "182",
+      "names": [
+        "Jack Fruit",
+        "Jack Fruit(Ripe)"
+      ]
+    },
+    {
+      "commodity_code": "2",
+      "names": [
+        "Paddy(Common)",
+        "Paddy(Dhan)(Common)"
+      ]
+    },
+    {
+      "commodity_code": "260",
+      "names": [
+        "Arhar Dal(Tur Dal)",
+        "Red gram split/Arhar dal/Tur dal"
+      ]
+    },
+    {
+      "commodity_code": "263",
+      "names": [
+        "Bengal Gram Dal (Chana Dal)",
+        "Bengal Gram Dal(Chana Dal)"
+      ]
+    },
+    {
+      "commodity_code": "264",
+      "names": [
+        "Black Gram Dal (Urd Dal)",
+        "Black Gram Dal(Urd Dal)"
+      ]
+    },
+    {
+      "commodity_code": "265",
+      "names": [
+        "Green Gram Dal (Moong Dal)",
+        "Green Gram Dal(Moong Dal)"
+      ]
+    },
+    {
+      "commodity_code": "29",
+      "names": [
+        "Barley (Jau)",
+        "Barley(Jau)"
+      ]
+    },
+    {
+      "commodity_code": "296",
+      "names": [
+        "Elephant Yam (Suran)",
+        "Elephant Yam(Suran)/Amorphophallus"
+      ]
+    },
+    {
+      "commodity_code": "30",
+      "names": [
+        "Ragi (Finger Millet)",
+        "Ragi(Finger Millet)"
+      ]
+    },
+    {
+      "commodity_code": "49",
+      "names": [
+        "Arhar (Tur/Red Gram)(Whole)",
+        "Arhar(Tur/Red Gram)(Whole)",
+        "Red gram/Arhar/Tur(whole)"
+      ]
+    },
+    {
+      "commodity_code": "8",
+      "names": [
+        "Black Gram (Urd Beans)(Whole)",
+        "Black Gram(Urd Beans)(Whole)"
+      ]
+    },
+    {
+      "commodity_code": "9",
+      "names": [
+        "Green Gram (Moong)(Whole)",
+        "Green Gram(Moong)(Whole)"
+      ]
+    },
+    {
+      "commodity_code": "92",
+      "names": [
+        "Cowpea (Lobia/Karamani)",
+        "Cowpea(Lobia/Karamani)"
+      ]
+    },
+    {
+      "commodity_code": "98",
+      "names": [
+        "Niger Seed (Ramtil)",
+        "Niger Seed(Ramtil)"
+      ]
+    }
+  ],
+  "accounting_ok": true
+}
