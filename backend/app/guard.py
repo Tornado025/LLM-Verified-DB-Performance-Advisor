@@ -18,6 +18,7 @@ import logging
 import math
 import tempfile
 import time
+import zlib
 from collections import Counter
 from collections.abc import Callable
 from contextlib import AbstractContextManager, ExitStack
@@ -30,6 +31,7 @@ from scipy.stats import norm
 from app.cancel import check_cancelled
 from app.config import Settings
 from app.errors import BadRequest
+from app.measure import a_first
 from app.models import Candidate, GuardResult
 from app.sandbox import clone_pair
 from app.shapes import ORDER_TXNS
@@ -183,9 +185,9 @@ def _prepare_pair(pair, profile, seed: int) -> dict[str, dict]:
     return {"a": prepare_clone(pair.a, profile, seed), "b": prepare_clone(pair.b, profile, seed)}
 
 
-def _run_paired_block(pair, schedule, index: int, workers: int, warm: bool):
-    """Run one counterbalanced A/B block; even blocks start with A, odd with B."""
-    order = (pair.a, pair.b) if index % 2 == 0 else (pair.b, pair.a)
+def _run_paired_block(pair, schedule, starts_a: bool, workers: int, warm: bool):
+    """Run one A/B block in the given arm order (see `measure.a_first`)."""
+    order = (pair.a, pair.b) if starts_a else (pair.b, pair.a)
     results = {}
     for position, dbname in enumerate(order):
         if position:
@@ -243,8 +245,9 @@ def _guard_custom_profile(
                 schedule = build_schedule(
                     profile, settings.block_seconds, seed + index, settings.base_rate_tps, pools
                 )
+                starts_a = a_first(seed, zlib.crc32(profile_name.encode()), index)
                 result_a, result_b = _run_paired_block(
-                    pair, schedule, index, settings.workers, warm=fresh
+                    pair, schedule, starts_a, settings.workers, warm=fresh
                 )
             # The fresh pair is dropped here, before the analysis of its block.
 
@@ -252,6 +255,7 @@ def _guard_custom_profile(
             block_record: dict[str, Any] = {
                 "index": index,
                 "seed": seed + index,
+                "order": ["a", "b"] if starts_a else ["b", "a"],
                 "scheduled": len(schedule),
                 "valid": valid,
                 "a_metadata": result_a.metadata,
@@ -416,6 +420,7 @@ def _guard_custom_profile(
 def _guard_ch_profile(
     pair,
     profile_name: str,
+    seed: int,
     settings: Settings,
     tests: dict[str, SequentialTest],
     progress: Callable[[dict], None] | None,
@@ -437,7 +442,8 @@ def _guard_ch_profile(
         block_started = time.perf_counter()
         with tempfile.TemporaryDirectory(prefix="dpa_guard_ch_", dir=root) as folder:
             out_a, out_b = Path(folder) / "a", Path(folder) / "b"
-            if index % 2 == 0:
+            starts_a = a_first(seed, zlib.crc32(profile_name.encode()), index)
+            if starts_a:
                 run_a = benchbase.run_profile(pair.a, profile_name, out_a, settings.block_seconds)
                 time.sleep(1)
                 run_b = benchbase.run_profile(pair.b, profile_name, out_b, settings.block_seconds)
@@ -501,6 +507,7 @@ def _guard_ch_profile(
         blocks.append(
             {
                 "index": index,
+                "order": ["a", "b"] if starts_a else ["b", "a"],
                 "transactions": transactions,
                 "valid": True,
                 "seconds": time.perf_counter() - block_started,
@@ -638,7 +645,7 @@ def run_guard(
             # workload. The result records clone_mode so this stays visible.
             with clone_pair(candidate, settings, template="qc_ch_golden") as pair:
                 result, failure, should_stop = _guard_ch_profile(
-                    pair, profile_name, settings, tests, progress, started
+                    pair, profile_name, seed, settings, tests, progress, started
                 )
         results[profile_name] = result
         if failure:

@@ -221,6 +221,7 @@ def _confirm_selected(
     settings: Settings,
     budget: Budget,
     store: Store,
+    seed: int,
 ) -> None:
     """Re-measure the selected candidate on fresh clones; never changes the decision.
 
@@ -229,7 +230,7 @@ def _confirm_selected(
     decision as it is and records why the confirmation is missing.
     """
     try:
-        result = confirm(candidate, sql, settings, budget_s=budget.slice(0.5))
+        result = confirm(candidate, sql, settings, budget_s=budget.slice(0.5), seed=seed)
     except Exception as exc:  # JobCancelled is a BaseException and still propagates
         _LOG.warning("Confirmation of %s failed: %s", candidate.id, type(exc).__name__)
         code = exc.code if isinstance(exc, AdvisorError) else type(exc).__name__
@@ -479,6 +480,7 @@ def _run_shape(
                 budget_s=max(0.001, budget.slice(0.4)),
                 progress=race_progress,
                 rng=np.random.default_rng(options["seed"]),
+                order_seed=options["seed"],
             )
             stage("race", began)
             budget.check()
@@ -513,7 +515,9 @@ def _run_shape(
             selected = next((c for c in survivors if c.id == decision.candidate_id), None)
             if selected is not None:
                 began = time.perf_counter()
-                _confirm_selected(job_id, shape_id, selected, sql, settings, budget, store)
+                _confirm_selected(
+                    job_id, shape_id, selected, sql, settings, budget, store, options["seed"]
+                )
                 stage("confirm", began)
         else:
             decision = Decision("block", None, "no candidate survived verification")

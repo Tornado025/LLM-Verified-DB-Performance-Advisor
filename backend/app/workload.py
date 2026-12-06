@@ -21,6 +21,7 @@ from typing import Any
 import numpy as np
 import psycopg
 
+from app import hostinfo
 from app.cancel import current_event
 from app.config import get_settings
 from app.errors import BadRequest, Conflict
@@ -296,6 +297,81 @@ def warm_reports(dbname: str) -> None:
             ).fetchall()
 
 
+# Work counters per block side. Both arms of a block run the same seeded
+# schedule, so per-side totals compare like with like and are almost free of
+# timing noise: an index that adds write work shows up as extra WAL and buffer
+# dirtying even when latency is too noisy to tell. pg_stat_statements updates its
+# counters at statement end, so readings taken right after the block are exact.
+# Statements with identical SQL share one entry (comments are ignored when
+# grouping): place_order's stock update and stock_decrement are reported together.
+_WORK_FIELDS = (
+    "calls",
+    "shared_blks_hit",
+    "shared_blks_read",
+    "shared_blks_dirtied",
+    "shared_blks_written",
+    "wal_records",
+    "wal_bytes",
+)
+_WORK_SQL = (
+    "/* dpa:sys */ SELECT queryid::text || ':' || toplevel::text, toplevel, "
+    "left(regexp_replace(query, '\\s+', ' ', 'g'), 100), "
+    + ", ".join(f"{field}::bigint" for field in _WORK_FIELDS)
+    + " FROM pg_stat_statements WHERE dbid = "
+    "(SELECT oid FROM pg_database WHERE datname = current_database()) "
+    "AND query NOT LIKE '%dpa:sys%'"
+)
+
+
+def work_snapshot(dbname: str) -> dict | None:
+    """Cumulative per-statement counters for this database, plus the WAL position."""
+    try:
+        with connect(dbname) as conn:
+            rows = conn.execute(_WORK_SQL).fetchall()
+            row = conn.execute(
+                "/* dpa:sys */ SELECT pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0')::bigint"
+            ).fetchone()
+            lsn = row[0] if row else 0
+    except psycopg.Error as exc:
+        _LOG.warning("Work counters unavailable: %s", type(exc).__name__)
+        return None
+    return {
+        "wal_lsn": int(lsn),
+        "statements": {
+            row[0]: {
+                "text": row[2],
+                "toplevel": bool(row[1]),
+                **dict(zip(_WORK_FIELDS, map(int, row[3:]), strict=True)),
+            }
+            for row in rows
+        },
+    }
+
+
+def work_delta(before: dict | None, after: dict | None) -> dict | None:
+    """Counters accrued between two snapshots: per statement and in total."""
+    if before is None or after is None:
+        return None
+    statements = []
+    for queryid, now in after["statements"].items():
+        old = before["statements"].get(queryid, {})
+        delta = {field: now[field] - old.get(field, 0) for field in _WORK_FIELDS}
+        if delta["calls"] > 0:
+            statements.append({"text": now["text"], "toplevel": now["toplevel"], **delta})
+    statements.sort(key=lambda item: -item["calls"])
+    # Nested statements (foreign-key checks, trigger bodies) are already included
+    # in their top-level statement's counters, so totals use top-level ones only.
+    totals = {
+        field: sum(item[field] for item in statements if item["toplevel"]) for field in _WORK_FIELDS
+    }
+    return {
+        "totals": totals,
+        # Cluster-wide WAL written while this side ran (only one side runs at a time).
+        "wal_bytes_cluster": after["wal_lsn"] - before["wal_lsn"],
+        "statements": statements,
+    }
+
+
 def run_block(
     dbname: str,
     schedule: list[Arrival],
@@ -449,6 +525,8 @@ def run_block(
             len(schedule),
             {"valid": False, "startup_errors": startup_errors},
         )
+    work_start = work_snapshot(dbname)
+    host_start = hostinfo.snapshot()
     t0 = perf_counter()
     deadline = t0 + 3 * duration
     dashboard_stop = threading.Event()
@@ -506,6 +584,9 @@ def run_block(
         report_thread.join(2)
         if any(thread.is_alive() for thread in threads) or report_thread.is_alive():
             raise BadRequest("Workload threads did not stop; measurement invalid")
+    host_end = hostinfo.snapshot()
+    # Read before the clean-up UPDATE below, which is not part of the measured block.
+    work = work_delta(work_start, work_snapshot(dbname))
     if created:
         with connect(dbname) as conn:
             conn.execute(
@@ -536,5 +617,10 @@ def run_block(
             "queue_lag_p95_ms": float(np.quantile(queue_lags, 0.95)) if queue_lags else None,
             "actual_seconds": perf_counter() - t0,
             "timeline": sorted(timeline, key=lambda r: r["index"]) if record_timeline else None,
+            # Host conditions at the start and end of this side, for within-block checks.
+            "host_start": host_start,
+            "host_end": host_end,
+            "host_busy_fraction": hostinfo.busy_fraction(host_start, host_end),
+            "work": work,
         },
     )

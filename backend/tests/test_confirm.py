@@ -73,9 +73,15 @@ def test_rewrite_speedup_is_confirmed_on_one_fresh_clone(monkeypatch):
     assert result["state"] == "confirmed" and result["n"] == 10 and result["complete"]
     assert result["mean_rel"] == pytest.approx(-0.2, abs=0.02)
     assert result["upper"] < 0 and result["speedup"] == pytest.approx(1.25, abs=0.04)
-    # Two warm-ups per side, then counterbalanced pairs: A first on even pairs.
+    # Two warm-ups per side, then rounds whose arm order follows `a_first`.
+    from app.confirm import _ORDER_STREAM
+    from app.measure import a_first
+
     assert calls[:4] == ["a", "b", "a", "b"]
-    assert calls[4:8] == ["a", "b", "b", "a"]
+    rounds = [calls[4 + 2 * i : 6 + 2 * i] for i in range(10)]
+    expected = [["a", "b"] if a_first(0, _ORDER_STREAM, i) else ["b", "a"] for i in range(10)]
+    assert rounds == expected
+    assert result["order_seed"] == 0 and "randomised" in result["order_design"]
 
 
 def test_index_is_confirmed_on_a_fresh_clone_pair(monkeypatch):

@@ -56,6 +56,23 @@ def _select_only(statement: str) -> None:
             raise BadRequest("Unrecognized function in measurement SELECT")
 
 
+ORDER_DESIGN = "arm order randomised within consecutive pairs of rounds (balanced)"
+
+
+def a_first(seed: int, stream: int, index: int) -> bool:
+    """Whether arm A (baseline) runs first in paired round `index`.
+
+    Rounds 2k and 2k+1 always run in opposite orders, so a constant
+    first-position effect cancels. Which of the two starts with A is a fair coin
+    seeded by (seed, stream, k), so a background process cannot line up with the
+    order and land systematically on one arm: noise that hits whichever side runs
+    first is then unbiased between arms. Stateless, so reproducible and resumable.
+    """
+    entropy = [seed & 0xFFFFFFFF, stream & 0xFFFFFFFF, index // 2]
+    coin = bool(np.random.default_rng(entropy).random() < 0.5)
+    return coin if index % 2 == 0 else not coin
+
+
 def run_once(conn: psycopg.Connection, sql: str, metric: str = "time") -> float:
     """Measure a trusted SELECT in a read-only transaction with a local timeout."""
     _select_only(sql)
@@ -123,12 +140,15 @@ def paired_report(
     sequential_test: SequentialTest | None = None,
     max_pairs: int | None = None,
     warmup_first: bool = True,
+    order_seed: tuple[int, int] | None = None,
 ) -> PairedResult:
-    """Alternate A/B order; stop at a verdict or budget, retaining raw evidence.
+    """Paired A/B rounds; stop at a verdict or budget, retaining raw evidence.
 
-    rng is reserved for caller-controlled future randomization; alternating order
-    is deterministic. A timeout raises QueryTimeout with side metadata, requiring
-    callers to reject candidate timeouts and block baseline timeouts.
+    With order_seed = (seed, stream) the arm order is randomised within balanced
+    pairs of rounds (`a_first`); without it the order alternates, A first on even
+    rounds (kept for unit tests and screens). rng is unused. A timeout raises
+    QueryTimeout with side metadata, requiring callers to reject candidate
+    timeouts and block baseline timeouts.
     """
     if (
         batch < 1
@@ -175,10 +195,13 @@ def paired_report(
             check_cancelled()
             if budget_s is not None and perf_counter() - start >= budget_s:
                 break
-            values = {
-                side: timed(side)
-                for side in (("a", "b") if (initial_n + len(a_vals)) % 2 == 0 else ("b", "a"))
-            }
+            round_index = initial_n + len(a_vals)
+            starts_a = (
+                a_first(*order_seed, round_index)
+                if order_seed is not None
+                else round_index % 2 == 0
+            )
+            values = {side: timed(side) for side in (("a", "b") if starts_a else ("b", "a"))}
             a_vals.append(values["a"])
             b_vals.append(values["b"])
             pending.append(float(paired_log_ratios([values["a"]], [values["b"]])[0]))

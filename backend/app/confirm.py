@@ -25,13 +25,14 @@ from scipy import stats as sstats
 
 from app.cancel import check_cancelled
 from app.config import Settings
-from app.measure import QueryTimeout, run_once
+from app.measure import ORDER_DESIGN, QueryTimeout, a_first, run_once
 from app.models import Candidate
 from app.pg import connect
 from app.sandbox import clone_pair, single_clone
 
 _LOG = logging.getLogger(__name__)
 CI_LEVEL = 0.95
+_ORDER_STREAM = 0xC0F1  # separates confirmation rounds from race rounds of the same job
 WARMUPS = 2
 
 
@@ -51,6 +52,7 @@ def confirm(
     settings: Settings,
     *,
     budget_s: float,
+    seed: int = 0,
 ) -> dict:
     """Measure baseline vs candidate on fresh clones; return the confirmation record."""
     pairs = settings.confirm_pairs
@@ -59,7 +61,9 @@ def confirm(
         "metric": settings.metric,
         "ci_level": CI_LEVEL,
         "fresh_clones": True,
-        "design": "fixed-n counterbalanced pairs, no sequential stopping",
+        "design": "fixed-n paired rounds, no sequential stopping",
+        "order_design": ORDER_DESIGN,
+        "order_seed": seed,
     }
     if not math.isfinite(budget_s) or budget_s <= 0:
         return record | {"state": "skipped_budget", "n": 0}
@@ -85,7 +89,7 @@ def confirm(
                 check_cancelled()
                 if perf_counter() - started >= budget_s:
                     break
-                order = ("a", "b") if i % 2 == 0 else ("b", "a")
+                order = ("a", "b") if a_first(seed, _ORDER_STREAM, i) else ("b", "a")
                 got = {}
                 for side in order:
                     got[side] = (

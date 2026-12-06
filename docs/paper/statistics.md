@@ -12,6 +12,29 @@ For paired positive baseline/candidate measurements, analyze
 guard, one `d_i` is produced per paired block: `log(stat_b / stat_a)`, where `stat` is the
 mean (or p95) latency of a protected transaction over the block.
 
+The interval is always computed on the per-block paired differences `d_i`, never by
+comparing the baseline and candidate groups separately. Slow drifts that affect both arms
+of a block alike (thermal throttling, background load lasting several blocks) cancel in
+`d_i`; only changes within a block remain, and those are checked separately (section 9).
+
+### Arm order within a block
+
+Within each block one arm runs after the other. The order is randomised within balanced
+pairs of blocks (`measure.a_first`): blocks 2k and 2k+1 always run in opposite orders, and
+which of the two starts with the baseline is a fair coin seeded by (job seed, stream, k).
+The same rule is used for race rounds and for the confirmation run.
+
+- Balance: after any even number of blocks exactly half started with each arm, and after
+  an odd number the counts differ by one. This holds at every sequential stopping point,
+  which a single shuffled list of fixed length would not guarantee.
+- Randomisation: a background process cannot line up with the order, so noise that hits
+  whichever side runs first is unbiased between arms. It widens the interval (pushing
+  toward BLOCK) but does not shift it; the false-PASS rate stays bounded by alpha. Strict
+  alternation, the earlier design, balanced the order but left it predictable, so a
+  process with a period of two blocks could land on one arm every time.
+- Within-block counterbalancing (A-B-B-A) would cancel order effects inside each block but
+  doubles the time per block; it is not used.
+
 ## 2. Decision rule for one cell
 
 Non-inferiority with margin delta: PASS when the upper confidence bound of the relative
@@ -170,6 +193,24 @@ The decision rules are compared on identical block sequences:
 Limitations: the simulations are empirical checks under stated noise models, not a
 guarantee for arbitrary workloads. Real-workload results come from the DB-backed
 experiments (RQ1, RQ3, RQ5).
+
+## 9. Host conditions and work counters
+
+Each side of every guard block records host snapshots at its start and end
+(`app/hostinfo.py`): CPU and NVMe temperature, 1-minute load, mean CPU clock, frequency
+governor, AC power, and the busy share of all CPUs over the side. A within-block change
+(a temperature step or a load burst during one side only) is the one kind of drift the
+paired design does not cancel; these records allow it to be checked after the fact.
+
+Each side also records work counters from `pg_stat_statements` for its own database
+(`workload.work_delta`): calls, shared buffers hit / read / dirtied / written, WAL records
+and bytes, summed over top-level statements (nested foreign-key checks are already inside
+their parent statement), plus the cluster WAL written while the side ran. Both arms of a
+block replay the same seeded schedule, so their totals compare like with like and are
+almost free of timing noise. They are a secondary measure: latency remains the guard's
+decision metric, because lock waits and contention under flash-sale load appear only in
+time. On a 4-second test block the top-level WAL total (2.28 MB) matched the cluster WAL
+(2.31 MB) to within 2%.
 
 ## References
 

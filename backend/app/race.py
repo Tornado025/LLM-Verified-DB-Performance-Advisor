@@ -32,6 +32,7 @@ def race(
     budget_s: float,
     progress: Callable[[dict], None] | None = None,
     rng=None,
+    order_seed: int | None = None,
 ) -> RaceResult:
     """Compare candidates in bounded paired rounds and discard clear losers."""
     del shape  # Kept in the interface for pipeline/event context compatibility.
@@ -150,6 +151,11 @@ def race(
                                     mode="improvement",
                                     budget_s=remaining,
                                     rng=rng,
+                                    order_seed=(
+                                        None
+                                        if order_seed is None
+                                        else (order_seed, ids.index(candidate.id))
+                                    ),
                                     sequential_test=test,
                                     max_pairs=settings.race_batch,
                                     warmup_first=candidate.id not in warmed,
