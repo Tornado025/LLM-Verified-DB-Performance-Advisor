@@ -1,4 +1,16 @@
-"""Fail-closed non-inferiority guard for protected order transactions."""
+"""Fail-closed non-inferiority guard for protected order transactions.
+
+Decision rule: a candidate is approved only if *every* (profile, transaction)
+cell passes its latency non-inferiority test and its cumulative unexpected-error
+increase stays within GUARD_ERROR_MARGIN. Because approval needs all cells to
+pass, this is an intersection-union test (Berger 1982): the probability of
+approving when any one cell is truly harmful is at most that cell's own alpha,
+so no correction across cells is needed (family=1). Within a cell, repeated
+looks are controlled by group-sequential alpha spending (app.boundaries).
+The previous engine divided alpha by looks x cells (35 x 20 = 700), which
+blocked harmless changes and inflated validation cost without making approval
+any safer.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.stats import norm
 
 from app.cancel import check_cancelled
 from app.config import Settings
@@ -19,7 +32,7 @@ from app.errors import BadRequest
 from app.models import Candidate, GuardResult
 from app.sandbox import clone_pair
 from app.shapes import ORDER_TXNS
-from app.stats import SequentialTest
+from app.stats import SequentialTest, lag1_autocorr
 from app.workload import build_schedule, load_pools, load_profiles, prepare_clone, run_block
 
 _LOG = logging.getLogger(__name__)
@@ -46,6 +59,14 @@ def _safe_summary(test: SequentialTest, reason: str | None = None) -> dict[str, 
         result[key] = value if math.isfinite(value) else None
     if reason:
         result["reason"] = reason
+    # Dependence diagnostics: the t interval assumes independent blocks.
+    rho = lag1_autocorr(test.d) if test.d.size >= 3 else math.nan
+    result["lag1_autocorr"] = rho if math.isfinite(rho) else None
+    result["se_inflation"] = test.inflation
+    result["t_crit"] = (
+        test.t_crit if test.t_crit is not None and math.isfinite(test.t_crit) else None
+    )
+    result["spending"] = test.spending
     return result
 
 
@@ -71,7 +92,12 @@ def _metric(values: list[float], statistic: str) -> float:
 
 
 def _make_tests(settings: Settings, txn_names: tuple[str, ...], n_profiles: int):
-    family = len(txn_names) * n_profiles
+    """One sequential non-inferiority test per transaction for one profile.
+
+    family=1 by the intersection-union principle (see module docstring);
+    n_profiles is kept in the signature for callers and logging only.
+    """
+    del n_profiles
     # One sample arrives per valid block. The first look is at min_runs;
     # blocks before then cannot produce a decision or spend alpha.
     looks = settings.max_blocks - settings.min_runs + 1
@@ -80,13 +106,65 @@ def _make_tests(settings: Settings, txn_names: tuple[str, ...], n_profiles: int)
             settings.delta,
             settings.alpha,
             looks,
-            family,
+            1,
             settings.min_runs,
             settings.max_blocks,
             mode="noninferiority",
+            spending=settings.seq_spending,
         )
         for txn in txn_names
     }
+
+
+class _ErrorLedger:
+    """Cumulative unexpected-error counts per transaction across paired blocks.
+
+    A single block's error difference is too noisy to label a candidate as
+    harmful (the old rule failed on one block above 1 percentage point). The
+    ledger pools counts across blocks. FAIL needs a significant increase beyond
+    the margin (one-sided Wald test on Agresti-Caffo adjusted proportions,
+    Bonferroni across blocks so repeated checks do not inflate false FAILs).
+    Approval needs the pooled point increase to be within the margin; anything
+    else is BLOCK, never PASS.
+    """
+
+    def __init__(self, txns: tuple[str, ...], margin: float, alpha: float, max_blocks: int):
+        self.margin = margin
+        self.z_fail = float(norm.isf(alpha / max(1, max_blocks)))
+        self.counts = {txn: [0, 0, 0, 0] for txn in txns}  # n_a, e_a, n_b, e_b
+
+    def add(self, txn: str, n_a: int, e_a: int, n_b: int, e_b: int) -> None:
+        row = self.counts[txn]
+        row[0] += max(0, n_a)
+        row[1] += max(0, min(e_a, n_a))
+        row[2] += max(0, n_b)
+        row[3] += max(0, min(e_b, n_b))
+
+    def delta(self, txn: str) -> float:
+        n_a, e_a, n_b, e_b = self.counts[txn]
+        return (e_b / n_b if n_b else 0.0) - (e_a / n_a if n_a else 0.0)
+
+    def significant_increase(self, txn: str) -> bool:
+        n_a, e_a, n_b, e_b = self.counts[txn]
+        if not n_a or not n_b or self.delta(txn) <= self.margin:
+            return False
+        p_a, p_b = (e_a + 1) / (n_a + 2), (e_b + 1) / (n_b + 2)
+        se = math.sqrt(p_a * (1 - p_a) / (n_a + 2) + p_b * (1 - p_b) / (n_b + 2))
+        return (p_b - p_a - self.margin) / se > self.z_fail
+
+    def within_margin(self, txn: str) -> bool:
+        return self.delta(txn) <= self.margin
+
+
+def _gate_errors(cells: dict[str, dict], ledger: _ErrorLedger) -> None:
+    """Attach pooled error evidence; a latency PASS with excess errors becomes BLOCK."""
+    for txn, cell in cells.items():
+        if txn not in ledger.counts:
+            continue
+        cell["error_rate_delta"] = ledger.delta(txn)
+        if cell.get("state") == "PASS" and not ledger.within_margin(txn):
+            cell["state"] = "BLOCK"
+            cell["reason"] = "error_rate_unproven"
 
 
 def _invalid_cells(tests: dict[str, SequentialTest], reason: str) -> dict[str, dict]:
@@ -111,6 +189,9 @@ def _guard_custom_profile(
     blocks: list[dict] = []
     blocked_reason: str | None = None
     failed_cell: tuple[str, str] | None = None
+    ledger = _ErrorLedger(
+        tuple(tests), settings.guard_error_margin, settings.alpha, settings.max_blocks
+    )
 
     for index in range(settings.max_blocks):
         check_cancelled()
@@ -166,7 +247,9 @@ def _guard_custom_profile(
                 "unexpected_errors_b": b_errors,
                 "error_rate_delta": error_delta,
             }
-            if error_delta > 0.01:
+            ledger.add(txn, attempts, a_errors, attempts, b_errors)
+            tx_record["cumulative_error_rate_delta"] = ledger.delta(txn)
+            if ledger.significant_increase(txn):
                 tx_record.update({"state": "FAIL", "reason": "errors_increased"})
                 block_record["transactions"][txn] = tx_record
                 failed_cell = (profile_name, txn)
@@ -235,7 +318,9 @@ def _guard_custom_profile(
                 "elapsed_seconds": time.perf_counter() - total_started,
             },
         )
-        if all(test.state == "PASS" for test in tests.values()):
+        if all(test.state == "PASS" for test in tests.values()) and all(
+            ledger.within_margin(txn) for txn in tests
+        ):
             break
 
     cells: dict[str, dict] = {}
@@ -263,6 +348,7 @@ def _guard_custom_profile(
         if cell["state"] == "CONTINUE":
             cell["state"] = "BLOCK"
         cells[txn] = cell
+    _gate_errors(cells, ledger)
     return (
         {
             "cells": cells,
@@ -299,6 +385,9 @@ def _guard_ch_profile(
     blocks: list[dict] = []
     failed_cell: tuple[str, str] | None = None
     blocked_reason: str | None = None
+    ledger = _ErrorLedger(
+        tuple(tests), settings.guard_error_margin, settings.alpha, settings.max_blocks
+    )
     for index in range(settings.max_blocks):
         check_cancelled()
         block_started = time.perf_counter()
@@ -322,16 +411,19 @@ def _guard_ch_profile(
                 blocked_reason = "error_counts_unknown"
                 transactions[txn] = {"state": "BLOCK", "reason": blocked_reason}
                 break
-            a_rate = a_errors / max(1, int(a.get("count", len(a_values))))
-            b_rate = b_errors / max(1, int(b.get("count", len(b_values))))
+            count_a = max(1, int(a.get("count", len(a_values))))
+            count_b = max(1, int(b.get("count", len(b_values))))
+            a_rate, b_rate = a_errors / count_a, b_errors / count_b
+            ledger.add(txn, count_a, int(a_errors), count_b, int(b_errors))
             tx_record = {
                 "n_a": len(a_values),
                 "n_b": len(b_values),
                 "unexpected_errors_a": a_errors,
                 "unexpected_errors_b": b_errors,
                 "error_rate_delta": b_rate - a_rate,
+                "cumulative_error_rate_delta": ledger.delta(txn),
             }
-            if b_rate - a_rate > 0.01:
+            if ledger.significant_increase(txn):
                 tx_record.update({"state": "FAIL", "reason": "errors_increased"})
                 failed_cell = (profile_name, txn)
                 transactions[txn] = tx_record
@@ -399,7 +491,9 @@ def _guard_ch_profile(
                 "elapsed_seconds": time.perf_counter() - total_started,
             },
         )
-        if all(test.state == "PASS" for test in tests.values()):
+        if all(test.state == "PASS" for test in tests.values()) and all(
+            ledger.within_margin(txn) for txn in tests
+        ):
             break
 
     cells: dict[str, dict] = {}
@@ -428,6 +522,7 @@ def _guard_ch_profile(
             cells[txn] = _safe_summary(test, reason)
             if cells[txn]["state"] == "CONTINUE":
                 cells[txn]["state"] = "BLOCK"
+    _gate_errors(cells, ledger)
     return (
         {
             "cells": cells,

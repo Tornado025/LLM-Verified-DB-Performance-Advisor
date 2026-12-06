@@ -7,6 +7,8 @@ from math import ceil, isfinite
 
 from dotenv import find_dotenv, load_dotenv
 
+from app.boundaries import validate_spending
+
 load_dotenv(find_dotenv())
 
 
@@ -79,6 +81,10 @@ class Settings:
         default_factory=lambda: int(os.getenv("MAX_GUARD_CANDIDATES", "3"))
     )
     guard_stat: str = field(default_factory=lambda: os.getenv("GUARD_STAT", "mean"))
+    seq_spending: str = field(default_factory=lambda: os.getenv("SEQ_SPENDING", "obf"))
+    guard_error_margin: float = field(
+        default_factory=lambda: float(os.getenv("GUARD_ERROR_MARGIN", "0.01"))
+    )
     openrouter_json_mode: bool = field(
         default_factory=lambda: boolean(os.getenv("OPENROUTER_JSON_MODE", "1"))
     )
@@ -145,6 +151,9 @@ class Settings:
             raise ValueError("Unknown or empty guard profiles")
         if self.guard_stat not in {"mean", "p95"}:
             raise ValueError("Unknown guard statistic")
+        validate_spending(self.seq_spending)
+        if not isfinite(self.guard_error_margin) or not 0 <= self.guard_error_margin < 1:
+            raise ValueError("GUARD_ERROR_MARGIN must be in [0, 1)")
         if self.stmt_timeout_ms <= 0:
             raise ValueError("Statement timeout must be positive")
 

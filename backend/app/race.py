@@ -65,10 +65,13 @@ def race(
                 settings.delta,
                 settings.alpha,
                 settings.looks,
+                # Union over candidates: any one false PASS could be selected,
+                # so improvement tests share alpha across the race (Bonferroni).
                 len(candidates),
                 settings.min_runs,
                 settings.max_runs,
                 mode="improvement",
+                spending=settings.seq_spending,
             )
     if not eligible:
         return RaceResult(states, dropped, time.perf_counter() - start, 0, 0)

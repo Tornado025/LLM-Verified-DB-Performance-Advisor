@@ -1556,3 +1556,73 @@ relative change above 5%; CPU is measured whole-host utilization, not worker dut
   Additional screenshots ui_approval.png and ui_applied.png capture the flow.
   Step 17 implementation and acceptance checks passed. Commit remains pending
   per the user's established request to provide commit messages. No push made.
+
+
+### 2026-12-06 — Statistics engine review and redesign; Agmarknet feasibility start
+
+Review findings (code read against docs/paper/statistics.md and logged results):
+1. The guard split alpha over looks x cells (35 x 20 = 700; per-test 7.1e-5).
+   Approval needs every cell to pass (intersection-union test, Berger 1982), so
+   the cell correction made approval no safer and caused many false blocks.
+2. Equal Bonferroni across correlated sequential looks was very conservative.
+3. rq2_sim.json simulated family 1 / 19 looks, not the deployed family 20 /
+   35 looks. It used only i.i.d. Gaussian noise (the t-test's own assumption),
+   and its t-test comparator was fail-open.
+4. A single noisy block with >1 pp more errors failed a candidate outright.
+5. The guard reuses one clone pair for all blocks of a profile, while the A/A
+   reliability study used a fresh pair per block. Independence is therefore
+   unverified for the deployed design.
+
+Changes:
+- New app/boundaries.py: Lan-DeMets alpha spending (OBF default; Pocock,
+  linear, HSD, Bonferroni for ablation) by Armitage-McPherson-Rowe recursive
+  integration. Reproduces published K=5 tables to 2e-4; exact total crossing
+  probability on the guard schedule equals alpha to 1e-5.
+- Student-t conversion measured as anti-conservative on the guard schedule
+  (200k null trials: 5.18% OBF, 5.34% Pocock). Added a seeded Monte Carlo
+  calibration of alpha' per look schedule (cached in
+  backend/data/boundary_calibration.json): 0.0476 OBF, 0.0462 Pocock. Its type-I
+  error on 100k independent null trials is 4.92% and 4.93%.
+- SequentialTest: spending/calibrate/autocorr_adjust options; repeated
+  confidence bounds of the latest look; AR(1) standard-error inflation
+  (bias-corrected, only widens). Stateless verdict/summarize unchanged.
+- Guard: family=1 (IUT); pooled error ledger (FAIL needs a significant increase;
+  excess errors without significance become BLOCK error_rate_unproven, never
+  PASS); per-cell lag1_autocorr, se_inflation, t_crit and spending recorded.
+- Race keeps family = number of candidates (selection is a union).
+- Settings SEQ_SPENDING (obf) and GUARD_ERROR_MARGIN (0.01) added to the
+  contract and .env.example.
+- app/simulate.py rewritten: noise models normal, heavy_t3, ar1 (rho 0.5) and
+  aa_bootstrap (235 standardized residuals from workload_aa.json); fail-closed
+  fixed-n comparators; deployed old engine; ablations.
+
+RQ2 regenerated (python -m app.simulate --trials 400 --seed 1234 --models
+normal,heavy_t3,ar1,aa_bootstrap --borderline). Headline is aa_bootstrap, noise
+SD 0.05 (the measured A/A SD is 0.045):
+- Old engine: false apply 0.000, false block 0.258, mean blocks 23.4.
+- Fixed n=40: false apply 0.000, false block 0.007, blocks 40.
+- New guard: false apply 0.000, false block 0.016, mean blocks 18.4,
+  boundary type-I 0.022.
+- Under AR(1) rho 0.5: boundary type-I 0.098 with the adjustment, 0.253
+  without, 0.223 for fixed-n. The remedy is partial, so fresh clone pairs per
+  block remain the open design fix.
+- Measured A/A noise: mean lag-1 autocorrelation -0.03, excess kurtosis 0.11.
+
+Validation: unit suite green (pytest -m "not db and not llm"); ruff and mypy
+clean. Not run: DB tests (no PostgreSQL on this Windows machine yet).
+
+Agmarknet (second domain, Karnataka) feasibility, in progress:
+- Live API facts: the variety-wise dataset has 83,543,219 rows in total and
+  4,049,619 for Karnataka. 11 columns, prices only (no arrival quantities).
+  Records from 2006 were seen. The demo key returns 10 rows per request; a
+  personal key returns up to 5,000 (10,000 truncates).
+- Added backend/sql/agmarknet_schema.sql (untuned, natural-key unique only),
+  scripts/agmarknet_profile.py (random-offset profile) and
+  scripts/agmarknet_download.py (resumable gzip CSV parts outside OneDrive).
+- The httpx INFO logging leaked request URLs containing the API key. Both
+  scripts now set the httpx logger to WARNING.
+- Pending: profile results; full download; PostgreSQL load; the 5-query
+  benchmark with bottleneck criteria fixed before measurement.
+
+Open: fresh clone pair per guard block (needs make test-db); real-LLM runs;
+Instacart rebuild of the quick-commerce data.

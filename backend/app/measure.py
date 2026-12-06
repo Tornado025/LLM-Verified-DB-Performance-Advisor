@@ -144,6 +144,7 @@ def paired_report(
         min_n,
         max_n,
         mode,
+        spending=get_settings().seq_spending,
     )
     initial_n = len(test.d)
     start = perf_counter()

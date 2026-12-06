@@ -119,8 +119,22 @@ def test_guard_passes_when_all_paired_cells_are_noninferior(monkeypatch):
     assert all(c["state"] == "PASS" for c in result.profiles["normal"]["cells"].values())
 
 
-def test_guard_fails_immediately_when_candidate_adds_errors(monkeypatch):
+def test_guard_blocks_but_does_not_fail_on_weak_error_evidence(monkeypatch):
+    # One error in five attempts per block (3/15 vs 0/15 pooled) is not
+    # significant evidence of harm, but it is above the margin: never PASS.
     _wire_guard(monkeypatch, candidate_errors=1)
+    result = run_guard(_candidate(), ["normal"], _settings(), seed=1234)
+    assert not result.passed
+    assert result.failed_cell is None
+    cell = result.profiles["normal"]["cells"]["place_order"]
+    assert cell["state"] == "BLOCK"
+    assert cell["reason"] == "error_rate_unproven"
+    assert cell["error_rate_delta"] == pytest.approx(0.2)
+    assert result.blocks == {"normal": 3}
+
+
+def test_guard_fails_immediately_when_candidate_adds_errors(monkeypatch):
+    _wire_guard(monkeypatch, candidate_errors=5)
     events = []
     result = run_guard(_candidate(), ["normal"], _settings(), seed=1234, progress=events.append)
     assert not result.passed

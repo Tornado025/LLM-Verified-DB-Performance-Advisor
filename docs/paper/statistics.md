@@ -1,27 +1,135 @@
 # Statistical method notes
 
+These notes describe what `backend/app/stats.py`, `backend/app/boundaries.py` and
+`backend/app/guard.py` actually do, and why. Every claim about error rates points to a
+test or a logged simulation (`experiments/results/rq2_sim.json`).
+
+## 1. Measurement unit and estimand
+
 For paired positive baseline/candidate measurements, analyze
 `d_i = log(candidate_i) - log(baseline_i)`. The estimated relative change is
-`expm1(mean(d))`, a geometric mean ratio, not an arithmetic mean latency ratio.
-Inference assumes approximately independent, normally distributed paired log
-ratios across runs. Dependence or heavy tails can invalidate nominal error rates;
-measurement and noise experiments must assess that limitation.
+`expm1(mean(d))`, a geometric mean ratio, not an arithmetic mean latency ratio. In the
+guard, one `d_i` is produced per paired block: `log(stat_b / stat_a)`, where `stat` is the
+mean (or p95) latency of a protected transaction over the block.
 
-With at most L planned looks and F simultaneous tests, allocate one-sided
-`a = alpha / (L * F)`. Each look uses Student-t bounds with n-1 degrees of freedom
-and sample standard error. Bonferroni's union bound controls the probability of
-any false acceptance across these tests and looks at alpha, conditional on valid
-single-test bounds and a respected look budget. It does not require independence
-between looks or simultaneous tests. An sd floor of 1e-6 widens degenerate bounds.
+## 2. Decision rule for one cell
 
-Accept non-inferiority only when the upper relative-change bound is strictly below
-delta. Reject when the lower bound exceeds delta; otherwise continue until the
-budget is exhausted and BLOCK. Improvement uses a threshold of minus the required
-minimum gain. Sequential instances latch terminal decisions and forbid spending
-extra looks; callers of the stateless API must enforce their schedule themselves.
+Non-inferiority with margin delta: PASS when the upper confidence bound of the relative
+change is strictly below delta; FAIL when the lower bound exceeds delta; otherwise
+continue, and BLOCK when the run budget is exhausted (fail closed). Improvement tests in
+the race use threshold 0 (or minus the required minimum gain).
 
-The conservative allocation can increase false blocks and validation cost under
-noise. Report these costs in RQ2 rather than presenting a low false-apply rate
-alone. Synthetic calibration outcomes and seeds are logged in docs/PROGRESS.md;
-these simulations are empirical checks under their noise model, not a guarantee
-for arbitrary workloads. Real-workload results remain pending.
+## 3. Repeated looks: group-sequential alpha spending
+
+Each cell is examined after every block from `min_n` onwards. Successive looks share
+most of their data, so their test statistics are strongly correlated. The previous engine
+ignored that and split alpha equally across all planned looks (Bonferroni). This is valid
+but very conservative.
+
+The engine now uses Lan-DeMets alpha spending (Lan & DeMets 1983) with an
+O'Brien-Fleming-type function by default (`SEQ_SPENDING=obf`; `pocock`, `linear`,
+`hsd:<gamma>` and `bonferroni` are available for ablation). The information fraction is
+`n_k / n_max`. Critical values are computed exactly for the realised look sizes by the
+recursive numerical integration of Armitage, McPherson & Rowe (1969), as presented in
+Jennison & Turnbull (2000, ch. 19). Futility (FAIL) stopping is treated as non-binding, so
+it cannot inflate the type-I error.
+
+Verification (`tests/test_stats.py`):
+
+- The recursion reproduces the published Lan-DeMets tables. For K=5 and one-sided 0.025,
+  OBF gives 4.8769, 3.3569, 2.6803, 2.2898, 2.0310 and Pocock gives 2.4380 ... 2.3859,
+  both to within 2e-4.
+- On the guard schedule (looks at 6..40 blocks) the exact total crossing probability
+  under H0 equals alpha to within 1e-5.
+
+Effect on the guard's final-look critical value: t = 4.22 under the old allocation
+(alpha / (35 looks x 20 cells)) becomes t = 1.93 (OBF, before calibration).
+
+## 4. Unknown variance: Student-t conversion and calibration
+
+Each z boundary is converted to its nominal one-sided level and then to a Student-t
+quantile with `n_k - 1` degrees of freedom (the "significance level approach", Jennison &
+Turnbull 2000, sec. 11.4). With dense looks and small n this approximation is
+anti-conservative. Measured with 200,000 null trials on the guard schedule, the type-I
+error was 5.18% for OBF and 5.34% for Pocock at nominal 5%.
+
+The null distribution of the t-statistic sequence does not depend on the mean or the
+variance. So `boundaries.calibrated_alpha` finds, once per look schedule, the largest
+alpha' whose simulated error is at most alpha. It uses 100,000 seeded trials and common
+random numbers, which makes the error monotone in alpha'. The result is cached in
+`backend/data/boundary_calibration.json`. On the guard schedule this gives alpha' = 0.0476
+(OBF) and 0.0462 (Pocock). On 100,000 independent null trials the calibrated error is
+4.92% (OBF) and 4.93% (Pocock) (`test_calibrated_type_i_error_large_sample`).
+
+## 5. Many cells: intersection-union, not Bonferroni
+
+An index or statistics candidate is approved only if every (profile x transaction) cell
+passes. Approval is therefore an intersection-union test (Berger 1982). The probability of
+approving a candidate that is harmful in some cell is at most that cell's own alpha, so
+no correction across cells is needed. The guard uses `family=1`; previously it divided
+alpha by 20 (5 transactions x 4 profiles). That division made approval no safer and made
+false blocks far more likely.
+
+The race is different. Any one of m candidates passing falsely could be selected, which is
+a union over candidates. Improvement tests in the race therefore keep `family = m`
+(Bonferroni).
+
+## 6. Dependence between blocks
+
+The t interval assumes independent blocks. Two safeguards are in place:
+
+1. **Design (primary).** The A/A reliability study used a fresh clone pair per block and
+   counterbalanced order. In that data the mean lag-1 autocorrelation of block log ratios
+   is -0.03 across 10 cells (235 blocks), with excess kurtosis 0.11. These are consistent
+   with independent, near-Gaussian noise.
+   *Open issue:* the deployed guard reuses one clone pair for all blocks of a profile, so
+   that A/A result does not cover it. Switching the guard to fresh pairs per block is
+   planned. It must be validated with `make test-db` before it is relied on.
+2. **Adjustment (defense in depth).** `stats.ar1_inflation` multiplies the standard error
+   by `sqrt((1+rho)/(1-rho))`. Here rho is the lag-1 autocorrelation after the Marriott &
+   Pope small-sample bias correction, clipped to [0, 0.9]. The adjustment can only widen
+   intervals. Under AR(1) noise with rho = 0.5 it reduces the boundary type-I error from
+   about 21% to about 9%. It is partial, which is why design remains primary. Every guard
+   cell records `lag1_autocorr` and `se_inflation`, so dependence is measured in every run.
+
+## 7. Error rates of protected transactions
+
+The old rule failed a candidate when a single block showed an unexpected-error increase
+above 1 percentage point. That is a noisy, untested rule, and it inflated FAIL counts. The
+guard now pools error counts across blocks:
+
+- FAIL requires a significant increase beyond `GUARD_ERROR_MARGIN`. This is a one-sided
+  Wald test on Agresti-Caffo adjusted proportions, Bonferroni across blocks.
+- PASS requires the pooled point increase to be within the margin.
+- Anything else is BLOCK (`error_rate_unproven`), never PASS.
+
+## 8. RQ2 simulation design (`app/simulate.py`)
+
+The decision rules are compared on identical block sequences:
+
+- **Noise models.** i.i.d. Gaussian; Student-t with 3 df; Gaussian AR(1) with rho = 0.5;
+  and a bootstrap of the standardized measured A/A residuals (the headline model).
+- **Noise level.** Given as the SD of `d`. The measured value is about 0.045.
+- **Comparators.** Simple practitioner rules; a fail-open t-test; fail-closed fixed-n
+  non-inferiority tests (n = 10, 40); the previous engine as deployed; and the new engine
+  with ablations (Pocock spending; no AR(1) adjustment).
+- **Reporting.** Type-I error at theta = delta (borderline cells), false apply / false
+  block with Wilson intervals, and validation cost (mean and p90 blocks).
+
+Limitations: the simulations are empirical checks under stated noise models, not a
+guarantee for arbitrary workloads. Real-workload results come from the DB-backed
+experiments (RQ1, RQ3, RQ5).
+
+## References
+
+- Armitage, McPherson & Rowe (1969), Repeated significance tests on accumulating data.
+  JRSS A 132(2).
+- Berger (1982), Multiparameter hypothesis testing and acceptance sampling.
+  Technometrics 24(4).
+- Jennison & Turnbull (2000), Group Sequential Methods with Applications to Clinical
+  Trials. Chapman & Hall/CRC.
+- Lan & DeMets (1983), Discrete sequential boundaries for clinical trials.
+  Biometrika 70(3).
+- Marriott & Pope (1954), Bias in the estimation of autocorrelations. Biometrika 41(3/4).
+- Agresti & Caffo (2000), Simple and effective confidence intervals for proportions and
+  differences of proportions. The American Statistician 54(4).
