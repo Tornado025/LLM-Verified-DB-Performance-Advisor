@@ -99,6 +99,28 @@ def test_race_keeps_supported_winners_and_drops_no_improvement(monkeypatch):
     assert result.clones_created == 1
 
 
+def test_race_admits_a_preset_number_of_candidates_and_divides_alpha_by_it(monkeypatch):
+    import app.race as module
+
+    families = []
+    real_test = module.SequentialTest
+
+    def recording_test(*args, **kwargs):
+        families.append(args[3])
+        return real_test(*args, **kwargs)
+
+    monkeypatch.setattr(module, "SequentialTest", recording_test)
+    candidates = [_candidate(name) for name in ("first", "second", "third")]
+    _wire_race(monkeypatch, {candidate.sql: -0.3 for candidate in candidates})
+    settings = replace(_settings(), race_max_candidates=2)
+    result = race(candidates, "recent_orders", "SELECT 1", settings, budget_s=10)
+    # Admission follows proposal order; the divisor is the cap, not the count.
+    assert result.dropped["third"] == "race_cap"
+    assert candidates[2].status == "dropped_race" and candidates[2].reason == "race_cap"
+    assert set(result.states) == {"first", "second"}
+    assert families == [2, 2]
+
+
 def test_race_rejects_unverified_rewrite_before_cloning(monkeypatch):
     candidate = _candidate("unverified")
     candidate.equiv = {"label": "unknown"}

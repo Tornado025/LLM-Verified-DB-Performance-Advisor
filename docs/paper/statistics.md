@@ -21,7 +21,8 @@ the race use threshold 0 (or minus the required minimum gain).
 
 ## 3. Repeated looks: group-sequential alpha spending
 
-Each cell is examined after every block from `min_n` onwards. Successive looks share
+Each cell is examined after every block from `min_n` onwards (each race candidate after
+every batch of `RACE_BATCH` runs). Successive looks share
 most of their data, so their test statistics are strongly correlated. The previous engine
 ignored that and split alpha equally across all planned looks (Bonferroni). This is valid
 but very conservative.
@@ -29,7 +30,11 @@ but very conservative.
 The engine now uses Lan-DeMets alpha spending (Lan & DeMets 1983) with an
 O'Brien-Fleming-type function by default (`SEQ_SPENDING=obf`; `pocock`, `linear`,
 `hsd:<gamma>` and `bonferroni` are available for ablation). The information fraction is
-`n_k / n_max`. Critical values are computed exactly for the realised look sizes by the
+`n_k / n_max`, where the maximum sample size is fixed before any measurement
+(`MAX_BLOCKS` = 40 for the guard, `MAX_RUNS` = 60 for the race). Spending on
+information time against a pre-set maximum is what allows the number and spacing of
+looks to depend on the data (early stops, short final batches) without inflating the
+error rate. Critical values are computed exactly for the realised look sizes by the
 recursive numerical integration of Armitage, McPherson & Rowe (1969), as presented in
 Jennison & Turnbull (2000, ch. 19). Futility (FAIL) stopping is treated as non-binding, so
 it cannot inflate the type-I error.
@@ -59,7 +64,10 @@ alpha' whose simulated error is at most alpha. It uses 100,000 seeded trials and
 random numbers, which makes the error monotone in alpha'. The result is cached in
 `backend/data/boundary_calibration.json`. On the guard schedule this gives alpha' = 0.0476
 (OBF) and 0.0462 (Pocock). On 100,000 independent null trials the calibrated error is
-4.92% (OBF) and 4.93% (Pocock) (`test_calibrated_type_i_error_large_sample`).
+4.92% (OBF; Monte Carlo standard error 0.07%, 95% interval 4.79%–5.05%) and 4.93%
+(Pocock; 4.80%–5.06%) (`test_calibrated_type_i_error_large_sample`). Both intervals
+contain 5%, so the calibrated test is consistent with its nominal level; the paper
+should not claim it is below it.
 
 ## 5. Many cells: intersection-union, not Bonferroni
 
@@ -70,9 +78,37 @@ no correction across cells is needed. The guard uses `family=1`; previously it d
 alpha by 20 (5 transactions x 4 profiles). That division made approval no safer and made
 false blocks far more likely.
 
-The race is different. Any one of m candidates passing falsely could be selected, which is
-a union over candidates. Improvement tests in the race therefore keep `family = m`
-(Bonferroni).
+The race is different. Any one of the candidates passing falsely could be selected, which
+is a union over candidates, so the race uses Bonferroni across candidates. The divisor is
+fixed before the run: `RACE_MAX_CANDIDATES` (6). Plan saturation decides how many
+candidates exist only at the end of proposal, so dividing by that count would make the
+per-test level data-dependent. Instead the race admits at most `RACE_MAX_CANDIDATES`
+candidates, in proposal order (which does not depend on any race measurement), and each
+admitted candidate's improvement test runs at level alpha / `RACE_MAX_CANDIDATES` with its
+own group-sequential boundary.
+
+Dropping candidates during the race (clear losers, or candidates confidently worse than
+the leader) does not affect this bound. Each candidate's false-pass probability is bounded
+by its own error budget, whatever happens to the other candidates, so stopping others
+cannot raise it. The familywise probability that some candidate is falsely declared faster
+is therefore at most (admitted / cap) x alpha.
+
+Check (`scripts/race_type1_check.py`, `experiments/results/race_type1.json`; 20,000
+simulated races per setting, i.i.d. normal log ratios with SD 0.05, race schedule 6..60 runs
+in batches of 3, 19 looks; 95% Wilson intervals):
+
+| Spending | Admitted | Familywise false improvement | Bound |
+|---|---|---|---|
+| OBF (deployed) | 6 | 3.65% (3.40–3.92%) | 5% |
+| OBF (deployed) | 3 | 1.80% (1.62–1.99%) | 2.5% |
+| Bonferroni over looks x candidates | 6 | 1.60% (1.44–1.78%) | 5% |
+| Bonferroni over looks x candidates | 3 | 0.69% (0.58–0.81%) | 2.5% |
+
+Power for one candidate that is truly 4% faster: 99.9% with OBF (mean 32 runs) and 99.2%
+with Bonferroni (mean 27 runs). Bonferroni over looks and candidates is valid but spends
+well under its budget; it is reported as an ablation. In the guard, where cells need many
+noisy blocks, the same conservatism raised the false-block rate from 1.6% to 25.8% (RQ2
+simulation, real-noise bootstrap), which is why the deployed engine uses alpha spending.
 
 ## 6. Dependence between blocks
 
@@ -82,9 +118,24 @@ The t interval assumes independent blocks. Two safeguards are in place:
    counterbalanced order. In that data the mean lag-1 autocorrelation of block log ratios
    is -0.03 across 10 cells (235 blocks), with excess kurtosis 0.11. These are consistent
    with independent, near-Gaussian noise.
-   *Open issue:* the deployed guard reuses one clone pair for all blocks of a profile, so
-   that A/A result does not cover it. Switching the guard to fresh pairs per block is
-   planned. It must be validated with `make test-db` before it is relied on.
+   The guard now uses the same design (`GUARD_CLONE_MODE=fresh`, the default): every
+   block gets a newly cloned, prepared and warmed pair, which is dropped before the
+   block is analysed. Reusing one pair for a whole profile (`per_profile`) is kept for
+   ablation only. With a reused pair, state left by earlier blocks (dead tuples, bloat,
+   cache contents, autovacuum) carries into later blocks. In the database test run of
+   2026-12-06 (reused pairs, `normal` profile, 40 blocks) three of five cells showed
+   lag-1 autocorrelations of +0.45, +0.31 and +0.20. The fresh-versus-reused comparison
+   through the guard's own loop is `scripts/guard_aa_check.py`
+   (`experiments/results/guard_aa_clone_mode.json`; harmless index, 40 blocks per
+   profile, no early stopping, quiet machine). Fresh pairs: mean lag-1 -0.044 over 10
+   cells (range -0.19 to +0.10), all 10 cells PASS, block SD 0.06-0.07 (`normal`) and
+   0.02-0.03 (`flash5`). Reused pairs: mean lag-1 +0.068, with +0.31 and +0.26 in two
+   `normal` cells; all cells still PASS on this run, so the difference is in
+   dependence, not in the verdicts. A first attempt at this check ran while other
+   CPU-heavy jobs shared the machine; its fresh `normal` cells had block SD 0.30, driven
+   by 8 of 40 blocks with |d| > 0.15 (SD 0.06 without them), and all five BLOCKed. That
+   run was discarded as contaminated, and measurements now run on an otherwise idle
+   machine. Contamination of this kind makes the guard block, not pass.
 2. **Adjustment (defense in depth).** `stats.ar1_inflation` multiplies the standard error
    by `sqrt((1+rho)/(1-rho))`. Here rho is the lag-1 autocorrelation after the Marriott &
    Pope small-sample bias correction, clipped to [0, 0.9]. The adjustment can only widen

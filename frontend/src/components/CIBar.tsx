@@ -39,7 +39,7 @@ export function CIBar({
       : verdict === "FAIL"
         ? "var(--fail)"
         : "var(--hold)";
-  const text = `${label}: ${mean == null ? "unknown mean" : fmtPct(mean)}; bounds ${fmtPct(lo)} to ${fmtPct(hi)}; ${verdict === "PASS" ? "within" : verdict === "FAIL" ? "exceeds" : "not proven within"} δ ${Math.round(delta * 100)}%; n=${n ?? "unknown"}, metric ${metric}`;
+  const text = `${label}: ${mean == null ? "unknown mean" : fmtPct(mean)}; bounds ${fmtPct(lo)} to ${fmtPct(hi)}; ${verdict === "PASS" ? "within" : verdict === "FAIL" ? "exceeds" : "not verified within"} δ ${Math.round(delta * 100)}%; n=${n ?? "unknown"}, metric ${metric}`;
   return (
     <svg
       className="ci-bar"

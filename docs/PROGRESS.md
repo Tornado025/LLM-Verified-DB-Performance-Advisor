@@ -1626,3 +1626,72 @@ Agmarknet (second domain, Karnataka) feasibility, in progress:
 
 Open: fresh clone pair per guard block (needs make test-db); real-LLM runs;
 Instacart rebuild of the quick-commerce data.
+
+
+## 2026-12-06 M1-M3 — fresh clone pairs, race divisor, confirmation run (Linux machine)
+
+Machine setup: Ubuntu, Python 3.11.18 venv (uv), Postgres 16 in Docker.
+BASE_RATE_TPS recalibrated on this machine: saturation at 1280 TPS gives
+BASE_RATE_TPS=41 (was 15 on the Mac; `backend/data/calibration.json` now holds
+this machine's calibration). The seed's frozen `as_of` is now the latest UTC noon
+not in the future; with today's noon in the future, 8 orders had
+delivered_at < created_at (test_status_mix failure).
+
+M1, fresh clone pairs in the guard:
+- `GUARD_CLONE_MODE=fresh` (default): each block clones, prepares (seed + block
+  index) and warms (hourly_sales and stockouts_15m reports) a new pair; the pair
+  is dropped before the block is analysed. Even blocks run A first.
+  `per_profile` (one reused pair) stays for ablation. CH-benCHmark guard still
+  uses one pair per profile and records clone_mode per_profile.
+- `scripts/guard_aa_check.py` (harmless customers(city) index, 40 blocks per
+  profile, no early stop): fresh mean lag-1 -0.044, 10/10 cells PASS, block SD
+  0.06-0.07 normal and 0.02-0.03 flash5; reused mean lag-1 +0.068 with +0.31
+  and +0.26 in two normal cells, 10/10 PASS
+  (`experiments/results/guard_aa_clone_mode.json`).
+- A first run of that check shared the CPU with pytest/mypy/vitest and was
+  discarded: fresh normal cells had block SD 0.30 from 8 outlier blocks, all
+  BLOCKed (never PASS). Rule from now on: nothing CPU-heavy runs alongside a
+  measurement.
+- A/A evidence re-run here at rate 41 (`scripts/validate_workload_aa.py`): all
+  10 cells PASS after 13 blocks per profile, mean drift -0.7% to +1.3%. The Mac
+  evidence at rate 15 is in git history (commit 2b67e32).
+- `make test-db`: 93 passed, 2 failed, both from this work. (1) The
+  confirmation event used step decide; it now has its own step `confirm`
+  (contract, SSE listener, stepper). (2) test_controlled_demo_reverts drives
+  real traffic on qc_live and left 242 orders created today; with as_of now in
+  the past, test_seed caught them. The test now re-clones qc_live from golden
+  afterwards. Both re-run green on the DB.
+
+M2, claims and race statistics:
+- "Verified" replaces "proven" in UI strings, decision reasons and step docs;
+  README has a Limitations paragraph. Enum codes (blocked_unproven,
+  error_rate_unproven) are unchanged because stored evidence uses them.
+- The race admits at most RACE_MAX_CANDIDATES (6, pre-set) in proposal order
+  and divides alpha by that cap; extras get dropped_race / race_cap.
+- `scripts/race_type1_check.py` (20,000 races per setting, SD 0.05, 19 looks):
+  familywise false improvement OBF 3.65% (3.40-3.92) with 6 admitted, 1.80%
+  (1.62-1.99) with 3; Bonferroni ablation 1.60% and 0.69%. Power at a true 4%
+  gain: 99.9% OBF (32 runs), 99.2% Bonferroni (27 runs).
+- statistics.md: information time against pre-set MAX_RUNS/MAX_BLOCKS;
+  per-candidate error budgets; guard calibration 4.92% (95% CI 4.79-5.05%,
+  100,000 trials) stated as consistent with 5%.
+
+M3, confirmation run (`app/confirm.py`): after decide, the selected candidate is
+re-measured on a fresh clone (rewrite) or fresh clone pair (index/stats): 2
+warm-ups per side, CONFIRM_PAIRS=20 counterbalanced pairs, no sequential
+stopping, two-sided 95% t interval. Stored as `confirmed_speedup` (models,
+schema, contract); the UI shows it first and labels the race number as the
+selection estimate. It never changes the decision; failures are recorded as
+state error. Unit tests (test_confirm.py) and the DB pipeline test check it.
+
+Also in this commit: Gemini provider through its OpenAI-compatible endpoint
+(LLM_PROVIDER=gemini, GEMINI_MODEL=gemini-3.5-flash-lite; part of M8, live test
+pending).
+
+Validation: unit suite 249 passed; ruff, format, mypy clean; frontend tsc and
+17 vitest tests pass; DB suite as above.
+
+Agmarknet (M5, not in this commit): the offset-paged download is incomplete
+because the API's row order is unstable between calls (262,938 cross-page
+duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
+(district x commodity, each checked against its total) is running.

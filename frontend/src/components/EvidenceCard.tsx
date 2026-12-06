@@ -76,7 +76,7 @@ export function EvidenceCard({
         <div className="eyebrow">Evidence card · {card.shape_id}</div>
         <h2>
           {card.decision.action === "block"
-            ? "No candidate proven safe"
+            ? "No candidate verified safe"
             : card.decision.action === "apply_rewrite"
               ? "Tested rewrite recommended"
               : "Guarded index recommended"}

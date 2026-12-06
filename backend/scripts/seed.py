@@ -95,8 +95,15 @@ def populate_golden(golden: str, scale: int, seed: int) -> None:
         # Disable parallel execution to preserve random draw ordering in seed inserts.
         conn.execute("/* dpa:sys */ SET max_parallel_workers_per_gather = 0")
         conn.execute("/* dpa:sys */ SELECT setseed(%s)", (seed / 1_000_000.0,))
+        # The frozen clock is the latest UTC noon that is not in the future.
+        # Protected transactions stamp rows with the real now(); if as_of were
+        # later than now() (seeding before 12:00 UTC), a delivery recorded by
+        # live traffic could predate the order's synthetic created_at.
         as_of = conn.execute(
-            "/* dpa:sys */ SELECT date_trunc('day', now()) + interval '12 hours'"
+            "/* dpa:sys */ SELECT CASE "
+            "WHEN now() >= date_trunc('day', now()) + interval '12 hours' "
+            "THEN date_trunc('day', now()) + interval '12 hours' "
+            "ELSE date_trunc('day', now()) - interval '12 hours' END"
         ).fetchone()[0]
         params = {"as_of": as_of, "n_customers": 20_000 * scale, "n_orders": 300_000 * scale}
         # This is our static SQL file, with no semicolons inside literals/comments.

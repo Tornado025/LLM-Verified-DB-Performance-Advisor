@@ -42,7 +42,7 @@ it.each([
 it("renders infinite bounds without invalid SVG positions", () => {
   render(<CIBar lower={-Infinity} upper={Infinity} mean={null} delta={0.05} />);
   expect(screen.getByRole("img").innerHTML).not.toMatch(/(?:NaN|Infinity)[" ]/);
-  expect(screen.getByRole("img")).toHaveAccessibleName(/not proven/);
+  expect(screen.getByRole("img")).toHaveAccessibleName(/not verified/);
 });
 it("distinguishes real flash failure from uncertainty", () => {
   render(

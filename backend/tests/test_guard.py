@@ -91,6 +91,7 @@ def _wire_guard(monkeypatch, *, invalid=False, candidate_errors=0, candidate_rat
     monkeypatch.setattr(module, "clone_pair", _clone_pair)
     monkeypatch.setattr(module, "prepare_clone", lambda *args: {"analyzed": True})
     monkeypatch.setattr(module, "load_pools", lambda *args: {})
+    monkeypatch.setattr(module, "warm_reports", lambda *args: None)
     monkeypatch.setattr(
         module,
         "build_schedule",
@@ -164,6 +165,47 @@ def test_invalid_measurement_blocks_instead_of_passing(monkeypatch):
     assert not result.passed
     assert result.failed_cell is None
     assert all(c["state"] == "BLOCK" for c in result.profiles["normal"]["cells"].values())
+
+
+@pytest.mark.parametrize(("mode", "pairs", "warmed"), [("fresh", 3, 6), ("per_profile", 1, 0)])
+def test_guard_clone_mode_controls_pair_lifetime(monkeypatch, mode, pairs, warmed):
+    import app.guard as module
+
+    _wire_guard(monkeypatch)
+    opened, warm_calls, order = [], [], []
+
+    @contextmanager
+    def counting_pair(*_args, **_kwargs):
+        opened.append(1)
+        yield SimpleNamespace(a="clone-a", b="clone-b")
+
+    def run_block(dbname, *_args):
+        order.append(dbname)
+        return _block()
+
+    monkeypatch.setattr(module, "clone_pair", counting_pair)
+    monkeypatch.setattr(module, "warm_reports", warm_calls.append)
+    monkeypatch.setattr(module, "run_block", run_block)
+    settings = replace(_settings(), guard_clone_mode=mode)
+    result = run_guard(_candidate(), ["normal"], settings, seed=1234)
+    assert result.passed
+    assert len(opened) == pairs
+    assert len(warm_calls) == warmed
+    # Counterbalanced: A first on even blocks, B first on odd blocks.
+    assert order == ["clone-a", "clone-b", "clone-b", "clone-a", "clone-a", "clone-b"]
+    profile = result.profiles["normal"]
+    assert profile["clone_mode"] == mode
+    per_block_prepare = ["prepare" in block for block in profile["blocks"]]
+    if mode == "fresh":
+        assert all(per_block_prepare) and profile["prepare"] is None
+        assert warm_calls == order
+    else:
+        assert not any(per_block_prepare) and profile["prepare"] is not None
+
+
+def test_invalid_guard_clone_mode_is_rejected():
+    with pytest.raises(ValueError, match="GUARD_CLONE_MODE"):
+        replace(get_settings(), guard_clone_mode="reuse")
 
 
 def test_guard_estimate_and_profile_validation():

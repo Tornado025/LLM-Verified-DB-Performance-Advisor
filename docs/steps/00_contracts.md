@@ -56,21 +56,27 @@ GUARD_PROFILES=normal,flash5,flash10,flash20
 STMT_TIMEOUT_MS=60000
 
 # LLM
-LLM_PROVIDER=mock            # mock | openrouter | ollama
+LLM_PROVIDER=mock            # mock | openrouter | gemini | ollama
 OPENROUTER_API_KEY=
 OPENROUTER_MODEL=
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 OPENROUTER_TEMPERATURE=0.7
 OLLAMA_URL=http://localhost:11434
 OLLAMA_MODEL=
+GEMINI_API_KEY=
+GEMINI_MODEL=                # e.g. gemini-3.5-flash-lite (gemini-2.5-* is closed to new keys)
+GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
 LLM_TIMEOUT_S=120
 
 # extra knobs referenced in later steps
 MAX_CLONES=4
 MAX_GUARD_CANDIDATES=3
+RACE_MAX_CANDIDATES=6        # pre-set race admission cap; race alpha is divided by it
+CONFIRM_PAIRS=20             # fixed pairs in the fresh-clone confirmation of the selected candidate
 GUARD_STAT=mean              # mean | p95
 SEQ_SPENDING=obf             # obf | pocock | linear | hsd:<gamma> | bonferroni (ablation)
 GUARD_ERROR_MARGIN=0.01      # max pooled unexpected-error-rate increase per transaction
+GUARD_CLONE_MODE=fresh       # fresh (new clone pair per guard block) | per_profile (ablation)
 OPENROUTER_JSON_MODE=1
 MONITOR_INTERVAL_S=60
 MONITOR_MIN_CALLS=30
@@ -109,7 +115,7 @@ Metric         = "time" | "buffers"
 ProfileName    = "normal" | "flash5" | "flash10" | "flash20"
 TxnType        = "place_order" | "stock_decrement" | "update_status" | "order_status" | "picker_queue_read"
 Step           = "system" | "observe" | "propose" | "filter" | "equivalence" | "race" | "guard"
-               | "decide" | "apply" | "monitor"
+               | "decide" | "confirm" | "apply" | "monitor"
 Level          = "info" | "warn" | "error" | "result"
 JobStatus      = "queued" | "running" | "done" | "failed" | "cancelled"
 AppliedState   = "healthy" | "watching" | "reverted" | "revert_failed"
@@ -155,8 +161,9 @@ class Candidate:
     plan_before: dict | None = None
     plan_after: dict | None = None
     equiv: dict | None = None    # EquivResult as dict
-    speedup: dict | None = None  # Summary as dict + metric + n_runs
+    speedup: dict | None = None  # Summary as dict + metric + n_runs (race selection estimate)
     guard: dict | None = None    # GuardResult as dict
+    confirmed_speedup: dict | None = None  # fresh-clone confirmation of the selected candidate (app/confirm.py); the quoted speedup
 
 @dataclass
 class EquivResult:

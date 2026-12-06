@@ -276,6 +276,26 @@ def prepare_clone(dbname: str, profile: ProfileSpec, seed: int) -> dict:
     }
 
 
+WARMUP_SHAPES = ("hourly_sales", "stockouts_15m")
+
+
+def warm_reports(dbname: str) -> None:
+    """Run the dashboard reports once on a fresh clone, as the A/A study did.
+
+    The fresh-pair A/A reliability study (scripts/validate_workload_aa.py) ran
+    these two reports on each side immediately before its block. The guard's
+    fresh-pair mode repeats that exact preparation so the validated design is
+    the deployed one.
+    """
+    _validate(dbname, get_settings())
+    with connect(dbname) as conn:
+        as_of = load_as_of(conn)
+        for shape_id in WARMUP_SHAPES:
+            conn.execute(
+                render(REPORT_SHAPES[shape_id], conn, {"as_of": as_of.isoformat()})
+            ).fetchall()
+
+
 def run_block(
     dbname: str,
     schedule: list[Arrival],

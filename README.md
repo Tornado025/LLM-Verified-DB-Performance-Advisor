@@ -8,6 +8,11 @@ checks the suggestion on isolated database clones, records an evidence card,
 and requires approval before applying it. Applied changes can be monitored and
 reverted on regression. Rewrite correctness is labelled **tested**, never proven.
 
+**Limitations.** The advisor verifies; it does not prove. Rewrite equivalence is
+checked on test data (database clones and a labelled set), not formally proven.
+Write safety is verified statistically, at a stated confidence level, under the
+measured workloads; it is not a guarantee for other workloads or hardware.
+
 ## Current status
 
 Implementation through Step 17 includes the verification pipeline, REST/SSE API,

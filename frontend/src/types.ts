@@ -47,10 +47,27 @@ export interface Candidate {
   rationale?: string;
   signature?: string | null;
   speedup?: Summary | null;
+  confirmed_speedup?: Confirmation | null;
   plan_before?: Plan | null;
   plan_after?: Plan | null;
   apply_preview?: string | null;
   target_database?: string;
+}
+/** Fresh-clone re-measurement of the selected candidate (the quoted speedup). */
+export interface Confirmation {
+  state:
+    | "confirmed"
+    | "not_confirmed"
+    | "timeout"
+    | "skipped_budget"
+    | "insufficient"
+    | "error";
+  n: number;
+  pairs_planned?: number;
+  mean_rel?: number | null;
+  lower?: number | null;
+  upper?: number | null;
+  metric?: string;
 }
 export interface Summary {
   n: number;

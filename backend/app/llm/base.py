@@ -90,6 +90,10 @@ def get_provider(settings: Settings) -> LLMProvider:
         from app.llm.openrouter import OpenRouterProvider
 
         return OpenRouterProvider(settings)
+    if settings.llm_provider == "gemini":
+        from app.llm.gemini import GeminiProvider
+
+        return GeminiProvider(settings)
     if settings.llm_provider == "ollama":
         from app.llm.ollama import OllamaProvider
 

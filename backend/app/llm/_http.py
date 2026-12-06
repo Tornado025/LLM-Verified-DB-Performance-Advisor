@@ -9,6 +9,9 @@ from app.config import Settings
 from app.errors import LLMError
 from app.llm.base import SuggestResult, parse_candidates
 
+# Providers that speak the OpenAI chat-completions protocol.
+OPENAI_COMPATIBLE = frozenset({"openrouter", "gemini"})
+
 
 class HTTPProvider:
     """Own an injected or short-lived HTTP client; never log full payloads/keys."""
@@ -34,21 +37,25 @@ class HTTPProvider:
         s = self.settings
         for attempt in range(3):
             while True:
-                if self.name == "openrouter":
-                    url = s.openrouter_base_url.rstrip("/") + "/chat/completions"
+                if self.name in OPENAI_COMPATIBLE:
+                    gemini = self.name == "gemini"
+                    base = s.gemini_base_url if gemini else s.openrouter_base_url
+                    url = base.rstrip("/") + "/chat/completions"
                     body = {
-                        "model": s.openrouter_model,
+                        "model": s.llm_model(self.name),
                         "temperature": s.openrouter_temperature,
                         "messages": messages,
                         "max_tokens": 8192,
                     }
                     if self.json_mode:
                         body["response_format"] = {"type": "json_object"}
-                    headers = {
-                        "Authorization": "Bearer " + s.openrouter_api_key,
-                        "HTTP-Referer": "http://localhost:8000",
-                        "X-Title": "DB Performance Advisor",
-                    }
+                    key = s.gemini_api_key if gemini else s.openrouter_api_key
+                    headers = {"Authorization": "Bearer " + key}
+                    if not gemini:
+                        headers |= {
+                            "HTTP-Referer": "http://localhost:8000",
+                            "X-Title": "DB Performance Advisor",
+                        }
                 else:
                     url = s.ollama_url.rstrip("/") + "/api/chat"
                     body = {
@@ -76,7 +83,7 @@ class HTTPProvider:
                     self.sleeper(2**attempt)
                     break
                 if (
-                    self.name == "openrouter"
+                    self.name in OPENAI_COMPATIBLE
                     and self.json_mode
                     and response.status_code == 400
                     and "response_format" in response.text.lower()
@@ -103,14 +110,14 @@ class HTTPProvider:
         """Return raw content and reported usage for proposals or question generation."""
         data = self._request(messages)
         try:
-            if self.name == "openrouter":
+            if self.name in OPENAI_COMPATIBLE:
                 content = data["choices"][0]["message"]["content"]
                 raw = data.get("usage") or {}
                 usage = {
                     "prompt_tokens": raw.get("prompt_tokens", 0),
                     "completion_tokens": raw.get("completion_tokens", 0),
                     "cost": raw.get("cost", data.get("cost")),
-                    "model": data.get("model", self.settings.openrouter_model),
+                    "model": data.get("model", self.settings.llm_model(self.name)),
                     "temperature": self.settings.openrouter_temperature,
                 }
                 if data.get("provider"):

@@ -3,7 +3,7 @@
 **Goal (end state):** given verified candidates, `race` ranks them by statistically supported report speedup and drops losers early;
 `guard` returns pass/fail per (profile × transaction) with confidence bounds; `decide` picks verified rewrite → guarded index → block.
 Planted cases demonstrate the fail-closed rule: a clearly harmful multi-index change fails,
-an uncertain candidate blocks, and only a candidate proven safe across every profile passes.
+an uncertain candidate blocks, and only a candidate verified safe across every profile passes.
 
 **Prerequisites:** steps 05, 07, 08, 10, 11.
 
@@ -71,8 +71,8 @@ def decide(survivors: list[Candidate], race: RaceResult, shape, settings, *, pro
    * `g.passed` ⇒ status `selected`; return `Decision("apply_index", c.id, "passed non-inferiority under <profiles>")`.
    * else status `failed_guard` (if a cell FAIL) or `blocked_unproven` (if BLOCK); continue to the next candidate.
    Limit guard attempts to `MAX_GUARD_CANDIDATES` (default 3) per shape.
-5. If a rewrite exists but was not preferred (ratio) **and** no index passes ⇒ fall back to that rewrite (`apply_rewrite`) with reason "no index proven safe; verified rewrite is the best safe option".
-6. Otherwise `Decision("block", None, "no candidate proven safe within budget")` and a list of per-candidate reasons.
+5. If a rewrite exists but was not preferred (ratio) **and** no index passes ⇒ fall back to that rewrite (`apply_rewrite`) with reason "no index was verified safe; tested rewrite is the best safe option".
+6. Otherwise `Decision("block", None, "no candidate verified safe within budget")` and a list of per-candidate reasons.
 
 All thresholds from settings; log the full ranking into the evidence card.
 

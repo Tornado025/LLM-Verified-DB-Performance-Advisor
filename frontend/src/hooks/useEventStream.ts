@@ -11,6 +11,7 @@ const steps = [
   "race",
   "guard",
   "decide",
+  "confirm",
   "apply",
   "monitor",
 ];

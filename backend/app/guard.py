@@ -20,6 +20,7 @@ import tempfile
 import time
 from collections import Counter
 from collections.abc import Callable
+from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
 from typing import Any
 
@@ -33,7 +34,14 @@ from app.models import Candidate, GuardResult
 from app.sandbox import clone_pair
 from app.shapes import ORDER_TXNS
 from app.stats import SequentialTest, lag1_autocorr
-from app.workload import build_schedule, load_pools, load_profiles, prepare_clone, run_block
+from app.workload import (
+    build_schedule,
+    load_pools,
+    load_profiles,
+    prepare_clone,
+    run_block,
+    warm_reports,
+)
 
 _LOG = logging.getLogger(__name__)
 _CH_TXNS = ("NewOrder", "Payment", "OrderStatus", "Delivery", "StockLevel")
@@ -171,8 +179,25 @@ def _invalid_cells(tests: dict[str, SequentialTest], reason: str) -> dict[str, d
     return {txn: _safe_summary(test, reason) | {"state": "BLOCK"} for txn, test in tests.items()}
 
 
+def _prepare_pair(pair, profile, seed: int) -> dict[str, dict]:
+    return {"a": prepare_clone(pair.a, profile, seed), "b": prepare_clone(pair.b, profile, seed)}
+
+
+def _run_paired_block(pair, schedule, index: int, workers: int, warm: bool):
+    """Run one counterbalanced A/B block; even blocks start with A, odd with B."""
+    order = (pair.a, pair.b) if index % 2 == 0 else (pair.b, pair.a)
+    results = {}
+    for position, dbname in enumerate(order):
+        if position:
+            time.sleep(1)
+        if warm:
+            warm_reports(dbname)
+        results[dbname] = run_block(dbname, schedule, workers)
+    return results[pair.a], results[pair.b]
+
+
 def _guard_custom_profile(
-    pair,
+    open_pair: Callable[[], AbstractContextManager],
     profile_name: str,
     seed: int,
     settings: Settings,
@@ -180,12 +205,18 @@ def _guard_custom_profile(
     progress: Callable[[dict], None] | None,
     total_started: float,
 ) -> tuple[dict, tuple[str, str] | None, bool]:
-    """Run paired open-loop blocks; return profile data, a failure, and stop flag."""
+    """Run paired open-loop blocks; return profile data, a failure, and stop flag.
+
+    With GUARD_CLONE_MODE=fresh (default) every block gets its own newly cloned,
+    prepared and warmed pair, as in the A/A reliability study, which is the only
+    design shown to give independent blocks (lag-1 autocorrelation -0.03).
+    Reusing one pair for all blocks (per_profile) lets state left by earlier
+    blocks (bloat, dead tuples, cache, autovacuum) carry into later ones, so
+    blocks may be dependent; it is kept for ablation only.
+    """
     profiles = load_profiles()
     profile = profiles[profile_name]
-    prep_a = prepare_clone(pair.a, profile, seed)
-    prep_b = prepare_clone(pair.b, profile, seed)
-    pools = load_pools(pair.a, profile)
+    fresh = settings.guard_clone_mode == "fresh"
     blocks: list[dict] = []
     blocked_reason: str | None = None
     failed_cell: tuple[str, str] | None = None
@@ -193,135 +224,147 @@ def _guard_custom_profile(
         tuple(tests), settings.guard_error_margin, settings.alpha, settings.max_blocks
     )
 
-    for index in range(settings.max_blocks):
-        check_cancelled()
-        schedule = build_schedule(
-            profile, settings.block_seconds, seed + index, settings.base_rate_tps, pools
-        )
-        if index % 2 == 0:
-            result_a = run_block(pair.a, schedule, settings.workers)
-            time.sleep(1)
-            result_b = run_block(pair.b, schedule, settings.workers)
-        else:
-            result_b = run_block(pair.b, schedule, settings.workers)
-            time.sleep(1)
-            result_a = run_block(pair.a, schedule, settings.workers)
+    with ExitStack() as profile_scope:
+        shared_prep: dict[str, dict] | None = None
+        if not fresh:
+            shared_pair = profile_scope.enter_context(open_pair())
+            shared_prep = _prepare_pair(shared_pair, profile, seed)
+            shared_pools = load_pools(shared_pair.a, profile)
 
-        valid = bool(result_a.metadata.get("valid")) and bool(result_b.metadata.get("valid"))
-        block_record: dict[str, Any] = {
-            "index": index,
-            "seed": seed + index,
-            "scheduled": len(schedule),
-            "valid": valid,
-            "a_metadata": result_a.metadata,
-            "b_metadata": result_b.metadata,
-            "transactions": {},
-        }
-        if not valid:
-            blocked_reason = "invalid_block"
-            blocks.append(block_record)
-            _notify(
-                progress,
-                {
-                    "profile": profile_name,
-                    "block": index + 1,
-                    "state": "BLOCK",
-                    "reason": blocked_reason,
-                    "worst_upper": None,
-                },
-            )
-            break
+        for index in range(settings.max_blocks):
+            check_cancelled()
+            with ExitStack() as block_scope:
+                if fresh:
+                    pair = block_scope.enter_context(open_pair())
+                    block_prep: dict[str, dict] | None = _prepare_pair(pair, profile, seed + index)
+                    pools = load_pools(pair.a, profile)
+                else:
+                    pair, block_prep, pools = shared_pair, None, shared_pools
+                schedule = build_schedule(
+                    profile, settings.block_seconds, seed + index, settings.base_rate_tps, pools
+                )
+                result_a, result_b = _run_paired_block(
+                    pair, schedule, index, settings.workers, warm=fresh
+                )
+            # The fresh pair is dropped here, before the analysis of its block.
 
-        scheduled = Counter(arrival.txn for arrival in schedule)
-        for txn, test in tests.items():
-            a_values = result_a.latencies.get(txn, [])
-            b_values = result_b.latencies.get(txn, [])
-            a_errors = _unexpected_errors(result_a, txn)
-            b_errors = _unexpected_errors(result_b, txn)
-            attempts = scheduled.get(txn, 0)
-            error_delta = b_errors / attempts - a_errors / attempts if attempts else 0.0
-            tx_record: dict[str, Any] = {
-                "n_a": len(a_values),
-                "n_b": len(b_values),
-                "unexpected_errors_a": a_errors,
-                "unexpected_errors_b": b_errors,
-                "error_rate_delta": error_delta,
+            valid = bool(result_a.metadata.get("valid")) and bool(result_b.metadata.get("valid"))
+            block_record: dict[str, Any] = {
+                "index": index,
+                "seed": seed + index,
+                "scheduled": len(schedule),
+                "valid": valid,
+                "a_metadata": result_a.metadata,
+                "b_metadata": result_b.metadata,
+                "transactions": {},
             }
-            ledger.add(txn, attempts, a_errors, attempts, b_errors)
-            tx_record["cumulative_error_rate_delta"] = ledger.delta(txn)
-            if ledger.significant_increase(txn):
-                tx_record.update({"state": "FAIL", "reason": "errors_increased"})
-                block_record["transactions"][txn] = tx_record
-                failed_cell = (profile_name, txn)
-                blocked_reason = "errors_increased"
-                break
-            if test.state == "CONTINUE" and (
-                len(a_values) >= settings.min_samples_per_block
-                and len(b_values) >= settings.min_samples_per_block
-            ):
-                try:
-                    stat_a = _metric(a_values, settings.guard_stat)
-                    stat_b = _metric(b_values, settings.guard_stat)
-                    p95_a = _metric(a_values, "p95")
-                    p95_b = _metric(b_values, "p95")
-                    d = math.log(stat_b / stat_a)
-                    test.add([d])
-                    tx_record.update(
-                        {
-                            "stat_a": stat_a,
-                            "stat_b": stat_b,
-                            "p95_a": p95_a,
-                            "p95_b": p95_b,
-                            "p95_ratio": p95_b / p95_a,
-                            "d": d,
-                        }
-                    )
-                    if test.state == "FAIL":
-                        failed_cell = (profile_name, txn)
-                        blocked_reason = "slowdown_exceeds_delta"
-                except (ValueError, OverflowError):
-                    blocked_reason = "invalid_statistic"
-                    tx_record.update({"state": "BLOCK", "reason": blocked_reason})
-            tx_record["state"] = test.state if test.state != "CONTINUE" else "CONTINUE"
-            block_record["transactions"][txn] = tx_record
-            if failed_cell:
+            if block_prep is not None:
+                block_record["prepare"] = block_prep
+            if not valid:
+                blocked_reason = "invalid_block"
+                blocks.append(block_record)
+                _notify(
+                    progress,
+                    {
+                        "profile": profile_name,
+                        "block": index + 1,
+                        "state": "BLOCK",
+                        "reason": blocked_reason,
+                        "worst_upper": None,
+                    },
+                )
                 break
 
-        blocks.append(block_record)
-        if failed_cell or blocked_reason:
+            scheduled = Counter(arrival.txn for arrival in schedule)
+            for txn, test in tests.items():
+                a_values = result_a.latencies.get(txn, [])
+                b_values = result_b.latencies.get(txn, [])
+                a_errors = _unexpected_errors(result_a, txn)
+                b_errors = _unexpected_errors(result_b, txn)
+                attempts = scheduled.get(txn, 0)
+                error_delta = b_errors / attempts - a_errors / attempts if attempts else 0.0
+                tx_record: dict[str, Any] = {
+                    "n_a": len(a_values),
+                    "n_b": len(b_values),
+                    "unexpected_errors_a": a_errors,
+                    "unexpected_errors_b": b_errors,
+                    "error_rate_delta": error_delta,
+                }
+                ledger.add(txn, attempts, a_errors, attempts, b_errors)
+                tx_record["cumulative_error_rate_delta"] = ledger.delta(txn)
+                if ledger.significant_increase(txn):
+                    tx_record.update({"state": "FAIL", "reason": "errors_increased"})
+                    block_record["transactions"][txn] = tx_record
+                    failed_cell = (profile_name, txn)
+                    blocked_reason = "errors_increased"
+                    break
+                if test.state == "CONTINUE" and (
+                    len(a_values) >= settings.min_samples_per_block
+                    and len(b_values) >= settings.min_samples_per_block
+                ):
+                    try:
+                        stat_a = _metric(a_values, settings.guard_stat)
+                        stat_b = _metric(b_values, settings.guard_stat)
+                        p95_a = _metric(a_values, "p95")
+                        p95_b = _metric(b_values, "p95")
+                        d = math.log(stat_b / stat_a)
+                        test.add([d])
+                        tx_record.update(
+                            {
+                                "stat_a": stat_a,
+                                "stat_b": stat_b,
+                                "p95_a": p95_a,
+                                "p95_b": p95_b,
+                                "p95_ratio": p95_b / p95_a,
+                                "d": d,
+                            }
+                        )
+                        if test.state == "FAIL":
+                            failed_cell = (profile_name, txn)
+                            blocked_reason = "slowdown_exceeds_delta"
+                    except (ValueError, OverflowError):
+                        blocked_reason = "invalid_statistic"
+                        tx_record.update({"state": "BLOCK", "reason": blocked_reason})
+                tx_record["state"] = test.state if test.state != "CONTINUE" else "CONTINUE"
+                block_record["transactions"][txn] = tx_record
+                if failed_cell:
+                    break
+
+            blocks.append(block_record)
+            if failed_cell or blocked_reason:
+                _notify(
+                    progress,
+                    {
+                        "profile": profile_name,
+                        "block": index + 1,
+                        "state": "FAIL" if failed_cell else "BLOCK",
+                        "reason": blocked_reason,
+                        "failed_cell": failed_cell,
+                        "worst_upper": None,
+                        "elapsed_seconds": time.perf_counter() - total_started,
+                    },
+                )
+                break
+            finite_uppers = [
+                float(summary["upper"])
+                for summary in (_safe_summary(test) for test in tests.values())
+                if summary["upper"] is not None
+            ]
+            worst_upper = max(finite_uppers) if finite_uppers else None
             _notify(
                 progress,
                 {
                     "profile": profile_name,
                     "block": index + 1,
-                    "state": "FAIL" if failed_cell else "BLOCK",
-                    "reason": blocked_reason,
-                    "failed_cell": failed_cell,
-                    "worst_upper": None,
+                    "states": {txn: test.state for txn, test in tests.items()},
+                    "worst_upper": worst_upper,
                     "elapsed_seconds": time.perf_counter() - total_started,
                 },
             )
-            break
-        finite_uppers = [
-            float(summary["upper"])
-            for summary in (_safe_summary(test) for test in tests.values())
-            if summary["upper"] is not None
-        ]
-        worst_upper = max(finite_uppers) if finite_uppers else None
-        _notify(
-            progress,
-            {
-                "profile": profile_name,
-                "block": index + 1,
-                "states": {txn: test.state for txn, test in tests.items()},
-                "worst_upper": worst_upper,
-                "elapsed_seconds": time.perf_counter() - total_started,
-            },
-        )
-        if all(test.state == "PASS" for test in tests.values()) and all(
-            ledger.within_margin(txn) for txn in tests
-        ):
-            break
+            if all(test.state == "PASS" for test in tests.values()) and all(
+                ledger.within_margin(txn) for txn in tests
+            ):
+                break
 
     cells: dict[str, dict] = {}
     for txn, test in tests.items():
@@ -357,7 +400,8 @@ def _guard_custom_profile(
             "base_rate_tps": settings.base_rate_tps,
             "guard_stat": settings.guard_stat,
             "workload": "custom",
-            "prepare": {"a": prep_a, "b": prep_b},
+            "clone_mode": settings.guard_clone_mode,
+            "prepare": shared_prep,
             "seconds": sum(
                 float(block.get("a_metadata", {}).get("actual_seconds", 0))
                 + float(block.get("b_metadata", {}).get("actual_seconds", 0))
@@ -531,6 +575,7 @@ def _guard_ch_profile(
             "base_rate_tps": settings.base_rate_tps,
             "guard_stat": settings.guard_stat,
             "workload": "ch",
+            "clone_mode": "per_profile",
             "prepare": None,
             "seconds": sum(block.get("seconds", 0) for block in blocks),
         },
@@ -572,20 +617,26 @@ def run_guard(
     failed_cell: tuple[str, str] | None = None
     stopped = False
     started = time.perf_counter()
-    clone_count = 0
     for profile_name in selected:
         check_cancelled()
         if stopped:
             break
         tests = _make_tests(settings, txns, len(selected))
-        template = None if workload == "custom" else "qc_ch_golden"
-        with clone_pair(candidate, settings, template=template) as pair:
-            clone_count += 2
-            if workload == "custom":
-                result, failure, should_stop = _guard_custom_profile(
-                    pair, profile_name, seed, settings, tests, progress, started
-                )
-            else:
+        if workload == "custom":
+            result, failure, should_stop = _guard_custom_profile(
+                lambda: clone_pair(candidate, settings),
+                profile_name,
+                seed,
+                settings,
+                tests,
+                progress,
+                started,
+            )
+        else:
+            # BenchBase CH runs keep one pair per profile: its template is large
+            # and the fresh-pair design has only been validated on the custom
+            # workload. The result records clone_mode so this stays visible.
+            with clone_pair(candidate, settings, template="qc_ch_golden") as pair:
                 result, failure, should_stop = _guard_ch_profile(
                     pair, profile_name, settings, tests, progress, started
                 )

@@ -8,7 +8,8 @@ import pytest
 
 from app.config import Settings
 from app.errors import LLMError
-from app.llm.base import SchemaContext, parse_candidates
+from app.llm.base import SchemaContext, get_provider, parse_candidates
+from app.llm.gemini import GeminiProvider
 from app.llm.ollama import OllamaProvider
 from app.llm.openrouter import OpenRouterProvider
 from app.llm.prompts import render
@@ -73,6 +74,53 @@ def test_openrouter_http_retries(statuses):
         assert "response_format" in seen[0] and "response_format" not in seen[1]
 
 
+def _gemini_settings(**changes):
+    return replace(
+        Settings(),
+        gemini_api_key="test-gemini-key",
+        gemini_model="gemini-test",
+        gemini_base_url="https://gemini.example/v1beta/openai/",
+        **changes,
+    )
+
+
+def test_gemini_uses_openai_compatible_endpoint_without_openrouter_headers():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        body = json.loads(request.content)
+        if len(seen) == 1:
+            assert body["response_format"] == {"type": "json_object"}
+            return httpx.Response(400, json={"error": "response_format unsupported"})
+        assert "response_format" not in body
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": CONTENT}}],
+                "model": "gemini-test",
+                "usage": {"prompt_tokens": 7, "completion_tokens": 5},
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        provider = GeminiProvider(_gemini_settings(), client, sleeper=lambda n: None)
+        result = provider.suggest(SHAPE, CTX, 0, "SELECT 1")
+    request = seen[-1]
+    assert str(request.url) == "https://gemini.example/v1beta/openai/chat/completions"
+    assert request.headers["Authorization"] == "Bearer test-gemini-key"
+    assert "X-Title" not in request.headers and "HTTP-Referer" not in request.headers
+    assert json.loads(request.content)["model"] == "gemini-test"
+    assert len(result.candidates) == 1
+    assert result.usage["model"] == "gemini-test" and result.usage["cost"] is None
+    assert result.usage["prompt_tokens"] == 7
+
+
+def test_get_provider_builds_gemini():
+    provider = get_provider(_gemini_settings(llm_provider="gemini"))
+    assert isinstance(provider, GeminiProvider) and provider.name == "gemini"
+
+
 def test_parse_retry_and_ollama():
     calls = []
 
@@ -118,6 +166,26 @@ def test_real_openrouter_parses_and_screens():
         provider = OpenRouterProvider(settings)
         provider.request_budget = 2
         result = provider.suggest(SHAPE, context, 0, query)
+        assert all(isinstance(check(c, catalog)[0], bool) for c in result.candidates)
+
+
+@pytest.mark.llm
+def test_real_gemini_parses_and_screens():
+    from app.catalog import get_catalog
+    from app.config import get_settings
+    from app.pg import connect
+    from app.safety import check
+    from app.sandbox import single_clone
+
+    settings = replace(get_settings(), llm_provider="gemini")
+    with single_clone(settings) as name, connect(name) as conn:
+        query = "SELECT order_id FROM orders WHERE customer_id=100"
+        catalog = replace(get_catalog(conn), original_sql=query)
+        context = SchemaContext(catalog.tables, catalog.indexes, catalog.row_counts, "baseline", 0)
+        provider = GeminiProvider(settings)
+        provider.request_budget = 4
+        result = provider.suggest(SHAPE, context, 0, query)
+        assert result.usage["model"]
         assert all(isinstance(check(c, catalog)[0], bool) for c in result.candidates)
 
 

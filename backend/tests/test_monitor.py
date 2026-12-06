@@ -195,9 +195,16 @@ def test_controlled_demo_reverts(tmp_path, monkeypatch):
     settings = replace(get_settings(), baseline_seconds=3)
     monkeypatch.setattr(monitor, "get_settings", lambda: settings)
     store = Store(tmp_path / "meta.sqlite")
-    result = demo.run_demo(store, interval_s=2, max_windows=10, controlled_delay=True)
+    try:
+        result = demo.run_demo(store, interval_s=2, max_windows=10, controlled_delay=True)
+    finally:
+        store.close()
+        # The demo drives real order traffic on the live database. Re-clone it from
+        # golden so later tests see the seeded fixture, not orders created today.
+        from scripts.seed import seed_databases
+
+        seed_databases(1, 0, drop=True, live_only=True)
     assert result["automatic_revert"]
     assert result["index_absent"]
     assert result["final_state"] == "reverted"
     assert result["traffic_error"] is None
-    store.close()

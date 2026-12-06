@@ -60,6 +60,8 @@ def test_settings_defaults():
         {"llm_provider": "unknown"},
         {"llm_provider": "openrouter"},
         {"llm_provider": "ollama"},
+        {"llm_provider": "gemini", "gemini_api_key": ""},
+        {"llm_provider": "gemini", "gemini_model": ""},
         {"metric": "unknown"},
         {"guard_profiles": ["unknown"]},
         {"guard_profiles": []},
@@ -73,9 +75,12 @@ def test_settings_validation_errors(changes):
 
 def test_settings_public_masks_key(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "private-key")
+    monkeypatch.setenv("GEMINI_API_KEY", "private-gemini-key")
     monkeypatch.setenv("PG_PASSWORD", "private-password")
     s = get_settings()
     assert s.public()["openrouter_api_key"] == "***"
+    assert s.public()["gemini_api_key"] == "***"
+    assert "private-gemini-key" not in repr(s)
     assert s.public()["pg_password"] == "***"
     assert s.openrouter_api_key == "private-key"
     monkeypatch.setenv("DELTA", "0.1")

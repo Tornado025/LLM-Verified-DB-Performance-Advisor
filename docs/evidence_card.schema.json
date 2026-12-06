@@ -20,7 +20,7 @@
           "type": "object",
           "required": ["provider", "model", "temperature", "usage"],
           "properties": {
-            "provider": {"enum": ["mock", "openrouter", "ollama"]},
+            "provider": {"enum": ["mock", "openrouter", "gemini", "ollama"]},
             "model": {"type": "string"},
             "temperature": {"type": "number"},
             "usage": {"type": "object"}
@@ -74,6 +74,7 @@
           "plan_after": {"type": ["object", "null"]},
           "equiv": {"type": ["object", "null"]},
           "speedup": {"type": ["object", "null"]},
+          "confirmed_speedup": {"type": ["object", "null"]},
           "guard": {"type": ["object", "null"]}
         }
       }

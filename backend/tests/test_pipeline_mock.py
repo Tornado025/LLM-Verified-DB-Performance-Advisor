@@ -117,8 +117,28 @@ def test_invariants_full_run(tmp_path: Path, monkeypatch):
     assert len(cards) == 3
     assert [event["id"] for event in events] == sorted(event["id"] for event in events)
     assert len([event for event in events if event["step"] == "decide"]) == 3
+    confirms = [event for event in events if event["step"] == "confirm"]
+    selected_ids = [c["decision"]["candidate_id"] for c in cards if c["decision"]["candidate_id"]]
+    assert len(confirms) == len(selected_ids)
     for card in cards:
         for candidate in card["candidates"]:
+            if candidate["id"] == card["decision"]["candidate_id"]:
+                # The winner is re-measured on fresh clones; the result is recorded,
+                # whatever it shows, and never changes the decision.
+                confirmed = candidate["confirmed_speedup"]
+                assert confirmed["fresh_clones"] and confirmed["state"] in {
+                    "confirmed",
+                    "not_confirmed",
+                    "timeout",
+                    "skipped_budget",
+                    "insufficient",
+                    "error",
+                }
+                if confirmed["state"] in {"confirmed", "not_confirmed"}:
+                    assert confirmed["n"] == confirmed["pairs_planned"]
+                    assert confirmed["lower"] <= confirmed["mean_rel"] <= confirmed["upper"]
+            else:
+                assert candidate.get("confirmed_speedup") is None
             if candidate["status"] == "selected" and candidate["kind"] in {"index", "stats"}:
                 assert candidate["guard"] and candidate["guard"]["passed"]
             if candidate["status"] == "selected" and candidate["kind"] == "rewrite":
