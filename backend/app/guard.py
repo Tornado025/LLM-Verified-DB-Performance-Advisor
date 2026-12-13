@@ -198,6 +198,33 @@ def _run_paired_block(pair, schedule, starts_a: bool, workers: int, warm: bool):
     return results[pair.a], results[pair.b]
 
 
+def measure_fresh_block(
+    open_pair: Callable[[], AbstractContextManager],
+    profile_name: str,
+    seed: int,
+    index: int,
+    settings: Settings,
+) -> tuple[list, Any, Any, bool, dict[str, dict]]:
+    """Measure one paired block on a newly cloned, prepared and warmed pair.
+
+    Returns (schedule, result_a, result_b, starts_a, prepare). The pair is
+    dropped before this returns, so the block's analysis never holds clones.
+    """
+    profile = load_profiles()[profile_name]
+    with open_pair() as pair:
+        prep = _prepare_pair(pair, profile, seed + index)
+        pools = load_pools(pair.a, profile)
+        schedule = build_schedule(
+            profile, settings.block_seconds, seed + index, settings.base_rate_tps, pools
+        )
+        starts_a = a_first(seed, zlib.crc32(profile_name.encode()), index)
+        result_a, result_b = _run_paired_block(pair, schedule, starts_a, settings.workers, True)
+    return schedule, result_a, result_b, starts_a, prep
+
+
+BlockSource = Callable[[int], tuple[list, Any, Any, bool, "dict[str, dict] | None"]]
+
+
 def _guard_custom_profile(
     open_pair: Callable[[], AbstractContextManager],
     profile_name: str,
@@ -206,8 +233,13 @@ def _guard_custom_profile(
     tests: dict[str, SequentialTest],
     progress: Callable[[dict], None] | None,
     total_started: float,
+    measure: BlockSource | None = None,
 ) -> tuple[dict, tuple[str, str] | None, bool]:
     """Run paired open-loop blocks; return profile data, a failure, and stop flag.
+
+    `measure`, when given, supplies block `index` instead of measuring it (the
+    planted-effects study replays recorded blocks through this same decision
+    code); `open_pair` is then unused.
 
     With GUARD_CLONE_MODE=fresh (default) every block gets its own newly cloned,
     prepared and warmed pair, as in the A/A reliability study, which is the only
@@ -228,28 +260,32 @@ def _guard_custom_profile(
 
     with ExitStack() as profile_scope:
         shared_prep: dict[str, dict] | None = None
-        if not fresh:
+        if not fresh and measure is None:
             shared_pair = profile_scope.enter_context(open_pair())
             shared_prep = _prepare_pair(shared_pair, profile, seed)
             shared_pools = load_pools(shared_pair.a, profile)
 
         for index in range(settings.max_blocks):
             check_cancelled()
-            with ExitStack() as block_scope:
-                if fresh:
-                    pair = block_scope.enter_context(open_pair())
-                    block_prep: dict[str, dict] | None = _prepare_pair(pair, profile, seed + index)
-                    pools = load_pools(pair.a, profile)
-                else:
-                    pair, block_prep, pools = shared_pair, None, shared_pools
+            if measure is not None:
+                schedule, result_a, result_b, starts_a, block_prep = measure(index)
+            elif fresh:
+                schedule, result_a, result_b, starts_a, block_prep = measure_fresh_block(
+                    open_pair, profile_name, seed, index, settings
+                )
+            else:
+                block_prep = None
                 schedule = build_schedule(
-                    profile, settings.block_seconds, seed + index, settings.base_rate_tps, pools
+                    profile,
+                    settings.block_seconds,
+                    seed + index,
+                    settings.base_rate_tps,
+                    shared_pools,
                 )
                 starts_a = a_first(seed, zlib.crc32(profile_name.encode()), index)
                 result_a, result_b = _run_paired_block(
-                    pair, schedule, starts_a, settings.workers, warm=fresh
+                    shared_pair, schedule, starts_a, settings.workers, warm=False
                 )
-            # The fresh pair is dropped here, before the analysis of its block.
 
             valid = bool(result_a.metadata.get("valid")) and bool(result_b.metadata.get("valid"))
             block_record: dict[str, Any] = {

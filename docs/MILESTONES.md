@@ -11,7 +11,7 @@ becomes necessary. Status values: `todo`, `in progress`, `done (commit)`,
 | M1 | Statistics engine verified on PostgreSQL; fresh clone pair per guard block | done (commit) |
 | M2 | Claims and race statistics: "verifies" wording, limitations, pre-set race divisor, defence paragraph | done (commit) |
 | M3 | Unbiased speedups: confirmation run of the race winner on a fresh copy | done (commit) |
-| M4 | RQ2 ground truth: planted effects of known size, guard verdicts scored against them | todo |
+| M4 | RQ2 ground truth: planted effects of known size, guard verdicts scored against them | first run done (commit); near-margin follow-up pending |
 | M5 | Agmarknet data: profile, full Karnataka download, loader into `agm_golden` | done (commit) |
 | M6 | Agmarknet feasibility benchmark (5 queries) and the expand / limited / stop decision | todo |
 | M7 | Agmarknet as a second domain (only if M6 says expand) | todo |
@@ -62,13 +62,33 @@ that confirmation estimate in the evidence card and the paper (RQ1, RQ4).
 
 ## M4 — RQ2 ground truth with planted effects
 
-Plant harm of controlled size on the protected transactions (for example a
-trigger that adds calibrated work): about 0%, 2.5%, 4.5% (just under delta),
-5.5% (just over) and 10%. Measure each level's true effect separately with a
-long oracle run per profile, then run the guard repeatedly and score verdicts:
-PASS above delta is a false apply, FAIL below delta is a false fail, BLOCK near
-the margin is the fail-closed cost. Report rates with Wilson intervals, as a
-check of the RQ2 simulation rather than a replacement for it.
+Plant harm of controlled size and score the guard's verdicts against it
+(`scripts/planted_effects.py`, design in its docstring).
+
+- Plant: on clone B only, a statement-level AFTER INSERT trigger on `orders`
+  spins (busy CPU) for a fixed time, so only place_order is slowed. Spin =
+  level x baseline mean place_order latency per profile, from 8 calibration
+  blocks per profile. Levels 0, 2.5, 4.5, 5.5 and 10%; level 0 installs the
+  same trigger with zero spin. Checked on one block: a 5 ms spin moved
+  place_order from 4.45 to 9.47 ms and left the other transactions unchanged.
+- Measurement, once, without early stopping: 120 blocks per level for normal
+  and 60 for flash5 (900 blocks, about 5.5 h), each the guard's own fresh-pair
+  block (`guard.measure_fresh_block`). Levels are interleaved in a seeded order
+  within each round, so drift spreads over all levels. Each block is
+  checkpointed to `backend/data/external/planted_blocks.jsonl` (resumable).
+- Ground truth: mean per-block log ratio per level, profile and transaction
+  (t interval). A level is harmful if any cell exceeds log(1 + DELTA).
+- Scoring: the guard's own decision code (`guard._guard_custom_profile`, given
+  recorded blocks instead of measuring them) is replayed 2,000 times on blocks
+  drawn with replacement. PASS on a harmful level is a false apply, FAIL on a
+  harmless one a false fail, BLOCK the fail-closed cost. Wilson intervals for
+  Monte Carlo error, plus an outer bootstrap of the pool (100 x 50). Chronological
+  non-overlapping replays give the verdicts a live guard would have reached on
+  exactly these measurements; they replace separate live guard runs.
+- Output: `experiments/results/planted_effects.json`.
+- First run (2026-12-13/14): results and the trigger-cost finding in
+  statistics.md section 10. Pending: a `--plant-both` run at levels near the
+  margin (for example 0, 2.5, 4.5, 5.5%), about 3.5 h overnight.
 
 ## M5 — Agmarknet data
 

@@ -1718,3 +1718,25 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
   44 districts, 2001-01-10 to 2026-12-05; accounting_ok. Report:
   experiments/results/agmarknet_load_agm_golden.json.
 
+## 2026-12-13/14 M4 — planted effects, first run
+
+- `scripts/planted_effects.py` (new) and `tests/test_planted_effects.py` (7
+  tests). `guard.py`: the fresh-pair block measurement is now its own function
+  (`measure_fresh_block`), and `_guard_custom_profile` takes an optional block
+  source so the study replays recorded blocks through the guard's own decision
+  code. Live guard behaviour is unchanged (test_guard unit tests, 265 unit tests
+  pass, lint and mypy clean).
+- Plant check on one block: a 5 ms spin took place_order from 4.45 to 9.47 ms;
+  other transactions within noise.
+- Overnight run 23:17-04:57 IST: 900 blocks, 0 failed, 0 invalid. Calibration
+  baselines 6.67 ms (normal) and 4.41 ms (flash5) for place_order.
+- Finding: the B-only trigger costs +3.6% (normal) and +1.2% (flash5) at zero
+  spin, so realised effects were 3.6, 5.8, 7.3, 8.8 and 12.7% (worst cell)
+  rather than 0, 2.5, 4.5, 5.5 and 10%. Scored on realised effects: 0 PASS in
+  8,000 replays on harmful levels; at 3.6% (harmless) PASS 75.4%, FAIL 0%,
+  BLOCK 24.6%; at 5.8% FAIL 33.8%, BLOCK 66.2%. Details: statistics.md section 10.
+- Added `--plant-both` (zero-spin trigger on A too, so its cost cancels;
+  verified on clones) and `--levels`; such runs write `*_both` files. The
+  near-margin follow-up run is pending.
+- Raw blocks (13.7 MB) stay in git-ignored backend/data/external/.
+

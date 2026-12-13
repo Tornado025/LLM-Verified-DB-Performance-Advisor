@@ -212,6 +212,46 @@ decision metric, because lock waits and contention under flash-sale load appear 
 time. On a 4-second test block the top-level WAL total (2.28 MB) matched the cluster WAL
 (2.31 MB) to within 2%.
 
+## 10. RQ2 ground truth: planted effects (first run)
+
+`scripts/planted_effects.py` plants a slowdown of known mechanism on clone B (a
+statement-level trigger on `orders` that busy-spins, so only place_order is
+hit), measures 120 normal and 60 flash5 fresh-pair blocks per level once,
+without early stopping, and replays the guard's own decision code
+(`guard._guard_custom_profile` fed recorded blocks) 2,000 times per level on
+blocks drawn with replacement. Truth is the pool mean of the per-block log
+ratio per cell; a level is harmful if any cell exceeds log(1.05).
+
+First run, 2026-12-13/14 (900 blocks, 21.6 s each, 0 failed, 0 invalid; seed
+20261213). The plant was on B only, and the trigger itself costs time even at
+zero spin (+3.6% on place_order under normal, +1.2% under flash5; most likely
+the plpgsql call and its per-connection compile). The realised effects are
+therefore larger than the nominal levels, and the study is scored on the
+realised (measured) effects, never on the nominal ones:
+
+| nominal | worst cell, true effect (95% CI) | harmful | PASS | FAIL | BLOCK | mean blocks |
+|---|---|---|---|---|---|---|
+| 0%   | normal place_order +3.6% (3.1-4.2) | no  | 75.4% | 0.0% | 24.6% | 40.4 |
+| 2.5% | normal place_order +5.8% (5.2-6.5) | yes | 0.0% | 33.8% | 66.2% | 36.7 |
+| 4.5% | normal place_order +7.3% (6.8-7.9) | yes | 0.0% | 99.5% | 0.5% | 20.5 |
+| 5.5% | normal place_order +8.8% (8.0-9.6) | yes | 0.0% | 100% | 0.1% | 17.4 |
+| 10%  | normal place_order +12.7% (12.1-13.2) | yes | 0.0% | 100% | 0.0% | 9.9 |
+
+Rates are over 2,000 replays (Wilson 95% upper bound for 0/2,000: 0.2%). The
+outer bootstrap of the pool (100 x 50) is wide where the truth is near the
+margin: PASS at the 0% level 37-96%, FAIL at the 2.5% level 5-82%.
+Chronological non-overlapping replays (what a live guard would have decided on
+these blocks in measurement order) agree: 0% gave PASS, PASS, PASS; 2.5% gave
+FAIL, BLOCK, BLOCK; every replay at the higher levels gave FAIL.
+
+Reading: across 8,000 replays on harmful levels (true effects 5.8-12.7%) the
+guard never approved; just above the margin it fails closed (BLOCK) more often
+than it proves harm; a harmless change at 3.6% is approved three times in four
+and never wrongly failed. Not covered by this run: true effects between 0 and
+3% and just below the margin (4-5%). The script's `--plant-both` mode installs
+the same trigger with zero spin on A, so its own cost cancels; a follow-up run
+with it at levels near the margin closes that gap.
+
 ## References
 
 - Armitage, McPherson & Rowe (1969), Repeated significance tests on accumulating data.
