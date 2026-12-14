@@ -11,7 +11,7 @@ becomes necessary. Status values: `todo`, `in progress`, `done (commit)`,
 | M1 | Statistics engine verified on PostgreSQL; fresh clone pair per guard block | done (commit) |
 | M2 | Claims and race statistics: "verifies" wording, limitations, pre-set race divisor, defence paragraph | done (commit) |
 | M3 | Unbiased speedups: confirmation run of the race winner on a fresh copy | done (commit) |
-| M4 | RQ2 ground truth: planted effects of known size, guard verdicts scored against them | first run done (commit); near-margin follow-up pending |
+| M4 | RQ2 ground truth: planted effects of known size, guard verdicts scored against them | two runs done; 4.3-5.8% band open |
 | M5 | Agmarknet data: profile, full Karnataka download, loader into `agm_golden` | done (commit) |
 | M6 | Agmarknet feasibility benchmark (5 queries) and the expand / limited / stop decision | todo |
 | M7 | Agmarknet as a second domain (only if M6 says expand) | todo |
@@ -87,8 +87,16 @@ Plant harm of controlled size and score the guard's verdicts against it
   exactly these measurements; they replace separate live guard runs.
 - Output: `experiments/results/planted_effects.json`.
 - First run (2026-12-13/14): results and the trigger-cost finding in
-  statistics.md section 10. Pending: a `--plant-both` run at levels near the
-  margin (for example 0, 2.5, 4.5, 5.5%), about 3.5 h overnight.
+  statistics.md section 10.
+- Crossover checks: each level also reports the first-slot estimate and
+  Grizzle's carryover gap, and is classified by both. The guard gained a washout
+  before each arm (`GUARD_WASHOUT_S`, CHECKPOINT then settle, default 3 s).
+- Second run (2026-12-14): `--plant-both`, washout, levels 0, 4.3 and 6%
+  (statistics.md section 10). Because block i reuses one schedule and one arm
+  order at every level, order and schedule are confounded in the between-block
+  checks; `--flip-order` re-measures the same schedules in the other order and
+  `--compare-with` matches them (flash5, levels 0 and 6%).
+- Still open: true effects between 4.3 and 5.8%.
 
 ## M5 — Agmarknet data
 

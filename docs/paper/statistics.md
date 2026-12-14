@@ -27,13 +27,29 @@ The same rule is used for race rounds and for the confirmation run.
 - Balance: after any even number of blocks exactly half started with each arm, and after
   an odd number the counts differ by one. This holds at every sequential stopping point,
   which a single shuffled list of fixed length would not guarantee.
-- Randomisation: a background process cannot line up with the order, so noise that hits
-  whichever side runs first is unbiased between arms. It widens the interval (pushing
-  toward BLOCK) but does not shift it; the false-PASS rate stays bounded by alpha. Strict
-  alternation, the earlier design, balanced the order but left it predictable, so a
-  process with a period of two blocks could land on one arm every time.
-- Within-block counterbalancing (A-B-B-A) would cancel order effects inside each block but
-  doubles the time per block; it is not used.
+- Randomisation: a background process cannot line up with the order, and a plain period
+  effect (whatever runs second is slower or faster by the same amount) falls equally on
+  both arms, so it widens the interval without shifting it. Strict alternation, the
+  earlier design, balanced the order but left it predictable, so a process with a period
+  of two blocks could land on one arm every time.
+- What balance does not remove: differential carryover. If running A first leaves a
+  different state for B (c_A) than B leaves for A (c_B), the AB blocks give
+  mu_B - mu_A + pi + c_A and the BA blocks mu_B - mu_A - pi - c_B; their average keeps a
+  bias of (c_A - c_B)/2 for any number of blocks. The A-first versus B-first difference
+  of d estimates 2 pi + c_A + c_B, not this bias, and a drift check over hours does not
+  see carryover within a block. Two checks are therefore reported (section 10): the
+  first-slot estimate (each block's first run only; unbiased, about twice as wide) and
+  Grizzle's test (mean of log A + log B in A-first minus B-first blocks, which estimates
+  c_A - c_B). Both compare different blocks, so they also carry any imbalance in block
+  content (schedule) between the two orders; section 10 removes it by measuring each
+  schedule in both orders.
+- Washout (`GUARD_WASHOUT_S`, default 3 s, added 2026-12-14): before each arm the server
+  runs CHECKPOINT and the host idles, so each arm starts with no pending writes from the
+  other and with the CPU settled. This removes the main shared channels (dirty buffers and
+  WAL on one server, CPU boost and heat) instead of relying on balance. Cost: about 6.5 s
+  per block (21.6 to 28 s).
+- Within-block counterbalancing (A-B-B-A) removes a linear drift inside a block but not
+  differential carryover, and doubles the time per block; it is not used.
 
 ## 2. Decision rule for one cell
 
@@ -212,7 +228,7 @@ decision metric, because lock waits and contention under flash-sale load appear 
 time. On a 4-second test block the top-level WAL total (2.28 MB) matched the cluster WAL
 (2.31 MB) to within 2%.
 
-## 10. RQ2 ground truth: planted effects (first run)
+## 10. RQ2 ground truth: planted effects
 
 `scripts/planted_effects.py` plants a slowdown of known mechanism on clone B (a
 statement-level trigger on `orders` that busy-spins, so only place_order is
@@ -248,9 +264,81 @@ Reading: across 8,000 replays on harmful levels (true effects 5.8-12.7%) the
 guard never approved; just above the margin it fails closed (BLOCK) more often
 than it proves harm; a harmless change at 3.6% is approved three times in four
 and never wrongly failed. Not covered by this run: true effects between 0 and
-3% and just below the margin (4-5%). The script's `--plant-both` mode installs
-the same trigger with zero spin on A, so its own cost cancels; a follow-up run
-with it at levels near the margin closes that gap.
+3% and just below the margin (4-5%).
+
+### Second run: trigger on both arms, washout, near the margin
+
+2026-12-14 05:59-10:00 IST: 540 blocks (26.7 s each, 0 failed, 0 invalid; same
+seed). `--plant-both` installs the trigger with zero spin on A as well, so its
+fixed cost is common to both arms; the guard ran with `GUARD_WASHOUT_S=3`. Spin
+calibrated afresh (baselines 7.00 ms normal, 4.52 ms flash5). A first attempt
+without the washout was stopped after 17 blocks and is not used.
+
+| nominal | worst cell, true effect (95% CI) | harmful | PASS | FAIL | BLOCK | mean blocks |
+|---|---|---|---|---|---|---|
+| 0%   | normal stock_decrement +0.5% (-0.3-1.3) | no  | 100% | 0.0% | 0.0% | 30.5 |
+| 4.3% | flash5 place_order +3.7% (3.2-4.2) | no  | 82.3% | 0.0% | 17.6% | 47.1 |
+| 6%   | normal place_order +6.5% (6.0-7.1) | yes | 0.0% | 88.3% | 11.7% | 27.2 |
+
+Level 0 now reads zero on place_order (+0.4%, -0.2 to 0.9, normal; -0.3%, -0.9 to
+0.2, flash5), so the trigger's own cost has dropped out. Outer bootstrap ranges:
+PASS at 4.3% 42-100%, FAIL at 6% 51-100%. Chronological replays: 0% PASS x4; 4.3%
+PASS x2; 6% BLOCK, FAIL, FAIL, FAIL. Scored by the first-slot estimate instead of
+the paired one (below), every level of both runs gets the same harmful/harmless
+label, so no rate changes.
+
+Across both runs: 0 approvals in 10,000 replays on harmful levels (true effects
+5.8-12.7%); harmless changes at 0-3.7% were never failed and were approved
+75-100% of the time; within about 1.5 points of the margin either side the
+guard often fails closed instead of deciding. Not yet covered: true effects
+between 4.3 and 5.8%.
+
+### Carryover check on the first run (place_order, log scale x 100, 95% CI)
+
+| profile | nominal | paired | first slot only | carryover gap c_A - c_B |
+|---|---|---|---|---|
+| normal | 0%   | +3.57 (3.01, 4.13) | +3.43 (2.26, 4.61) | +0.28 (-1.96, 2.53) |
+| normal | 2.5% | +5.66 (5.05, 6.27) | +5.30 (4.12, 6.48) | +0.72 (-1.39, 2.82) |
+| normal | 4.5% | +7.09 (6.55, 7.63) | +7.11 (5.96, 8.25) | -0.04 (-1.93, 1.85) |
+| normal | 5.5% | +8.41 (7.66, 9.16) | +8.52 (6.98, 10.06) | -0.22 (-2.47, 2.02) |
+| normal | 10%  | +11.93 (11.43, 12.43) | +11.99 (10.93, 13.06) | -0.12 (-1.91, 1.67) |
+| flash5 | 0%   | +1.24 (0.78, 1.69) | +2.29 (1.21, 3.38) | -2.11 (-4.25, 0.03) |
+| flash5 | 2.5% | +3.75 (3.32, 4.18) | +3.91 (2.84, 4.98) | -0.33 (-2.14, 1.48) |
+| flash5 | 4.5% | +5.86 (5.29, 6.43) | +6.33 (5.03, 7.63) | -0.93 (-3.17, 1.30) |
+| flash5 | 5.5% | +6.70 (5.92, 7.48) | +7.71 (5.86, 9.56) | -2.02 (-4.61, 0.56) |
+| flash5 | 10%  | +9.99 (9.48, 10.49) | +10.01 (7.96, 12.07) | -0.04 (-3.69, 3.60) |
+
+Normal shows no sign of differential carryover. Under flash5 the gap is negative at
+every level, and the washout run repeated it (place_order -0.70, -0.76 and -1.84 at 0,
+4.3 and 6%), including at level 0, where both arms are identical. Treatment carryover
+cannot do that. The cause is the design: block index i gets the same schedule
+(seed + i) and the same arm order at every level and in both runs, so "A-first versus
+B-first" always compares the same two sets of flash5 schedules. Repeating the
+comparison across levels or runs adds no independent evidence, and the pooled interval
+given here earlier (-2.1 to -0.1) was invalid for that reason.
+
+### Schedule-matched check (flash5, washout, place_order, log scale x 100, 95% CI)
+
+`--flip-order` re-measured the same 60 flash5 schedules per level in the opposite
+order (2026-12-14 10:48-11:44, 120 blocks, 0 failed), and `--compare-with` matched each
+schedule's two orders, which removes schedule effects from the between-order estimates:
+
+| level | estimate | carryover gap c_A - c_B | first slot only | paired (balanced per schedule) |
+|---|---|---|---|---|
+| 0%  | schedule-matched | +0.17 (-0.68, 1.02) | -0.16 (-0.73, 0.41) | -0.08 (-0.47, 0.32) |
+| 6%  | schedule-matched | -0.38 (-1.11, 0.35) | +5.55 (5.00, 6.11) | +5.36 (5.04, 5.69) |
+| 6%  | seeded order alone | -1.84 (-3.87, 0.20) | +6.38 (5.17, 7.60) | +5.46 (4.98, 5.95) |
+| 6%  | flipped order alone | +1.08 (-0.85, 3.01) | +4.72 (3.68, 5.77) | +5.26 |
+
+Flipping the order flips the sign of the unmatched gap and moves the unmatched
+first-slot estimate from 6.4 to 4.7, while the paired estimate stays at 5.3-5.5:
+the flash5 gap was a schedule-order confound, not carryover. Matched by schedule, the
+gap is consistent with zero on all five transactions at both levels, and at 6% it
+bounds the bias of the paired estimate, (c_A - c_B)/2, to about -0.6 to +0.2 points.
+The guard's paired statistic is not exposed to the confound, because both arms of a
+block share its schedule. The guard decides on the paired statistic alone, so the
+pairing of orders with schedules (fixed by the job seed, default 1234) does not affect
+its verdicts; it matters only for between-block checks like the ones above.
 
 ## References
 

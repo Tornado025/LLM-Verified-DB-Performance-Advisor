@@ -1740,3 +1740,30 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
   near-margin follow-up run is pending.
 - Raw blocks (13.7 MB) stay in git-ignored backend/data/external/.
 
+
+## 2026-12-14 M4 — washout, second run, carryover check
+
+- Guard: `GUARD_WASHOUT_S` (default 3 s; contract and .env.example updated).
+  Before each arm the server runs CHECKPOINT and the host settles, so neither
+  arm inherits the other's dirty buffers or CPU state. About 6.5 s more per
+  block (21.6 to 28 s), which also lengthens guard time in the pipeline; the
+  earlier guard A/A evidence predates the washout.
+  `measure_fresh_block(..., flip_order=False)` can run the opposite of the
+  seeded order (experiments only).
+- `planted_effects.py`: per cell, the first-slot estimate and Grizzle's
+  carryover gap, plus classification by first slot; `--flip-order`,
+  `--compare-with` (schedule-matched estimates) and single-profile runs. Two
+  new tests (planted carryover; schedule-order confound).
+- Second run 05:59-10:00 (`--plant-both`, washout, levels 0/4.3/6%, 540 blocks,
+  0 failed, 0 invalid). Level 0 now reads about 0 on place_order. Worst cells
+  +0.5% (PASS 100%), +3.7% (PASS 82.3%, BLOCK 17.6%), +6.5% harmful (FAIL 88.3%,
+  BLOCK 11.7%, PASS 0%). Run 1 re-scored with the new code: identical rates.
+- The flash5 carryover gap (about -1.1) repeated in both runs, even at level 0
+  with identical arms: block i reuses one schedule and one arm order at every
+  level and run, so between-order checks compared two fixed sets of schedules.
+  Flip run 10:48-11:44 (flash5, levels 0 and 6%, 120 blocks, 0 failed):
+  matched by schedule the gap is -0.38 (-1.11, 0.35) at 6% and +0.17 at 0;
+  unmatched gaps change sign when the order is flipped. The guard's paired
+  statistic was 5.3-5.5 throughout. Details: statistics.md section 10.
+- An earlier no-washout `--plant-both` attempt was stopped after 17 blocks;
+  its files are kept as `*_both_nowashout_partial.*` and not used.

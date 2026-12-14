@@ -101,6 +101,7 @@ class Settings:
     guard_clone_mode: str = field(
         default_factory=lambda: os.getenv("GUARD_CLONE_MODE", "fresh").strip()
     )
+    guard_washout_s: float = field(default_factory=lambda: float(os.getenv("GUARD_WASHOUT_S", "3")))
     openrouter_json_mode: bool = field(
         default_factory=lambda: boolean(os.getenv("OPENROUTER_JSON_MODE", "1"))
     )
@@ -174,6 +175,8 @@ class Settings:
             raise ValueError("CONFIRM_PAIRS must be at least 3")
         if self.guard_clone_mode not in {"fresh", "per_profile"}:
             raise ValueError("GUARD_CLONE_MODE must be fresh or per_profile")
+        if not isfinite(self.guard_washout_s) or not 0 <= self.guard_washout_s <= 60:
+            raise ValueError("GUARD_WASHOUT_S must be between 0 and 60 seconds")
         if self.stmt_timeout_ms <= 0:
             raise ValueError("Statement timeout must be positive")
 

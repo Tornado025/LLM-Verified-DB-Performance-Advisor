@@ -169,3 +169,68 @@ def test_wilson_interval():
     assert low == 0.0 and 0.03 < high < 0.04
     low, high = pe.wilson(50, 100)
     assert low < 0.5 < high
+
+
+def test_truth_separates_differential_carryover():
+    """Planted carryover: the paired estimate is off by (c_A - c_B)/2, first slot is not."""
+    rng = np.random.default_rng(6)
+    effect, c_a, c_b = 0.05, 0.04, 0.0  # A run first slows B by 4%; B first leaves A alone
+    pool = []
+    for i in range(400):
+        record = _record(rng, effect, 0.005, index=i)
+        record["starts_a"] = i % 2 == 0
+        level = math.exp(float(rng.normal(0, 0.05)))  # between-block variation
+        for side in ("a", "b"):
+            lat = record[side]["latencies"]["place_order"]
+            record[side]["latencies"]["place_order"] = [x * level for x in lat]
+        if record["starts_a"]:
+            b = record["b"]["latencies"]["place_order"]
+            record["b"]["latencies"]["place_order"] = [x * math.exp(c_a) for x in b]
+        else:
+            a = record["a"]["latencies"]["place_order"]
+            record["a"]["latencies"]["place_order"] = [x * math.exp(c_b) for x in a]
+        pool.append(record)
+    cell = pe.truth(pool, _settings())["place_order"]
+    true_log = math.log1p(effect)
+    assert cell["mean_log"] == pytest.approx(true_log + (c_a - c_b) / 2, abs=0.006)
+    estimate, low, high = cell["first_slot_log"]
+    assert low < true_log < high and estimate == pytest.approx(true_log, abs=0.015)
+    gap, low, high = cell["carryover_gap_log"]
+    assert low < c_a - c_b < high and low > 0
+    assert cell["n_a_first"] == 200
+    both = pe.classify({"normal": {"place_order": cell}}, 0.05, "first_slot_log")
+    assert both["worst_cell"] == ["normal", "place_order"]
+
+
+def test_schedule_matched_removes_a_schedule_order_confound():
+    """Order tied to heavy schedules fools the unmatched gap, not the matched one.
+
+    Every A-first schedule is 5% heavier (both arms), with no carryover at all.
+    Unmatched, Grizzle's gap reads that as carryover; measuring each schedule
+    again in the flipped order and differencing within schedule recovers 0.
+    """
+    rng = np.random.default_rng(7)
+    effect, heavy = 0.03, 0.05
+    weight = {i: (heavy if i % 2 == 0 else 0.0) + float(rng.normal(0, 0.03)) for i in range(120)}
+
+    def run(flip: bool) -> dict:
+        blocks = {}
+        for i in range(120):
+            record = _record(rng, effect, 0.005, index=i)
+            record["starts_a"] = (i % 2 == 0) != flip
+            for side in ("a", "b"):
+                lat = record[side]["latencies"]["place_order"]
+                record[side]["latencies"]["place_order"] = [x * math.exp(weight[i]) for x in lat]
+            blocks[(0.0, "normal", i)] = record
+        return blocks
+
+    seeded, flipped = run(False), run(True)
+    unmatched = pe.truth(list(seeded.values()), _settings())["place_order"]
+    assert unmatched["carryover_gap_log"][1] > 0  # spurious "carryover"
+    cell = pe.schedule_matched(seeded, flipped, _settings())["0.0"]["normal"]["place_order"]
+    assert cell["n_schedules"] == 120
+    gap, low, high = cell["carryover_gap_log"]
+    assert low < 0 < high and abs(gap) < 0.03
+    estimate, low, high = cell["first_slot_log"]
+    assert low < math.log1p(effect) < high
+    assert cell["paired_log"][0] == pytest.approx(math.log1p(effect), abs=0.005)

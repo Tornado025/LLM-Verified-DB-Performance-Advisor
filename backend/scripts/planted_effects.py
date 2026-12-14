@@ -29,6 +29,14 @@ re-drawing the pool itself (outer bootstrap). Chronological replays run the
 guard on the pool's blocks in recorded order without overlap: these are the
 verdicts a live guard would have reached on exactly these measurements.
 
+Arm order and schedule. Block index i gets the same schedule (seed + i) and
+the same arm order at every level and in every run with the same seed, so
+comparisons between A-first and B-first blocks (first slot, Grizzle's gap)
+compare two fixed sets of schedules and repeating them across levels or runs
+adds no independent evidence. --flip-order measures the same schedules in the
+opposite order; --compare-with then matches each schedule's two orders, which
+removes schedule effects from the carryover and first-slot estimates.
+
 Raw blocks: backend/data/external/planted_blocks.jsonl (git-ignored).
 Summary: experiments/results/planted_effects.json.
 Stop with Ctrl-C (SIGINT): the open clone pair is dropped and the run resumes
@@ -110,8 +118,9 @@ def planted_pair(settings: Settings, spin_us: float, both: bool = False) -> Iter
     With both=False (first run, 2026-12-13) A is untouched, so the trigger's
     own cost (plpgsql call and per-connection compile) is part of the effect:
     it measured +3.6% on place_order under normal at zero spin. With
-    both=True A gets the same trigger with zero spin, so that cost cancels and
-    the effect is the spin alone.
+    both=True A gets the same trigger with zero spin, so the trigger's fixed
+    cost drops out of the A-B difference on average. That does not remove
+    differential carryover between the two runs of a block (see `truth`).
     """
     candidate = Candidate(
         id="planted-effect",
@@ -211,25 +220,125 @@ def block_d(record: dict, txn: str, settings: Settings) -> float | None:
     return math.log(_metric(b, settings.guard_stat) / _metric(a, settings.guard_stat))
 
 
+def block_logs(record: dict, txn: str, settings: Settings) -> tuple[float, float] | None:
+    """(log stat A, log stat B) of one usable block, else None."""
+    d = block_d(record, txn, settings)
+    if d is None:
+        return None
+    log_a = math.log(_metric(record["a"]["latencies"][txn], settings.guard_stat))
+    return log_a, log_a + d
+
+
+def welch(x: np.ndarray, y: np.ndarray) -> list[float] | None:
+    """mean(x) - mean(y) with a 95% Welch t interval: [estimate, low, high]."""
+    if x.size < 2 or y.size < 2:
+        return None
+    vx, vy = x.var(ddof=1) / x.size, y.var(ddof=1) / y.size
+    se = math.sqrt(vx + vy)
+    if se == 0:
+        return [float(x.mean() - y.mean())] * 3
+    df = se**4 / (vx**2 / (x.size - 1) + vy**2 / (y.size - 1))
+    half = float(student_t.ppf(0.975, df)) * se
+    estimate = float(x.mean() - y.mean())
+    return [estimate, estimate - half, estimate + half]
+
+
 def truth(pool: list[dict], settings: Settings) -> dict[str, dict]:
-    """Per-transaction true effect of one pool: mean d with a 95% t interval."""
+    """Per-transaction effect of one pool, three ways (log scale, 95% intervals).
+
+    - mean_log: the paired estimate, mean of d = log(B/A) per block (the
+      guard's own statistic). Arm order is balanced, which removes a plain
+      period effect but not differential carryover: if A run first leaves a
+      different state for B than B leaves for A (c_A != c_B), this estimate is
+      biased by (c_A - c_B)/2.
+    - first_slot_log: B from B-first blocks minus A from A-first blocks. Only
+      the first run of each block is used, so no within-block carryover can
+      enter; unbiased but between blocks, hence about twice as wide.
+    - carryover_gap_log: Grizzle's test, mean(log A + log B) in A-first blocks
+      minus B-first blocks, which estimates c_A - c_B. Paired equals first slot
+      plus half this gap.
+    """
     cells: dict[str, dict[str, Any]] = {}
     for txn in ORDER_TXNS:
-        d = np.array([x for x in (block_d(r, txn, settings) for r in pool) if x is not None])
-        if d.size < 2:
-            cells[txn] = {"n": int(d.size), "mean_log": None}
+        rows = [(r["starts_a"], x) for r in pool if (x := block_logs(r, txn, settings))]
+        if len(rows) < 2:
+            cells[txn] = {"n": len(rows), "mean_log": None}
             continue
+        first = np.array([starts for starts, _ in rows], dtype=bool)
+        log_a = np.array([x[0] for _, x in rows])
+        log_b = np.array([x[1] for _, x in rows])
+        d = log_b - log_a
         mean, se = float(d.mean()), float(d.std(ddof=1) / math.sqrt(d.size))
         half = float(student_t.ppf(0.975, d.size - 1)) * se
+        first_slot = welch(log_b[~first], log_a[first])
+        gap = welch((log_a + log_b)[first], (log_a + log_b)[~first])
         cells[txn] = {
             "n": int(d.size),
+            "n_a_first": int(first.sum()),
             "mean_log": mean,
             "sd_log": float(d.std(ddof=1)),
             "ci_log": [mean - half, mean + half],
             "effect": math.expm1(mean),
             "effect_ci": [math.expm1(mean - half), math.expm1(mean + half)],
+            "first_slot_log": first_slot,
+            "first_slot_effect": [math.expm1(v) for v in first_slot] if first_slot else None,
+            "carryover_gap_log": gap,
         }
     return cells
+
+
+def _t_interval(x: np.ndarray) -> list[float] | None:
+    """[mean, low, high], 95% one-sample t interval."""
+    if x.size < 2:
+        return None
+    mean = float(x.mean())
+    half = float(student_t.ppf(0.975, x.size - 1)) * float(x.std(ddof=1)) / math.sqrt(x.size)
+    return [mean, mean - half, mean + half]
+
+
+def schedule_matched(
+    blocks: dict[tuple[float, str, int], dict],
+    other: dict[tuple[float, str, int], dict],
+    settings: Settings,
+) -> dict[str, dict[str, dict[str, dict]]]:
+    """Crossover estimates with each schedule measured in both arm orders.
+
+    `blocks` and `other` come from runs with the same seed, one with
+    --flip-order, so a key (level, profile, index) names the same schedule run
+    once A-first and once B-first. Differences within a key remove schedule
+    effects (log scale, 95% t intervals over schedules):
+    - carryover_gap_log: (log A + log B) A-first minus B-first; c_A - c_B.
+    - first_slot_log: log B when B ran first minus log A when A ran first.
+    - paired_log: mean of the two records' d = log(B/A); the guard's statistic
+      with order balanced within each schedule.
+    """
+    out: dict[str, dict[str, dict[str, dict]]] = {}
+    keys = sorted(k for k in blocks if k in other)
+    for level, name in sorted({(k[0], k[1]) for k in keys}):
+        cells: dict[str, dict] = {}
+        for txn in ORDER_TXNS:
+            gap, first_slot, paired = [], [], []
+            for key in keys:
+                if key[:2] != (level, name):
+                    continue
+                one, two = blocks[key], other[key]
+                if one["starts_a"] == two["starts_a"]:
+                    continue
+                a_first, b_first = (one, two) if one["starts_a"] else (two, one)
+                x, y = block_logs(a_first, txn, settings), block_logs(b_first, txn, settings)
+                if x is None or y is None:
+                    continue
+                gap.append((x[0] + x[1]) - (y[0] + y[1]))
+                first_slot.append(y[1] - x[0])
+                paired.append(((x[1] - x[0]) + (y[1] - y[0])) / 2)
+            cells[txn] = {
+                "n_schedules": len(gap),
+                "carryover_gap_log": _t_interval(np.array(gap)),
+                "first_slot_log": _t_interval(np.array(first_slot)),
+                "paired_log": _t_interval(np.array(paired)),
+            }
+        out.setdefault(str(level), {})[name] = cells
+    return out
 
 
 def guard_verdict(
@@ -337,15 +446,21 @@ def replay_level(
     }
 
 
-def classify(level_truth: dict[str, dict], delta: float) -> dict:
-    """Harmful if any cell's true effect exceeds delta; also the worst cell."""
+def classify(level_truth: dict[str, dict], delta: float, key: str = "mean_log") -> dict:
+    """Harmful if any cell's effect (by `key`) exceeds delta; also the worst cell.
+
+    key "mean_log" uses the paired estimate, "first_slot_log" the carryover-free one.
+    """
     worst = None
     for profile, cells in level_truth.items():
         for txn, cell in cells.items():
-            if cell.get("mean_log") is None:
+            value = cell.get(key)
+            if isinstance(value, list):
+                value = value[0]
+            if value is None:
                 continue
-            if worst is None or cell["mean_log"] > worst[2]:
-                worst = (profile, txn, cell["mean_log"])
+            if worst is None or value > worst[2]:
+                worst = (profile, txn, value)
     if worst is None:
         return {"harmful": None}
     return {
@@ -419,6 +534,7 @@ def measure_all(args, settings: Settings, profiles: dict[str, int]) -> int:
                 args.seed,
                 index,
                 settings,
+                flip_order=args.flip_order,
             )
         except Exception:
             # One broken block (connection hiccup, clone error) must not end an
@@ -453,6 +569,25 @@ def measure_all(args, settings: Settings, profiles: dict[str, int]) -> int:
     return remaining
 
 
+def compare(args, settings: Settings) -> None:
+    """Write the schedule-matched crossover estimates against --compare-with."""
+    report = {
+        "meta": {
+            "created_at": datetime.now(UTC).isoformat(),
+            "seed": args.seed,
+            "blocks_file": str(args.blocks_file),
+            "compare_with": str(args.compare_with),
+            "flip_order": args.flip_order,
+            "guard_washout_s": settings.guard_washout_s,
+        },
+        "schedule_matched": schedule_matched(
+            load_blocks(args.blocks_file), load_blocks(args.compare_with), settings
+        ),
+    }
+    args.out.write_text(json.dumps(report, indent=1) + "\n")
+    _LOG.info("schedule-matched comparison written to %s", args.out)
+
+
 def analyse(args, settings: Settings, profiles: dict[str, int]) -> None:
     blocks = load_blocks(args.blocks_file)
     state = json.loads(args.state_file.read_text()) if args.state_file.exists() else {}
@@ -462,6 +597,7 @@ def analyse(args, settings: Settings, profiles: dict[str, int]) -> None:
             "seed": args.seed,
             "levels": list(args.levels),
             "plant_arms": "A (zero spin) and B" if args.plant_both else "B only",
+            "flip_order": args.flip_order,
             "pool_sizes_planned": profiles,
             "target_txn": TARGET_TXN,
             "plant": "AFTER INSERT ON orders FOR EACH STATEMENT, busy spin on clone B",
@@ -475,6 +611,7 @@ def analyse(args, settings: Settings, profiles: dict[str, int]) -> None:
             "base_rate_tps": settings.base_rate_tps,
             "block_seconds": settings.block_seconds,
             "workers": settings.workers,
+            "guard_washout_s": settings.guard_washout_s,
             "replays": args.replays,
             "outer_bootstrap": [args.outer, args.inner],
             "blocks_file": str(args.blocks_file),
@@ -502,6 +639,7 @@ def analyse(args, settings: Settings, profiles: dict[str, int]) -> None:
             },
             "truth": level_truth,
             "classification": classify(level_truth, settings.delta),
+            "classification_first_slot": classify(level_truth, settings.delta, "first_slot_log"),
         }
         started = time.perf_counter()
         entry["scoring"] = replay_level(
@@ -537,8 +675,21 @@ def main() -> None:
     parser.add_argument(
         "--plant-both",
         action="store_true",
-        help="also install the trigger (zero spin) on A, so its own cost cancels",
+        help="also install the trigger (zero spin) on A, so its fixed cost drops out",
     )
+    parser.add_argument(
+        "--flip-order",
+        action="store_true",
+        help="run each block's arms in the opposite of the seeded order (same schedules)",
+    )
+    parser.add_argument(
+        "--compare-with",
+        type=Path,
+        default=None,
+        help="blocks file of the same seed in the other order: write the schedule-matched"
+        " crossover estimates instead of scoring",
+    )
+    parser.add_argument("--tag", default="", help="suffix for this run's files")
     parser.add_argument("--measure-only", action="store_true")
     parser.add_argument("--analyse-only", action="store_true")
     parser.add_argument("--blocks-file", type=Path, default=None)
@@ -547,7 +698,7 @@ def main() -> None:
     args = parser.parse_args()
     args.levels = tuple(float(x) for x in args.levels.split(","))
     # Runs with the plant on both arms keep their own files, so pools never mix.
-    suffix = "_both" if args.plant_both else ""
+    suffix = ("_both" if args.plant_both else "") + (f"_{args.tag}" if args.tag else "")
     args.blocks_file = (
         args.blocks_file or ROOT / f"backend/data/external/planted_blocks{suffix}.jsonl"
     )
@@ -557,13 +708,19 @@ def main() -> None:
         parser.error("--levels must start with 0 (the calibration level)")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    profiles = {"normal": args.normal_blocks, "flash5": args.flash_blocks}
+    profiles = {
+        name: size
+        for name, size in (("normal", args.normal_blocks), ("flash5", args.flash_blocks))
+        if size > 0
+    }
     settings = replace(get_settings(), guard_clone_mode="fresh", guard_profiles=list(profiles))
     if not args.analyse_only:
         for _ in range(3):  # later passes retry blocks that failed
             if not measure_all(args, settings, profiles):
                 break
-    if not args.measure_only:
+    if args.compare_with:
+        compare(args, settings)
+    elif not args.measure_only:
         analyse(args, settings, profiles)
 
 

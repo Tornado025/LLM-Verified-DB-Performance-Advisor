@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import psycopg
 from scipy.stats import norm
 
 from app.cancel import check_cancelled
@@ -33,6 +34,7 @@ from app.config import Settings
 from app.errors import BadRequest
 from app.measure import a_first
 from app.models import Candidate, GuardResult
+from app.pg import admin_connect
 from app.sandbox import clone_pair
 from app.shapes import ORDER_TXNS
 from app.stats import SequentialTest, lag1_autocorr
@@ -185,16 +187,51 @@ def _prepare_pair(pair, profile, seed: int) -> dict[str, dict]:
     return {"a": prepare_clone(pair.a, profile, seed), "b": prepare_clone(pair.b, profile, seed)}
 
 
-def _run_paired_block(pair, schedule, starts_a: bool, workers: int, warm: bool):
-    """Run one A/B block in the given arm order (see `measure.a_first`)."""
+def _washout(seconds: float) -> dict[str, Any]:
+    """Flush pending writes cluster-wide (CHECKPOINT), then let the host settle.
+
+    Both arms of a block share one Postgres server and one CPU. Without this,
+    the first arm's dirty buffers and WAL are written back while the second arm
+    runs, and its CPU boost and heat carry over. Balanced arm order removes a
+    plain period effect but not differential carryover (A leaving a different
+    state for B than B leaves for A), which biases the paired mean by half the
+    difference. Running every arm from a flushed, settled state removes the
+    channel instead of relying on balance.
+    """
+    started = time.perf_counter()
+    checkpoint = "done"
+    try:
+        with admin_connect() as conn:
+            conn.execute("/* dpa:sys */ CHECKPOINT")
+    except psycopg.Error as exc:
+        checkpoint = f"failed: {type(exc).__name__}"
+        _LOG.warning("Washout checkpoint failed (%s); settling only", type(exc).__name__)
+    flushed = time.perf_counter() - started
+    time.sleep(seconds)
+    return {"checkpoint": checkpoint, "checkpoint_s": round(flushed, 3), "settle_s": seconds}
+
+
+def _run_paired_block(
+    pair, schedule, starts_a: bool, workers: int, warm: bool, washout_s: float = 0.0
+):
+    """Run one A/B block in the given arm order (see `measure.a_first`).
+
+    washout_s > 0: before each arm, CHECKPOINT and settle (`_washout`);
+    0: the original 1 s pause between arms only.
+    """
     order = (pair.a, pair.b) if starts_a else (pair.b, pair.a)
     results = {}
     for position, dbname in enumerate(order):
-        if position:
+        washout = None
+        if washout_s > 0:
+            washout = _washout(washout_s)
+        elif position:
             time.sleep(1)
         if warm:
             warm_reports(dbname)
         results[dbname] = run_block(dbname, schedule, workers)
+        if washout is not None:
+            results[dbname].metadata["washout"] = washout
     return results[pair.a], results[pair.b]
 
 
@@ -204,11 +241,14 @@ def measure_fresh_block(
     seed: int,
     index: int,
     settings: Settings,
+    flip_order: bool = False,
 ) -> tuple[list, Any, Any, bool, dict[str, dict]]:
     """Measure one paired block on a newly cloned, prepared and warmed pair.
 
     Returns (schedule, result_a, result_b, starts_a, prepare). The pair is
     dropped before this returns, so the block's analysis never holds clones.
+    flip_order runs the arms in the opposite order to the seeded one, with the
+    same schedule; experiments use it to see each schedule in both orders.
     """
     profile = load_profiles()[profile_name]
     with open_pair() as pair:
@@ -217,8 +257,10 @@ def measure_fresh_block(
         schedule = build_schedule(
             profile, settings.block_seconds, seed + index, settings.base_rate_tps, pools
         )
-        starts_a = a_first(seed, zlib.crc32(profile_name.encode()), index)
-        result_a, result_b = _run_paired_block(pair, schedule, starts_a, settings.workers, True)
+        starts_a = a_first(seed, zlib.crc32(profile_name.encode()), index) != flip_order
+        result_a, result_b = _run_paired_block(
+            pair, schedule, starts_a, settings.workers, True, settings.guard_washout_s
+        )
     return schedule, result_a, result_b, starts_a, prep
 
 
@@ -284,7 +326,12 @@ def _guard_custom_profile(
                 )
                 starts_a = a_first(seed, zlib.crc32(profile_name.encode()), index)
                 result_a, result_b = _run_paired_block(
-                    shared_pair, schedule, starts_a, settings.workers, warm=False
+                    shared_pair,
+                    schedule,
+                    starts_a,
+                    settings.workers,
+                    warm=False,
+                    washout_s=settings.guard_washout_s,
                 )
 
             valid = bool(result_a.metadata.get("valid")) and bool(result_b.metadata.get("valid"))
