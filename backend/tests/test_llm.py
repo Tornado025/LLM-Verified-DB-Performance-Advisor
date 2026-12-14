@@ -142,6 +142,7 @@ def test_parse_retry_and_ollama():
         result = provider.suggest(SHAPE, CTX, 0, "SELECT 1")
     assert result.usage["prompt_tokens"] == 4 and len(calls) == 2
     assert calls[0]["stream"] is False and calls[0]["format"] == "json"
+    assert calls[0]["options"]["num_ctx"] == 8192  # not Ollama's 4096 default
     assert calls[1]["messages"][-1]["content"] == "Return only JSON"
 
 

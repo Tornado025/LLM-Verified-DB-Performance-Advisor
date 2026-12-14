@@ -135,6 +135,18 @@ OpenRouter client or with a small provider, with the contract and `config.py`
 updated together. Add an Ollama open model for reproducibility. Acceptance:
 `RUN_LLM_TESTS=1` tests pass for both, and one end-to-end job per domain.
 
+- Ollama (2026-12-14): qwen2.5-coder:7b and llama3.1:8b, both 100% on the
+  RTX 4060 (8 GB), about 7 s per request. `OLLAMA_NUM_CTX` (default 8192) is
+  sent with every request; Ollama's own default of 4096 could cut the longer
+  retry prompts (up to 3.3k tokens seen).
+- Smoke run (`scripts/llm_smoke.py`, then `scripts/llm_screen.py`): the
+  propose stage on all 8 shapes per model, then the plan filter and the
+  equivalence check on what was kept. Results in
+  `experiments/results/llm_smoke_ollama_*.json`. Not an experiment: one
+  unseeded pass, no repeats.
+- Remaining: Gemini through the same scripts, `RUN_LLM_TESTS=1` for Ollama,
+  one end-to-end job per domain.
+
 ## M9 — Instacart rebuild
 
 Real orders and products. Stock levels and riders are generated and labelled as

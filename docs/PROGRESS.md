@@ -1767,3 +1767,35 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
   statistic was 5.3-5.5 throughout. Details: statistics.md section 10.
 - An earlier no-washout `--plant-both` attempt was stopped after 17 blocks;
   its files are kept as `*_both_nowashout_partial.*` and not used.
+
+## 2026-12-14 M8 — Ollama models, smoke run
+
+- Ollama 0.40 with qwen2.5-coder:7b and llama3.1:8b, both 100% on the RTX 4060
+  (about 6 GB of 8), median 7-8 s per request.
+- Bug found by real model output: a candidate PostgreSQL cannot plan (GROUP BY
+  error, bad subquery) raised out of `propose()` and ended the whole shape (in
+  the pipeline, the job). It is now `rejected_invalid_ddl` with the PostgreSQL
+  message, as `filter_candidates` already did; new test in test_propose.py.
+- `OLLAMA_NUM_CTX` (default 8192; contract, .env.example, request options):
+  Ollama's default 4096 context was close to the longest prompts (JSON-repair
+  retries resend the answer; up to 3.3k tokens seen).
+- `scripts/llm_smoke.py` (propose stage on all 8 shapes) and
+  `scripts/llm_screen.py` (plan filter, then equivalence on rewrites). One
+  unseeded pass per model, K_MAX 10, PATIENCE 3; qwen ran at 4096 context with
+  prompts of at most 1.8k tokens, llama was re-run at 8192.
+
+| | qwen2.5-coder:7b | llama3.1:8b |
+|---|---|---|
+| LLM calls / shapes saturated | 74 / 3 of 8 | 74 / 2 of 8 |
+| rejected by safety screen | 47 (mostly invalid CREATE STATISTICS syntax) | 70 (statistics syntax, unparsable rewrites) |
+| unplannable (new rejection) | 6 | 7 |
+| distinct kept: index / stats / rewrite | 28 / 9 / 35 | 23 / 15 / 43 |
+| indexes left after plan filter | 21 | 20 |
+| rewrites passing equivalence ("tested") | 2 of 35 | 3 of 43 |
+| rewrites reading the wall clock | 20 of 35 (none passed) | 0 of 43 |
+
+- Rewrite rejections are mostly tier 1 ("outside allowed classes", 25 and 18;
+  top-level ORDER BY removed, 3 and 13); counterexample mismatches 1 and 4.
+  qwen often replaces the frozen as_of clock with NOW() or CURRENT_DATE.
+- Reading for RQ1/RQ4: at this model size verified rewrites are rare (5 of 78),
+  and plan saturation stops early in only 5 of 16 shapes at K_MAX 10.

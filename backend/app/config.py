@@ -77,6 +77,7 @@ class Settings:
         default_factory=lambda: os.getenv("OLLAMA_URL", "http://localhost:11434")
     )
     ollama_model: str = field(default_factory=lambda: os.getenv("OLLAMA_MODEL", ""))
+    ollama_num_ctx: int = field(default_factory=lambda: int(os.getenv("OLLAMA_NUM_CTX", "8192")))
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""), repr=False)
     gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", ""))
     gemini_base_url: str = field(
@@ -150,6 +151,8 @@ class Settings:
             raise ValueError("OpenRouter key and model required")
         if self.llm_provider == "gemini" and not self.llm_configured("gemini"):
             raise ValueError("Gemini key and model required")
+        if not 2048 <= self.ollama_num_ctx <= 131072:
+            raise ValueError("OLLAMA_NUM_CTX must be between 2048 and 131072")
         if self.llm_provider == "ollama" and not self.llm_configured("ollama"):
             raise ValueError("Ollama model required")
         if self.metric not in {"time", "buffers"}:

@@ -63,6 +63,7 @@ OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 OPENROUTER_TEMPERATURE=0.7
 OLLAMA_URL=http://localhost:11434
 OLLAMA_MODEL=
+OLLAMA_NUM_CTX=8192         # context window sent with every request (Ollama's default 4096 can cut long prompts)
 GEMINI_API_KEY=
 GEMINI_MODEL=                # e.g. gemini-3.5-flash-lite (gemini-2.5-* is closed to new keys)
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai

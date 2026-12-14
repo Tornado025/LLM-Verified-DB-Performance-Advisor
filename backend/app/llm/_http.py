@@ -63,7 +63,10 @@ class HTTPProvider:
                         "messages": messages,
                         "stream": False,
                         "format": "json",
-                        "options": {"temperature": s.openrouter_temperature},
+                        "options": {
+                            "temperature": s.openrouter_temperature,
+                            "num_ctx": s.ollama_num_ctx,
+                        },
                     }
                     headers = {}
                 if self.request_budget is not None and self.requests_used >= self.request_budget:
