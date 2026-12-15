@@ -90,8 +90,8 @@ FROM agm_price p
 JOIN agm_market m ON m.market_id = p.market_id
 JOIN agm_commodity c ON c.commodity_id = p.commodity_id
 WHERE c.name = %(commodity)s
-  AND p.arrival_date >= make_date(%(year)s, 1, 1)
-  AND p.arrival_date < make_date(%(year)s + 1, 1, 1)
+  AND p.arrival_date >= (%(year)s || '-01-01')::date
+  AND p.arrival_date < ((%(year)s + 1) || '-01-01')::date
 GROUP BY m.district, date_trunc('month', p.arrival_date)
 ORDER BY m.district, month""",
             },
