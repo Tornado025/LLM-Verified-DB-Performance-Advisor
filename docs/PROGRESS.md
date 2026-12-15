@@ -1991,3 +1991,34 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
     store_stock(qty), C1 customers(city), C2 riders(store_id)) under all four
     profiles, resumable. A two-block smoke test on ic passed; its files were
     deleted.
+
+## 2026-12-15 — M8 follow-up: the 8 models on the Instacart data
+
+- `scripts/llm_smoke.py` then `scripts/llm_screen.py` on ic_golden/ic_live for all 8
+  report shapes and 8 models: the 6 hosted models through OpenCode Go and the 2 local
+  models through Ollama. Seed 1234, so every model saw the same rendered report SQL.
+- Result files: `experiments/results/llm_smoke_*_ic.json`. The table is built by
+  `scripts/llm_compare.py` into `experiments/results/llm_compare.{json,md}`.
+
+| model | calls | saturated | safety rej. | unplannable | index after filter | stats | rewrites tested | completion tokens |
+|---|---|---|---|---|---|---|---|---|
+| ollama/llama3.1:8b | 68 | 4 | 66 | 6 | 19 | 17 | 2/42 | 25,894 |
+| ollama/qwen2.5-coder:7b | 71 | 3 | 50 | 3 | 21 | 9 | 2/27 | 23,617 |
+| opencode/claude-haiku-5-5 | 44 | 8 | 3 | 0 | 12 | 10 | 3/5 | 58,184 |
+| opencode/deepseek-v4-pro | 50 | 6 | 4 | 0 | 15 | 6 | 1/4 | 621,888 |
+| opencode/gemini-4-argon | 42 | 8 | 0 | 0 | 20 | 3 | 2/3 | 9,633 |
+| opencode/gpt-6-luna | 36 | 8 | 2 | 0 | 10 | 0 | 2/2 | 25,821 |
+| opencode/kimi-k3.1-pro | 43 | 8 | 0 | 0 | 11 | 3 | 4/5 | 217,478 |
+| opencode/qwen4-max | 68 | 4 | 8 | 0 | 17 | 31 | 3/6 | 105,304 |
+
+- 20 of qwen2.5-coder's 27 rewrites read the wall clock (`now()`), so they answer a
+  different question on the frozen as_of clock. They are excluded from racing.
+- Interruptions, all resumed with `--resume`, so no shape was asked twice:
+  - DeepSeek stopped after 2 shapes when the usage meters were unreachable for
+    30 minutes (a network outage, 11:59-12:30).
+  - DeepSeek and Kimi then stopped at the 88% weekly-meter limit. The limit was
+    raised to 98% to finish them, since the key expires before the weekly reset.
+  - The `meta.stopped` field of those two files still records the earlier stop.
+- Pooled across models and deduplicated on normalised SQL, the screened survivors
+  are 171 distinct candidates. They are the input of the M10 race and guard
+  (`scripts/llm_proposals_run.py`).

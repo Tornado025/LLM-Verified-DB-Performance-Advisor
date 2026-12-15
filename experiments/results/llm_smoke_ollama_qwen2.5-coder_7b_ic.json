@@ -1,0 +1,2376 @@
+{
+ "meta": {
+  "created_at": "2026-12-15T04:39:12.337220+00:00",
+  "provider": "ollama",
+  "model": "qwen2.5-coder:7b",
+  "golden_db": "ic_golden",
+  "seed": 1234,
+  "k_max": 10,
+  "patience": 3,
+  "temperature": 0.7,
+  "max_tokens": 32768,
+  "timeout_s": 600,
+  "min_interval_s": 0.0,
+  "note": "provider sampling is not seeded; repeated runs differ",
+  "ollama_ps": "NAME                ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nqwen2.5-coder:7b    dae161e27b0e    5.0 GB    100% GPU     8192       llamacpp    4 minutes from now    \n"
+ },
+ "shapes": [
+  {
+   "shape_id": "recent_orders",
+   "samples": 10,
+   "saturated": false,
+   "distinct_plan_curve": [
+    3,
+    5,
+    6,
+    7,
+    7,
+    7,
+    8,
+    8,
+    8,
+    9
+   ],
+   "kept": {
+    "index": 2,
+    "stats": 1,
+    "rewrite": 6
+   },
+   "kept_sql": [
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_customer_created ON orders(customer_id, created_at)"
+    },
+    {
+     "kind": "stats",
+     "sql": "ANALYZE orders;"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= NOW() - INTERVAL '30 days' ORDER BY created_at DESC LIMIT 20;"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX orders_customer_created_at_idx ON orders(customer_id, created_at DESC)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "WITH recent_orders AS (SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= NOW() - INTERVAL '30 days' ORDER BY created_at DESC LIMIT 20) SELECT * FROM recent_orders"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= current_date - interval '30 days' ORDER BY created_at DESC LIMIT 20;"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= (SELECT created_at FROM orders WHERE customer_id = 868 AND created_at >= current_date - interval '30 days' ORDER BY created_at DESC LIMIT 1) ORDER BY created_at DESC LIMIT 20"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at BETWEEN CURRENT_DATE - INTERVAL '30 days' AND CURRENT_DATE ORDER BY created_at DESC LIMIT 20"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= '2026-12-14T12:00:00+00:00'::timestamptz - interval '30 days' ORDER BY created_at DESC LIMIT 20;"
+    }
+   ],
+   "rejected": {
+    "skipped_duplicate": 24,
+    "rejected_safety": 6
+   },
+   "rejected_reasons": [
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:02",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:05",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:02",
+     "kind": "stats"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Statistics require at least two simple columns",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:05",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:02",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:05",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:02",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:05",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:02",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:05",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:02",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:05",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:08",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:05",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:02",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-recent_orders:recent_orders:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Expecting ). Line 1, Col: 81.\n  CREATE INDEX orders_customer_created DESC ON orders (customer_id, created_at \u001b[4mDESC\u001b[0m);",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Statistics require at least two simple columns",
+     "kind": "stats"
+    }
+   ],
+   "prompt_tokens": 12383,
+   "completion_tokens": 3209,
+   "max_prompt_tokens_per_call": 1239,
+   "seconds": 75.59470721997786,
+   "seconds_per_call": [
+    12.750017971004127,
+    7.173476085008588,
+    5.8114260339934845,
+    8.149067299003946,
+    8.195511411991902,
+    5.90230265900027,
+    7.191045385989128,
+    7.356678265990922,
+    6.96069514399278,
+    6.000261245004367
+   ]
+  },
+  {
+   "shape_id": "delivered_yesterday",
+   "samples": 5,
+   "saturated": true,
+   "distinct_plan_curve": [
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   "kept": {
+    "index": 1,
+    "rewrite": 2
+   },
+   "kept_sql": [
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_delivered_date ON orders(delivered_at)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= '2026-12-13 00:00:00+00' AND delivered_at < '2026-12-14 00:00:00+00' GROUP BY store_id ORDER BY store_id"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at::date = current_date - interval '1 day' GROUP BY store_id ORDER BY store_id"
+    }
+   ],
+   "rejected": {
+    "skipped_duplicate": 12,
+    "rejected_invalid_ddl": 2,
+    "rejected_safety": 2
+   },
+   "rejected_reasons": [
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_invalid_ddl",
+     "reason": "hypopg: functions in index expression must be marked IMMUTABLE",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:06",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:09",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_invalid_ddl",
+     "reason": "hypopg: functions in index expression must be marked IMMUTABLE",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:03",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-delivered_yesterday:delivered_yesterday:04",
+     "kind": "rewrite"
+    }
+   ],
+   "prompt_tokens": 6351,
+   "completion_tokens": 1568,
+   "max_prompt_tokens_per_call": 1271,
+   "seconds": 34.586222728015855,
+   "seconds_per_call": [
+    6.797996706009144,
+    7.575910890009254,
+    5.7316964929923415,
+    7.351019580004504,
+    7.067940415989142
+   ]
+  },
+  {
+   "shape_id": "stockouts_15m",
+   "samples": 10,
+   "saturated": false,
+   "distinct_plan_curve": [
+    4,
+    5,
+    7,
+    7,
+    8,
+    8,
+    9,
+    10,
+    10,
+    11
+   ],
+   "kept": {
+    "index": 4,
+    "rewrite": 6,
+    "stats": 1
+   },
+   "kept_sql": [
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_store_stock_updated_at ON store_stock(updated_at)"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_store_stock_qty_updated_at ON store_stock(qty, updated_at)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at >= NOW() - INTERVAL '15 minutes'"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at >= (NOW() - INTERVAL '15 minutes') ORDER BY s.store_id, p.product_id"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at BETWEEN NOW() - INTERVAL '15 minutes' AND NOW() ORDER BY s.store_id, p.product_id;"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_store_stock_updated_at_qty ON store_stock(updated_at, qty)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at BETWEEN NOW() - INTERVAL '15 minutes' AND NOW()"
+    },
+    {
+     "kind": "stats",
+     "sql": "ANALYZE store_stock"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at >= NOW() - INTERVAL '15 minutes' GROUP BY s.store_id, p.product_id, p.name ORDER BY s.store_id, p.product_id"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT s.store_id, p.product_id, p.name FROM (SELECT store_id, product_id, qty, updated_at FROM store_stock WHERE updated_at >= NOW() - INTERVAL '15 minutes') s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 ORDER BY s.store_id, p.product_id"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX store_stock_qty_idx ON store_stock(qty)"
+    }
+   ],
+   "rejected": {
+    "skipped_duplicate": 23,
+    "rejected_safety": 6
+   },
+   "rejected_reasons": [
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Statistics require at least two simple columns",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Statistics require at least two simple columns",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Statistics require at least two simple columns",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:07",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:07",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:07",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:02",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:07",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:09",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:07",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:09",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:19",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:07",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:19",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-stockouts_15m:stockouts_15m:07",
+     "kind": "rewrite"
+    }
+   ],
+   "prompt_tokens": 13863,
+   "completion_tokens": 3310,
+   "max_prompt_tokens_per_call": 1387,
+   "seconds": 76.34810381598072,
+   "seconds_per_call": [
+    7.30849496499286,
+    7.9822822459973395,
+    8.482965603005141,
+    7.410035342007177,
+    7.291451203986071,
+    6.674980431998847,
+    8.73619799100561,
+    8.838338830013527,
+    7.346213879995048,
+    6.074262657988584
+   ]
+  },
+  {
+   "shape_id": "hourly_sales",
+   "samples": 10,
+   "saturated": false,
+   "distinct_plan_curve": [
+    2,
+    4,
+    4,
+    5,
+    5,
+    6,
+    8,
+    8,
+    8,
+    10
+   ],
+   "kept": {
+    "index": 3,
+    "rewrite": 6,
+    "stats": 1
+   },
+   "kept_sql": [
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX orders_created_at_idx ON orders(created_at)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE created_at >= (CURRENT_TIMESTAMP - INTERVAL '24 hours') GROUP BY store_id, hr ORDER BY hr, store_id"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_created_at_store_id ON orders(created_at, store_id)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE created_at >= (CURRENT_DATE - INTERVAL '1 day') AND created_at < CURRENT_DATE GROUP BY store_id, hr ORDER BY hr, store_id"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "WITH recent_orders AS (\n  SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue\n  FROM orders\n  WHERE created_at >= current_timestamp - interval '24 hours'\n  GROUP BY store_id, hr\n)\nSELECT store_id, hr, orders, revenue FROM recent_orders ORDER BY hr, store_id"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE date_trunc('hour', created_at) >= current_date - interval '1 day' GROUP BY store_id, hr ORDER BY hr, store_id;"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_store_id ON public.orders(store_id)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "WITH hourly_data AS ( SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE created_at >= now() - interval '24 hours' GROUP BY store_id, hr ) SELECT store_id, hr, orders, revenue FROM hourly_data ORDER BY hr, store_id;"
+    },
+    {
+     "kind": "stats",
+     "sql": "ANALYZE orders"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE created_at >= NOW() - INTERVAL '24 hours' AND status = 'delivered' GROUP BY store_id, hr ORDER BY hr, store_id"
+    }
+   ],
+   "rejected": {
+    "rejected_safety": 9,
+    "skipped_duplicate": 21
+   },
+   "rejected_reasons": [
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:05",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Statistics require at least two simple columns",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:05",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Statistics require at least two simple columns",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:05",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:08",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:05",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:05",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-hourly_sales:hourly_sales:11",
+     "kind": "rewrite"
+    }
+   ],
+   "prompt_tokens": 14133,
+   "completion_tokens": 3391,
+   "max_prompt_tokens_per_call": 1414,
+   "seconds": 76.08532970098895,
+   "seconds_per_call": [
+    7.431281604018295,
+    7.948658660985529,
+    7.056422853987897,
+    7.93278468598146,
+    7.484340546972817,
+    8.467941159004113,
+    6.753991498990217,
+    7.69614413601812,
+    7.935960203001741,
+    7.232747830013977
+   ]
+  },
+  {
+   "shape_id": "open_order_customers",
+   "samples": 6,
+   "saturated": true,
+   "distinct_plan_curve": [
+    4,
+    4,
+    5,
+    5,
+    5,
+    5
+   ],
+   "kept": {
+    "index": 3,
+    "rewrite": 1,
+    "stats": 1
+   },
+   "kept_sql": [
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_customers_city ON customers(city)"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_customer_id_status ON orders(customer_id, status)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT c.customer_id, c.name FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE c.city = 'Pune' AND o.status IN ('placed', 'packing') ORDER BY c.customer_id;"
+    },
+    {
+     "kind": "stats",
+     "sql": "ANALYZE customers;"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX orders_status_idx ON orders(status)"
+    }
+   ],
+   "rejected": {
+    "skipped_duplicate": 10,
+    "rejected_safety": 8
+   },
+   "rejected_reasons": [
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Exactly one SQL statement required",
+     "kind": "stats"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:09",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown column or qualifier",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Column 'city' could not be resolved. Line: 1, Col: 62",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "ANALYZE requires one known table",
+     "kind": "stats"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown column or qualifier",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-open_order_customers:open_order_customers:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Statistics require at least two simple columns",
+     "kind": "stats"
+    }
+   ],
+   "prompt_tokens": 8396,
+   "completion_tokens": 1677,
+   "max_prompt_tokens_per_call": 1400,
+   "seconds": 38.02567943499889,
+   "seconds_per_call": [
+    6.560633121989667,
+    6.19044680998195,
+    5.4579224519839045,
+    6.268336452980293,
+    7.150459155003773,
+    6.345271757018054
+   ]
+  },
+  {
+   "shape_id": "payout_report",
+   "samples": 10,
+   "saturated": false,
+   "distinct_plan_curve": [
+    3,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7
+   ],
+   "kept": {
+    "index": 3,
+    "rewrite": 2,
+    "stats": 2
+   },
+   "kept_sql": [
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_delivered_status_delivered_at ON orders(status, delivered_at)"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT store_id, sum(total) AS payout FROM orders WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz GROUP BY store_id ORDER BY store_id;"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_store_stock_qty_updated_at ON store_stock(qty, updated_at)"
+    },
+    {
+     "kind": "stats",
+     "sql": "ANALYZE orders;"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT store_id, SUM(total) AS payout FROM (SELECT order_id, store_id, total FROM orders WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz ORDER BY order_id) t GROUP BY store_id ORDER BY store_id;"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX orders_delivered_status_idx ON orders(delivered_at, status)"
+    },
+    {
+     "kind": "stats",
+     "sql": "CREATE STATISTICS orders_status_delivered_stats ON status, delivered_at FROM orders"
+    }
+   ],
+   "rejected": {
+    "rejected_safety": 5,
+    "skipped_duplicate": 26,
+    "rejected_invalid_ddl": 1
+   },
+   "rejected_reasons": [
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:04",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:06",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:16",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:04",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:04",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:06",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:04",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:06",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_invalid_ddl",
+     "reason": "column \"orders.store_id\" must appear in the GROUP BY clause or be used in an aggregate function",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-payout_report:payout_report:03",
+     "kind": "rewrite"
+    }
+   ],
+   "prompt_tokens": 15243,
+   "completion_tokens": 3977,
+   "max_prompt_tokens_per_call": 1525,
+   "seconds": 88.92716859700158,
+   "seconds_per_call": [
+    8.61888609098969,
+    10.027869598998223,
+    7.948222569015343,
+    6.8161113940004725,
+    11.327806588000385,
+    7.858934899006272,
+    7.4454999769805,
+    9.051304499007529,
+    9.365085198980523,
+    10.339972454006784
+   ]
+  },
+  {
+   "shape_id": "top_products_store",
+   "samples": 10,
+   "saturated": true,
+   "distinct_plan_curve": [
+    4,
+    6,
+    6,
+    7,
+    7,
+    8,
+    9,
+    9,
+    9,
+    9
+   ],
+   "kept": {
+    "index": 5,
+    "stats": 1,
+    "rewrite": 3
+   },
+   "kept_sql": [
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_created_at_store_id ON orders(created_at, store_id)"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_order_items_product_id_qty ON order_items(product_id, qty)"
+    },
+    {
+     "kind": "stats",
+     "sql": "ANALYZE orders"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT oi.product_id, sum(oi.qty) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.store_id = 49 AND o.created_at >= NOW() - INTERVAL '7 days' GROUP BY oi.product_id ORDER BY units DESC, oi.product_id LIMIT 20"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT oi.product_id, sum(oi.qty) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.store_id = 49 AND o.created_at >= current_date - interval '7 days' GROUP BY oi.product_id ORDER BY units DESC, oi.product_id LIMIT 20"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT oi.product_id, sum(oi.qty) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.store_id = 49 AND o.created_at >= '2026-12-14T12:00:00+00:00'::timestamptz - interval '7 days' AND o.created_at < '2026-12-14T12:00:00+00:00'::timestamptz AND o.status = 'delivered' GROUP BY oi.product_id ORDER BY units DESC, oi.product_id LIMIT 20"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_order_items_order_id_product_id ON order_items(order_id, product_id)"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_store_id_created_at ON orders(store_id, created_at)"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_order_items_order_id ON order_items(order_id)"
+    }
+   ],
+   "rejected": {
+    "skipped_duplicate": 22,
+    "rejected_safety": 8
+   },
+   "rejected_reasons": [
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:02",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown column or qualifier",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:02",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:03",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:11",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:02",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:02",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:02",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:22",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:25",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Exactly one SQL statement required",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:07",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Exactly one SQL statement required",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:07",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:13",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:26",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-top_products_store:top_products_store:11",
+     "kind": "rewrite"
+    }
+   ],
+   "prompt_tokens": 18273,
+   "completion_tokens": 3583,
+   "max_prompt_tokens_per_call": 1828,
+   "seconds": 82.72436413000105,
+   "seconds_per_call": [
+    6.495363610010827,
+    9.917874433012912,
+    6.880071947991382,
+    8.816202999994857,
+    9.79010177301825,
+    10.539071223989595,
+    6.535436142003164,
+    7.964870471972972,
+    7.313505360973068,
+    8.339037988975178
+   ]
+  },
+  {
+   "shape_id": "picker_queue",
+   "samples": 10,
+   "saturated": false,
+   "distinct_plan_curve": [
+    2,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    7,
+    8,
+    8
+   ],
+   "kept": {
+    "index": 5,
+    "stats": 2,
+    "rewrite": 1
+   },
+   "kept_sql": [
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX orders_status_store_id_idx ON public.orders(status, store_id)"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX store_stock_store_id_product_id_idx ON public.store_stock(store_id, product_id)"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_status_store_id_created_at ON orders(status, store_id, created_at)"
+    },
+    {
+     "kind": "stats",
+     "sql": "ANALYZE orders"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX orders_store_status_created_idx ON orders(store_id, status, created_at)"
+    },
+    {
+     "kind": "index",
+     "sql": "CREATE INDEX idx_orders_store_status ON public.orders(store_id, status)"
+    },
+    {
+     "kind": "stats",
+     "sql": "CREATE STATISTICS orders_status_store_stats ON status, store_id FROM orders"
+    },
+    {
+     "kind": "rewrite",
+     "sql": "SELECT order_id, created_at, status FROM orders WHERE store_id = 49 AND status = 'placed' ORDER BY created_at LIMIT 50"
+    }
+   ],
+   "rejected": {
+    "rejected_safety": 6,
+    "skipped_duplicate": 25
+   },
+   "rejected_reasons": [
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:02",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:05",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:11",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:11",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:01",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:17",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:02",
+     "kind": "index"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:01",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:24",
+     "kind": "index"
+    },
+    {
+     "status": "rejected_safety",
+     "reason": "Unknown statistics syntax",
+     "kind": "stats"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:04",
+     "kind": "rewrite"
+    },
+    {
+     "status": "skipped_duplicate",
+     "reason": "duplicate_of:smoke-picker_queue:picker_queue:22",
+     "kind": "index"
+    }
+   ],
+   "prompt_tokens": 10853,
+   "completion_tokens": 2902,
+   "max_prompt_tokens_per_call": 1086,
+   "seconds": 63.90242462500464,
+   "seconds_per_call": [
+    7.300376038998365,
+    6.618131934985286,
+    6.451271520985756,
+    5.476326194999274,
+    8.000028270005714,
+    4.292025486007333,
+    6.644554526021238,
+    6.34534559599706,
+    6.725830491981469,
+    5.949505964003038
+   ]
+  }
+ ],
+ "screen": {
+  "created_at": "2026-12-15T04:48:17.552000+00:00",
+  "shapes": {
+   "recent_orders": {
+    "report_sql": "/* dpa:shape=recent_orders */\nSELECT order_id, store_id, total, created_at FROM orders\nWHERE customer_id = 868 AND created_at >= '2026-12-14T12:00:00+00:00'::timestamptz - interval '30 days'\n  AND created_at <= '2026-12-14T12:00:00+00:00'::timestamptz\nORDER BY created_at DESC LIMIT 20\n",
+    "candidates": [
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_customer_created ON orders(customer_id, created_at)"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "ANALYZE orders;"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= NOW() - INTERVAL '30 days' ORDER BY created_at DESC LIMIT 20;"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX orders_customer_created_at_idx ON orders(customer_id, created_at DESC)"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "top-level ORDER BY removal forbidden",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "WITH recent_orders AS (SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= NOW() - INTERVAL '30 days' ORDER BY created_at DESC LIMIT 20) SELECT * FROM recent_orders"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= current_date - interval '30 days' ORDER BY created_at DESC LIMIT 20;"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= (SELECT created_at FROM orders WHERE customer_id = 868 AND created_at >= current_date - interval '30 days' ORDER BY created_at DESC LIMIT 1) ORDER BY created_at DESC LIMIT 20"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at BETWEEN CURRENT_DATE - INTERVAL '30 days' AND CURRENT_DATE ORDER BY created_at DESC LIMIT 20"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": false,
+      "sql": "SELECT order_id, store_id, total, created_at FROM orders WHERE customer_id = 868 AND created_at >= '2026-12-14T12:00:00+00:00'::timestamptz - interval '30 days' ORDER BY created_at DESC LIMIT 20;"
+     }
+    ],
+    "summary": {
+     "outcomes": {
+      "index:kept": 2,
+      "stats:kept": 1,
+      "rewrite:rejected": 6
+     },
+     "rewrites_tested": 0,
+     "rewrites_wall_clock": 5,
+     "wall_clock_tested": 0
+    }
+   },
+   "delivered_yesterday": {
+    "report_sql": "/* dpa:shape=delivered_yesterday */\nSELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders\nWHERE DATE(delivered_at) = ('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1\nGROUP BY store_id ORDER BY store_id\n",
+    "candidates": [
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "skipped_noplan",
+      "reason": "plan unchanged",
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_delivered_date ON orders(delivered_at)"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "counterexample mismatch",
+      "tier_reached": 2,
+      "weak": false,
+      "wall_clock": false,
+      "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= '2026-12-13 00:00:00+00' AND delivered_at < '2026-12-14 00:00:00+00' GROUP BY store_id ORDER BY store_id"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at::date = current_date - interval '1 day' GROUP BY store_id ORDER BY store_id"
+     }
+    ],
+    "summary": {
+     "outcomes": {
+      "index:skipped_noplan": 1,
+      "rewrite:rejected": 2
+     },
+     "rewrites_tested": 0,
+     "rewrites_wall_clock": 1,
+     "wall_clock_tested": 0
+    }
+   },
+   "stockouts_15m": {
+    "report_sql": "/* dpa:shape=stockouts_15m */\nSELECT s.store_id, p.product_id, p.name FROM store_stock s\nJOIN products p ON p.product_id = s.product_id\nWHERE s.qty = 0 AND s.updated_at >= '2026-12-14T12:00:00+00:00'::timestamptz - interval '15 minutes'\n  AND s.updated_at <= '2026-12-14T12:00:00+00:00'::timestamptz\nORDER BY s.store_id, p.product_id\n",
+    "candidates": [
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_store_stock_updated_at ON store_stock(updated_at)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_store_stock_qty_updated_at ON store_stock(qty, updated_at)"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "top-level ORDER BY removal forbidden",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at >= NOW() - INTERVAL '15 minutes'"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at >= (NOW() - INTERVAL '15 minutes') ORDER BY s.store_id, p.product_id"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at BETWEEN NOW() - INTERVAL '15 minutes' AND NOW() ORDER BY s.store_id, p.product_id;"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_store_stock_updated_at_qty ON store_stock(updated_at, qty)"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "top-level ORDER BY removal forbidden",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at BETWEEN NOW() - INTERVAL '15 minutes' AND NOW()"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "ANALYZE store_stock"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT s.store_id, p.product_id, p.name FROM store_stock s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 AND s.updated_at >= NOW() - INTERVAL '15 minutes' GROUP BY s.store_id, p.product_id, p.name ORDER BY s.store_id, p.product_id"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT s.store_id, p.product_id, p.name FROM (SELECT store_id, product_id, qty, updated_at FROM store_stock WHERE updated_at >= NOW() - INTERVAL '15 minutes') s JOIN products p ON p.product_id = s.product_id WHERE s.qty = 0 ORDER BY s.store_id, p.product_id"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX store_stock_qty_idx ON store_stock(qty)"
+     }
+    ],
+    "summary": {
+     "outcomes": {
+      "index:kept": 4,
+      "rewrite:rejected": 6,
+      "stats:kept": 1
+     },
+     "rewrites_tested": 0,
+     "rewrites_wall_clock": 6,
+     "wall_clock_tested": 0
+    }
+   },
+   "hourly_sales": {
+    "report_sql": "/* dpa:shape=hourly_sales */\nSELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue\nFROM orders WHERE created_at >= '2026-12-14T12:00:00+00:00'::timestamptz - interval '24 hours'\n  AND created_at < '2026-12-14T12:00:00+00:00'::timestamptz\nGROUP BY store_id, hr ORDER BY hr, store_id\n",
+    "candidates": [
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "skipped_noplan",
+      "reason": "plan unchanged",
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_store_id ON public.orders(store_id)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX orders_created_at_idx ON orders(created_at)"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE created_at >= (CURRENT_TIMESTAMP - INTERVAL '24 hours') GROUP BY store_id, hr ORDER BY hr, store_id"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_created_at_store_id ON orders(created_at, store_id)"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE created_at >= (CURRENT_DATE - INTERVAL '1 day') AND created_at < CURRENT_DATE GROUP BY store_id, hr ORDER BY hr, store_id"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "WITH recent_orders AS (\n  SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue\n  FROM orders\n  WHERE created_at >= current_timestamp - interval '24 hours'\n  GROUP BY store_id, hr\n)\nSELECT store_id, hr, orders, revenue FROM recent_orders ORDER BY hr, store_id"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE date_trunc('hour', created_at) >= current_date - interval '1 day' GROUP BY store_id, hr ORDER BY hr, store_id;"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "WITH hourly_data AS ( SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE created_at >= now() - interval '24 hours' GROUP BY store_id, hr ) SELECT store_id, hr, orders, revenue FROM hourly_data ORDER BY hr, store_id;"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "ANALYZE orders"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT store_id, date_trunc('hour', created_at) AS hr, count(*) AS orders, sum(total) AS revenue FROM orders WHERE created_at >= NOW() - INTERVAL '24 hours' AND status = 'delivered' GROUP BY store_id, hr ORDER BY hr, store_id"
+     }
+    ],
+    "summary": {
+     "outcomes": {
+      "index:skipped_noplan": 1,
+      "index:kept": 2,
+      "rewrite:rejected": 6,
+      "stats:kept": 1
+     },
+     "rewrites_tested": 0,
+     "rewrites_wall_clock": 6,
+     "wall_clock_tested": 0
+    }
+   },
+   "open_order_customers": {
+    "report_sql": "/* dpa:shape=open_order_customers */\nSELECT c.customer_id, c.name FROM customers c\nWHERE c.city = 'Pune'\n  AND EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id\n              AND o.status IN ('placed','packing'))\nORDER BY c.customer_id\n",
+    "candidates": [
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_customers_city ON customers(city)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_customer_id_status ON orders(customer_id, status)"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "join may duplicate rows",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": false,
+      "sql": "SELECT c.customer_id, c.name FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE c.city = 'Pune' AND o.status IN ('placed', 'packing') ORDER BY c.customer_id;"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "ANALYZE customers;"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX orders_status_idx ON orders(status)"
+     }
+    ],
+    "summary": {
+     "outcomes": {
+      "index:kept": 3,
+      "rewrite:rejected": 1,
+      "stats:kept": 1
+     },
+     "rewrites_tested": 0,
+     "rewrites_wall_clock": 0,
+     "wall_clock_tested": 0
+    }
+   },
+   "payout_report": {
+    "report_sql": "/* dpa:shape=payout_report */\nSELECT store_id, sum(total) AS payout FROM (\n  SELECT DISTINCT order_id, store_id, total FROM orders\n  WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz\n    AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz\n  ORDER BY order_id) t\nGROUP BY store_id ORDER BY store_id\n",
+    "candidates": [
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "skipped_noplan",
+      "reason": "plan unchanged",
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_store_stock_qty_updated_at ON store_stock(qty, updated_at)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_delivered_status_delivered_at ON orders(status, delivered_at)"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "tested",
+      "reason": "tiers 0-3 completed; human approval required",
+      "tier_reached": 3,
+      "weak": false,
+      "wall_clock": false,
+      "sql": "SELECT store_id, sum(total) AS payout FROM orders WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz GROUP BY store_id ORDER BY store_id;"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "ANALYZE orders;"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "tested",
+      "reason": "tiers 0-3 completed; human approval required",
+      "tier_reached": 3,
+      "weak": false,
+      "wall_clock": false,
+      "sql": "SELECT store_id, SUM(total) AS payout FROM (SELECT order_id, store_id, total FROM orders WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz ORDER BY order_id) t GROUP BY store_id ORDER BY store_id;"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX orders_delivered_status_idx ON orders(delivered_at, status)"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE STATISTICS orders_status_delivered_stats ON status, delivered_at FROM orders"
+     }
+    ],
+    "summary": {
+     "outcomes": {
+      "index:skipped_noplan": 1,
+      "index:kept": 2,
+      "rewrite:tested": 2,
+      "stats:kept": 2
+     },
+     "rewrites_tested": 2,
+     "rewrites_wall_clock": 0,
+     "wall_clock_tested": 0
+    }
+   },
+   "top_products_store": {
+    "report_sql": "/* dpa:shape=top_products_store */\nSELECT oi.product_id, sum(oi.qty) AS units FROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.store_id = 49 AND o.created_at >= '2026-12-14T12:00:00+00:00'::timestamptz - interval '7 days'\n  AND o.created_at < '2026-12-14T12:00:00+00:00'::timestamptz\nGROUP BY oi.product_id ORDER BY units DESC, oi.product_id LIMIT 20\n",
+    "candidates": [
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "skipped_noplan",
+      "reason": "plan unchanged",
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_order_items_product_id_qty ON order_items(product_id, qty)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_created_at_store_id ON orders(created_at, store_id)"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "ANALYZE orders"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT oi.product_id, sum(oi.qty) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.store_id = 49 AND o.created_at >= NOW() - INTERVAL '7 days' GROUP BY oi.product_id ORDER BY units DESC, oi.product_id LIMIT 20"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": true,
+      "sql": "SELECT oi.product_id, sum(oi.qty) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.store_id = 49 AND o.created_at >= current_date - interval '7 days' GROUP BY oi.product_id ORDER BY units DESC, oi.product_id LIMIT 20"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": false,
+      "sql": "SELECT oi.product_id, sum(oi.qty) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.store_id = 49 AND o.created_at >= '2026-12-14T12:00:00+00:00'::timestamptz - interval '7 days' AND o.created_at < '2026-12-14T12:00:00+00:00'::timestamptz AND o.status = 'delivered' GROUP BY oi.product_id ORDER BY units DESC, oi.product_id LIMIT 20"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_order_items_order_id_product_id ON order_items(order_id, product_id)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_store_id_created_at ON orders(store_id, created_at)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_order_items_order_id ON order_items(order_id)"
+     }
+    ],
+    "summary": {
+     "outcomes": {
+      "index:skipped_noplan": 1,
+      "index:kept": 4,
+      "stats:kept": 1,
+      "rewrite:rejected": 3
+     },
+     "rewrites_tested": 0,
+     "rewrites_wall_clock": 2,
+     "wall_clock_tested": 0
+    }
+   },
+   "picker_queue": {
+    "report_sql": "/* dpa:shape=picker_queue */\nSELECT order_id, created_at, status FROM orders\nWHERE store_id = 49 AND status IN ('placed','packing') ORDER BY created_at LIMIT 50\n",
+    "candidates": [
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "skipped_noplan",
+      "reason": "plan unchanged",
+      "wall_clock": false,
+      "sql": "CREATE INDEX store_stock_store_id_product_id_idx ON public.store_stock(store_id, product_id)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX orders_status_store_id_idx ON public.orders(status, store_id)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_status_store_id_created_at ON orders(status, store_id, created_at)"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "ANALYZE orders"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX orders_store_status_created_idx ON orders(store_id, status, created_at)"
+     },
+     {
+      "kind": "index",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE INDEX idx_orders_store_status ON public.orders(store_id, status)"
+     },
+     {
+      "kind": "stats",
+      "stage": "filter",
+      "status": "kept",
+      "reason": null,
+      "wall_clock": false,
+      "sql": "CREATE STATISTICS orders_status_store_stats ON status, store_id FROM orders"
+     },
+     {
+      "kind": "rewrite",
+      "stage": "equivalence",
+      "status": "rejected",
+      "reason": "outside allowed classes",
+      "tier_reached": 1,
+      "weak": true,
+      "wall_clock": false,
+      "sql": "SELECT order_id, created_at, status FROM orders WHERE store_id = 49 AND status = 'placed' ORDER BY created_at LIMIT 50"
+     }
+    ],
+    "summary": {
+     "outcomes": {
+      "index:skipped_noplan": 1,
+      "index:kept": 4,
+      "stats:kept": 2,
+      "rewrite:rejected": 1
+     },
+     "rewrites_tested": 0,
+     "rewrites_wall_clock": 0,
+     "wall_clock_tested": 0
+    }
+   }
+  }
+ }
+}

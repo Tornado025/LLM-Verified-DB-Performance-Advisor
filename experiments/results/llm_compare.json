@@ -1,0 +1,481 @@
+{
+  "runs": [
+    {
+      "file": "llm_smoke_ollama_llama3.1_8b.json",
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 74,
+      "saturated": 2,
+      "rejected_safety": 70,
+      "unplannable": 7,
+      "provider_errors": 0,
+      "kept": {
+        "stats": 15,
+        "index": 23,
+        "rewrite": 43
+      },
+      "completion_tokens": 27467,
+      "median_s_per_call": 8.0,
+      "max_tokens": null,
+      "screen": {
+        "indexes_after_plan_filter": 20,
+        "stats_kept": 15,
+        "rewrites_tested": 3,
+        "rewrites_screened": 43,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_ollama_llama3.1_8b_ic.json",
+      "provider": "ollama",
+      "model": "llama3.1:8b",
+      "data": "instacart",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 68,
+      "saturated": 4,
+      "rejected_safety": 66,
+      "unplannable": 6,
+      "provider_errors": 0,
+      "kept": {
+        "index": 24,
+        "stats": 17,
+        "rewrite": 42
+      },
+      "completion_tokens": 25894,
+      "median_s_per_call": 8.3,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 19,
+        "stats_kept": 17,
+        "rewrites_tested": 2,
+        "rewrites_screened": 42,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_ollama_qwen2.5-coder_7b.json",
+      "provider": "ollama",
+      "model": "qwen2.5-coder:7b",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 74,
+      "saturated": 3,
+      "rejected_safety": 47,
+      "unplannable": 6,
+      "provider_errors": 0,
+      "kept": {
+        "index": 28,
+        "stats": 9,
+        "rewrite": 35
+      },
+      "completion_tokens": 24397,
+      "median_s_per_call": 7.3,
+      "max_tokens": null,
+      "screen": {
+        "indexes_after_plan_filter": 21,
+        "stats_kept": 9,
+        "rewrites_tested": 2,
+        "rewrites_screened": 35,
+        "rewrites_wall_clock": 20
+      }
+    },
+    {
+      "file": "llm_smoke_ollama_qwen2.5-coder_7b_ic.json",
+      "provider": "ollama",
+      "model": "qwen2.5-coder:7b",
+      "data": "instacart",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 71,
+      "saturated": 3,
+      "rejected_safety": 50,
+      "unplannable": 3,
+      "provider_errors": 0,
+      "kept": {
+        "index": 26,
+        "stats": 9,
+        "rewrite": 27
+      },
+      "completion_tokens": 23617,
+      "median_s_per_call": 7.3,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 21,
+        "stats_kept": 9,
+        "rewrites_tested": 2,
+        "rewrites_screened": 27,
+        "rewrites_wall_clock": 20
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_claude-haiku-5-5.json",
+      "provider": "opencode",
+      "model": "claude-haiku-5-5",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 46,
+      "saturated": 8,
+      "rejected_safety": 1,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 15,
+        "stats": 11,
+        "rewrite": 6
+      },
+      "completion_tokens": 60847,
+      "median_s_per_call": 6.3,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 13,
+        "stats_kept": 11,
+        "rewrites_tested": 4,
+        "rewrites_screened": 6,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_claude-haiku-5-5_ic.json",
+      "provider": "opencode",
+      "model": "claude-haiku-5-5",
+      "data": "instacart",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 44,
+      "saturated": 8,
+      "rejected_safety": 3,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 14,
+        "stats": 10,
+        "rewrite": 5
+      },
+      "completion_tokens": 58184,
+      "median_s_per_call": 5.8,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 12,
+        "stats_kept": 10,
+        "rewrites_tested": 3,
+        "rewrites_screened": 5,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_deepseek-v4-pro.json",
+      "provider": "opencode",
+      "model": "deepseek-v4-pro",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 43,
+      "saturated": 7,
+      "rejected_safety": 4,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 14,
+        "rewrite": 5,
+        "stats": 5
+      },
+      "completion_tokens": 448535,
+      "median_s_per_call": 148.3,
+      "max_tokens": null,
+      "screen": {
+        "indexes_after_plan_filter": 13,
+        "stats_kept": 5,
+        "rewrites_tested": 2,
+        "rewrites_screened": 5,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_deepseek-v4-pro_ic.json",
+      "provider": "opencode",
+      "model": "deepseek-v4-pro",
+      "data": "instacart",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 50,
+      "saturated": 6,
+      "rejected_safety": 4,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 17,
+        "stats": 6,
+        "rewrite": 4
+      },
+      "completion_tokens": 621888,
+      "median_s_per_call": 168.1,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 15,
+        "stats_kept": 6,
+        "rewrites_tested": 1,
+        "rewrites_screened": 4,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_gemini-4-argon.json",
+      "provider": "opencode",
+      "model": "gemini-4-argon",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 39,
+      "saturated": 8,
+      "rejected_safety": 1,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 20,
+        "rewrite": 2,
+        "stats": 5
+      },
+      "completion_tokens": 8193,
+      "median_s_per_call": 6.8,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 18,
+        "stats_kept": 5,
+        "rewrites_tested": 2,
+        "rewrites_screened": 2,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_gemini-4-argon_ic.json",
+      "provider": "opencode",
+      "model": "gemini-4-argon",
+      "data": "instacart",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 42,
+      "saturated": 8,
+      "rejected_safety": 0,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 22,
+        "rewrite": 3,
+        "stats": 3
+      },
+      "completion_tokens": 9633,
+      "median_s_per_call": 6.9,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 20,
+        "stats_kept": 3,
+        "rewrites_tested": 2,
+        "rewrites_screened": 3,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_glm-5.4.json",
+      "provider": "opencode",
+      "model": "glm-5.4",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 6,
+      "complete": false,
+      "calls": 33,
+      "saturated": 5,
+      "rejected_safety": 2,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 10,
+        "stats": 8,
+        "rewrite": 5
+      },
+      "completion_tokens": 172128,
+      "median_s_per_call": 54.3,
+      "max_tokens": 32768
+    },
+    {
+      "file": "llm_smoke_opencode_gpt-6-luna.json",
+      "provider": "opencode",
+      "model": "gpt-6-luna",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 41,
+      "saturated": 7,
+      "rejected_safety": 4,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 11,
+        "rewrite": 5
+      },
+      "completion_tokens": 35617,
+      "median_s_per_call": 4.7,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 9,
+        "stats_kept": 0,
+        "rewrites_tested": 2,
+        "rewrites_screened": 5,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_gpt-6-luna_ic.json",
+      "provider": "opencode",
+      "model": "gpt-6-luna",
+      "data": "instacart",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 36,
+      "saturated": 8,
+      "rejected_safety": 2,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 12,
+        "rewrite": 2
+      },
+      "completion_tokens": 25821,
+      "median_s_per_call": 4.2,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 10,
+        "stats_kept": 0,
+        "rewrites_tested": 2,
+        "rewrites_screened": 2,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_kimi-k3.1-pro.json",
+      "provider": "opencode",
+      "model": "kimi-k3.1-pro",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 5,
+      "complete": false,
+      "calls": 37,
+      "saturated": 5,
+      "rejected_safety": 0,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 11,
+        "rewrite": 3,
+        "stats": 2
+      },
+      "completion_tokens": 167954,
+      "median_s_per_call": 42.1,
+      "max_tokens": 32768
+    },
+    {
+      "file": "llm_smoke_opencode_kimi-k3.1-pro_ic.json",
+      "provider": "opencode",
+      "model": "kimi-k3.1-pro",
+      "data": "instacart",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 43,
+      "saturated": 8,
+      "rejected_safety": 0,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 13,
+        "stats": 3,
+        "rewrite": 5
+      },
+      "completion_tokens": 217478,
+      "median_s_per_call": 44.6,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 11,
+        "stats_kept": 3,
+        "rewrites_tested": 4,
+        "rewrites_screened": 5,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_qwen4-max.json",
+      "provider": "opencode",
+      "model": "qwen4-max",
+      "data": "synthetic",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 70,
+      "saturated": 5,
+      "rejected_safety": 9,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 14,
+        "stats": 34,
+        "rewrite": 4
+      },
+      "completion_tokens": 117647,
+      "median_s_per_call": 21.6,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 12,
+        "stats_kept": 34,
+        "rewrites_tested": 3,
+        "rewrites_screened": 4,
+        "rewrites_wall_clock": 0
+      }
+    },
+    {
+      "file": "llm_smoke_opencode_qwen4-max_ic.json",
+      "provider": "opencode",
+      "model": "qwen4-max",
+      "data": "instacart",
+      "run": "rep1",
+      "shapes_done": 8,
+      "complete": true,
+      "calls": 68,
+      "saturated": 4,
+      "rejected_safety": 8,
+      "unplannable": 0,
+      "provider_errors": 0,
+      "kept": {
+        "index": 19,
+        "stats": 31,
+        "rewrite": 6
+      },
+      "completion_tokens": 105304,
+      "median_s_per_call": 21.3,
+      "max_tokens": 32768,
+      "screen": {
+        "indexes_after_plan_filter": 17,
+        "stats_kept": 31,
+        "rewrites_tested": 3,
+        "rewrites_screened": 6,
+        "rewrites_wall_clock": 0
+      }
+    }
+  ]
+}
