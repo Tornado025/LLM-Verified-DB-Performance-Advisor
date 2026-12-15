@@ -293,6 +293,80 @@ Across both runs: 0 approvals in 10,000 replays on harmful levels (true effects
 guard often fails closed instead of deciding. Not yet covered: true effects
 between 4.3 and 5.8%.
 
+### Third run: the band around the margin
+
+2026-12-14 21:52 to 2026-12-15 01:27 IST: 540 blocks (23.9 s each, 0 failed, 0
+invalid; same seed, `--plant-both`, `GUARD_WASHOUT_S=3`). LLM jobs were paused for
+the whole run. Spin was calibrated afresh (baselines 4.51 ms normal, 3.24 ms flash5).
+
+| nominal | worst cell, true effect (95% CI) | harmful | PASS | FAIL | BLOCK | mean blocks |
+|---|---|---|---|---|---|---|
+| 0%   | flash5 picker_queue_read +1.7% (1.2-2.1) | no  | 100% | 0.0% | 0.0% | 29.9 |
+| 4.6% | normal place_order +4.9% (4.4-5.4) | no  | 5.4% | 2.7% | 92.0% | 40.2 |
+| 5.3% | normal place_order +5.5% (5.0-6.0) | yes | 0.05% | 29.1% | 70.9% | 37.0 |
+
+On place_order, level 0 reads +0.2% (-0.2 to 0.7) normal and +0.1% (-0.3 to 0.5)
+flash5. Outer bootstrap ranges:
+
+- 4.6%: PASS 0-31%, FAIL 0-16%.
+- 5.3%: PASS 0-2%, FAIL 6-78%.
+
+Chronological replays:
+
+- 0%: PASS x4.
+- 4.6%: BLOCK x3.
+- 5.3%: FAIL, BLOCK, BLOCK.
+
+The first-slot estimate gives every level the same label: +4.6% and +5.3% on normal
+place_order.
+
+At both band levels the truth's own 95% interval contains the margin. The labels
+"harmless at 4.9%" and "harmful at 5.5%" are therefore the pool's point estimates, not
+settled facts. The one PASS in 2,000 replays at 5.5% (Wilson 95% upper bound 0.28%) is
+a guard approval of a change whose estimated truth is 0.5 points above the margin.
+
+Across all three runs:
+
+- **Harmful levels** (true effects 5.5-12.7%): 1 approval in 12,000 replays.
+- **Harmless levels at 0-3.7%:** never failed, and approved 75-100% of the time.
+- **Within about half a point of the margin:** the guard mostly returns BLOCK. A
+  harmless change at +4.9% was wrongly failed in 2.7% of replays and approved in 5.4%.
+
+This is the intended behaviour of a non-inferiority test at δ = 5%. Near the margin,
+power is low by design, and failing closed costs a missed improvement, never an
+approved regression.
+
+### Heavier bursts: flash10 and flash20 alongside normal
+
+2026-12-15 05:47-09:23 IST: two runs of 240 blocks each, 0 failed and 0 invalid.
+Settings: `--plant-both`, `--flash-profile flash10` and then `flash20`, 60 normal and
+60 flash blocks per level, levels 0 and 6%, same seed, washout 3 s, LLM jobs paused.
+
+| flash profile | nominal | worst cell, true effect (95% CI) | harmful | PASS | FAIL | BLOCK | mean blocks |
+|---|---|---|---|---|---|---|---|
+| flash10 | 0% | flash10 stock_decrement +1.6% (-0.6-3.9) | no  | 79.2% | 0.0% | 20.8% | 43.5 |
+| flash10 | 6% | normal place_order +6.3% (5.4-7.2) | yes | 0.0% | 76.0% | 24.0% | 27.0 |
+| flash20 | 0% | normal place_order +0.5% (-0.3-1.3) | no  | 100% | 0.0% | 0.0% | 28.7 |
+| flash20 | 6% | flash20 place_order +6.2% (5.6-6.8) | yes | 0.0% | 33.8% | 66.2% | 36.4 |
+
+- Under flash20, place_order is hit +5.7% under normal and +6.2% under flash20, so
+  the slowdown survives the heaviest burst.
+- Chronological replays:
+  - flash10: 0% PASS x2; 6% FAIL x2.
+  - flash20: 0% PASS x3; 6% BLOCK.
+- The first-slot estimate gives every level the same label.
+- The smaller pools (60 + 60) widen the outer bootstrap. At 6%, FAIL ranges 29-100%
+  under flash10 and 4-90% under flash20.
+
+Across the four runs: 1 approval in 16,000 replays on harmful levels.
+
+These two runs carry the picker_queue_read artefact described in PROGRESS
+(2026-12-15). Arm B ran picker_queue_read 4-7% faster at every level, including
+level 0, where both arms are identical. The bias is favourable to B and sits on a
+cell the plant does not touch. Its only possible effect is to raise PASS rates at
+the harmless levels; place_order decides the harmful levels. The band run and
+earlier runs do not show it (picker_queue_read within ±1.7%).
+
 ### Carryover check on the first run (place_order, log scale x 100, 95% CI)
 
 | profile | nominal | paired | first slot only | carryover gap c_A - c_B |

@@ -665,6 +665,12 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20261213)
     parser.add_argument("--normal-blocks", type=int, default=120)
     parser.add_argument("--flash-blocks", type=int, default=60)
+    parser.add_argument(
+        "--flash-profile",
+        default="flash5",
+        choices=("flash5", "flash10", "flash20"),
+        help="the burst profile measured alongside normal",
+    )
     parser.add_argument("--calibration-blocks", type=int, default=CALIBRATION_BLOCKS)
     parser.add_argument("--replays", type=int, default=2000)
     parser.add_argument("--outer", type=int, default=100)
@@ -710,7 +716,7 @@ def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     profiles = {
         name: size
-        for name, size in (("normal", args.normal_blocks), ("flash5", args.flash_blocks))
+        for name, size in (("normal", args.normal_blocks), (args.flash_profile, args.flash_blocks))
         if size > 0
     }
     settings = replace(get_settings(), guard_clone_mode="fresh", guard_profiles=list(profiles))

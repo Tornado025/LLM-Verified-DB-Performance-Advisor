@@ -11,10 +11,10 @@ becomes necessary. Status values: `todo`, `in progress`, `done (commit)`,
 | M1 | Statistics engine verified on PostgreSQL; fresh clone pair per guard block | done (commit) |
 | M2 | Claims and race statistics: "verifies" wording, limitations, pre-set race divisor, defence paragraph | done (commit) |
 | M3 | Unbiased speedups: confirmation run of the race winner on a fresh copy | done (commit) |
-| M4 | RQ2 ground truth: planted effects of known size, guard verdicts scored against them | two runs done; 4.3-5.8% band open |
+| M4 | RQ2 ground truth: planted effects of known size, guard verdicts scored against them | done (commit) |
 | M5 | Agmarknet data: profile, full Karnataka download, loader into `agm_golden` | done (commit) |
-| M6 | Agmarknet feasibility benchmark (5 queries) and the expand / limited / stop decision | todo |
-| M7 | Agmarknet as a second domain (only if M6 says expand) | todo |
+| M6 | Agmarknet feasibility benchmark (5 queries) and the expand / limited / stop decision | done (commit): limited case study |
+| M7 | Agmarknet as a second domain (only if M6 says expand) | skipped (M6: limited case study, 1 qualifying query; Q2 reported, no guard workload) |
 | M8 | Real LLM providers: Gemini (code done), Ollama open model, smoke runs | in progress |
 | M9 | Quick-commerce data rebuilt on real Instacart orders | todo |
 | M10 | RQ1-RQ5 experiments (step 19) on both domains, with the Bonferroni ablation | todo |

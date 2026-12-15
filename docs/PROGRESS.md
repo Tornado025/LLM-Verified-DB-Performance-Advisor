@@ -1799,3 +1799,98 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
   qwen often replaces the frozen as_of clock with NOW() or CURRENT_DATE.
 - Reading for RQ1/RQ4: at this model size verified rewrites are rare (5 of 78),
   and plan saturation stops early in only 5 of 16 shapes at K_MAX 10.
+
+## 2026-12-15 M4 — Third planted-effects run: the band around the margin
+
+- `--plant-both --tag band --levels 0,0.046,0.053`, `GUARD_WASHOUT_S=3`, seed
+  20261213, 120 normal + 60 flash5 blocks per level, 540 blocks, 2026-12-14 21:52 to
+  2026-12-15 01:27 IST, 23.9 s per block, 0 failed, 0 invalid. LLM jobs were paused
+  (SIGSTOP) for the whole run. Result file:
+  `experiments/results/planted_effects_both_band.json`.
+- True worst cell (normal place_order) and replay verdicts out of 2,000:
+  - 0%: worst cell +1.7%; PASS 100%.
+  - 4.6%: +4.9% (4.4-5.4), harmless; PASS 5.4%, FAIL 2.7%, BLOCK 92.0%.
+  - 5.3%: +5.5% (5.0-6.0), harmful; PASS 0.05% (1 of 2,000), FAIL 29.1%, BLOCK 70.9%.
+- The first-slot estimate gives the same labels.
+- Over the three runs, 1 approval in 12,000 replays on harmful levels.
+- `planted_effects.py --flash-profile` (flash5, flash10 or flash20) selects the flash
+  profile planted alongside normal.
+- statistics.md section 10 has a new "Third run" subsection. M4 done.
+
+## 2026-12-15 M6 — Agmarknet feasibility: limited case study
+
+- `agmarknet_feasibility.py make-window` built agm_1m: 1,000,227 rows, cutoff
+  2021-04-17, last date 2026-12-05. `run` was done 02:00-02:17 IST, seed 20261206,
+  with LLM jobs paused. Protocol: docs/paper/agmarknet_feasibility_protocol.md.
+  Result: `experiments/results/agmarknet_feasibility.json`.
+- The first `run` attempt (01:37) stopped at the first candidate. The Q1 rewrite used
+  `make_date`, which sqlglot parses as an unknown function, so the measurement guard
+  in `measure.py` refused it. The rewrite now builds the same bounds with casts:
+  `(year || '-01-01')::date`. The guard was left unchanged, and the baselines were
+  identical in both attempts.
+- Full scale, 4.05M rows (baseline median; candidate speedups, 20 pairs):
+  - Q1: 137 ms; rewrite 26.6x, index 5.5x.
+  - Q2: 9,375 ms, the only query over the 500 ms bottleneck bar; rewrite 48.8x,
+    index 39.0x.
+  - Q3: 6.6 ms; the rewrite (0.11x) and the index (0.89x) make it slower.
+  - Q4: 114 ms; rewrite 1.11x, index 1.95x.
+  - Q5: 434 ms; rewrite 1.42x, index 1.00x.
+- All rewrites returned the same results as their baselines (`tested_equal`).
+- Decision under the preset rule: 1 qualifying query (Q2), so `limited_case_study`.
+  Agmarknet is reported as a limited case study and no guard workload is built,
+  which skips M7. At 1M rows Q2 is again the only bottleneck (4.2 s).
+
+## 2026-12-15 M10 prep — guard pilot on all four profiles
+
+- `scripts/guard_pilot.py --blocks 12`, 01:39-01:59 IST, seed 20261215,
+  `GUARD_WASHOUT_S=3`, candidate `CREATE INDEX ON public.orders(customer_id,
+  created_at)`, 48 fresh-pair blocks, LLM jobs paused. Result:
+  `experiments/results/guard_pilot.json`.
+- Achieved against configured throughput:
+
+  | profile | configured tps | achieved tps (mean) | achieved tps (min) |
+  |---|---|---|---|
+  | normal | 41 | 41 | 37 |
+  | flash5 | 204 | 204 | 194 |
+  | flash10 | 411 | 411 | 390 |
+  | flash20 | 823 | 824 | 803 |
+
+  No arrivals were dropped on any profile, and blocks took 24-26 s of wall time.
+- Transaction errors were 18-28% of completions. They are deterministic business
+  outcomes: the count is identical on both arms in all 48 blocks, and it includes
+  out-of-stock rejections.
+- Per-block sd of the log ratio was 0.5-4.2%, and the index cost +1.0% on
+  place_order under flash20. The guard can therefore use all four profiles at their
+  configured rates on this machine.
+
+## 2026-12-15 M10 prep — final-guard A/A check and an open measurement artefact
+
+- `guard_aa_check.py --modes fresh --profiles normal,flash5,flash10,flash20 --blocks
+  40` was run for seeds 20261215, 20261216 and 20261217, 02:17-05:40 IST, with
+  `GUARD_WASHOUT_S=3` and LLM jobs paused. Results: `experiments/results/
+  guard_aa_final_s*.json`.
+- 60 of 60 cells PASS, and mean lag-1 autocorrelation was -0.09, -0.04 and -0.05.
+  Every cell's mean log ratio is within ±2.1%, except picker_queue_read.
+- **Open: picker_queue_read artefact.** In all 12 profile × seed cells, arm B ran
+  picker_queue_read 9-11% faster (sd 0.3-1.8% per block). The A/A candidate (an
+  index on customers.city) cannot cause that.
+  - The planted flash10 and flash20 runs (05:47-09:23) show the same thing at 4-7%,
+    building up over the first ~20 minutes of each run.
+  - The band run (until 01:27) and the pilot (until 01:59) do not.
+- Diagnostics at about 09:35-09:55, with LLM jobs running, flash10 and seed 777:
+  - A no-op candidate (`ANALYZE customers`) shows the same gap, -7% to -10%.
+  - Pairs with the clone creation order swapped showed no gap. Their plan was an
+    index scan.
+  - pg_stat_statements puts the gap on the server: execution time per call is
+    22-23 ms and 3-4% lower on B, matching the client side. In blocks with the gap,
+    the plan is a parallel sequential scan.
+  - With `max_parallel_workers_per_gather=0` the gap is gone: d = -0.7, +2.8, -1.5
+    and -0.8%; the server-side gap is under 2%.
+- Reading so far: the gap needs a parallel plan for picker_queue_read, and depends on
+  server state (it comes and goes over hours). The likely mechanism is a per-database
+  difference in parallel-worker start-up, but it is not yet confirmed.
+- The bias favours B, so it can hide up to about 10% of real slowdown on this one
+  cell. It must be resolved before M10.
+- Next step, on a quiet machine: a controlled A/A on flash10 with parallel on and
+  parallel off, 40 blocks each, the same seeds, recording plans. Then decide the
+  guard session setting and repeat the A/A on the M9 data.
