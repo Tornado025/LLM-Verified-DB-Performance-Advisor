@@ -56,7 +56,7 @@ GUARD_PROFILES=normal,flash5,flash10,flash20
 STMT_TIMEOUT_MS=60000
 
 # LLM
-LLM_PROVIDER=mock            # mock | openrouter | gemini | ollama
+LLM_PROVIDER=mock            # mock | openrouter | gemini | opencode | ollama
 OPENROUTER_API_KEY=
 OPENROUTER_MODEL=
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
@@ -67,7 +67,11 @@ OLLAMA_NUM_CTX=8192         # context window sent with every request (Ollama's d
 GEMINI_API_KEY=
 GEMINI_MODEL=                # e.g. gemini-3.5-flash-lite (gemini-2.5-* is closed to new keys)
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+OPENCODE_API_KEY=
+OPENCODE_MODEL=               # e.g. deepseek-v4-pro (any model the key lists at /models)
+OPENCODE_BASE_URL=https://opencode.ai/zen/go/v1   # Go subscription; pay-as-you-go keys use /zen/v1
 LLM_TIMEOUT_S=120
+LLM_MAX_TOKENS=8192           # output cap per call; reasoning models need more (e.g. 32768)
 
 # extra knobs referenced in later steps
 MAX_CLONES=4

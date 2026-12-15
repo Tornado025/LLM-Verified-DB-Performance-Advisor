@@ -70,7 +70,8 @@ def _functions(tree: exp.Expr, immutable: bool = False) -> None:
             or name.lower().startswith(("pg_", "lo_", "dblink"))
             or name.lower() in {"current_setting", "set_config"}
         ):
-            raise ValueError("Function outside allowlist")
+            shown = re.sub(r"[^A-Za-z0-9_]", "", name)[:40] or "?"
+            raise ValueError(f"Function outside allowlist: {shown}")
     # Schema-qualified/custom functions and user-defined operators are rejected.
     if tree.find(exp.Dot) or tree.find(exp.Anonymous):
         raise ValueError("Unrecognized function")

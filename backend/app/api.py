@@ -46,7 +46,7 @@ class JobRequest(BaseModel):
     )
     budget_s: float = Field(default=1800, ge=60, le=14400)
     prefer_ratio: float = Field(default=0.8, ge=0.5, le=1)
-    llm: Literal["mock", "openrouter", "gemini", "ollama"] = "mock"
+    llm: Literal["mock", "openrouter", "gemini", "opencode", "ollama"] = "mock"
     seed: int = Field(default=1234, ge=0)
     workload: Literal["custom", "ch"] = "custom"
     guard_stat: Literal["mean", "p95"] = "mean"
@@ -206,7 +206,11 @@ def create_job(body: JobRequest, request: Request) -> dict:
     }
     params = JobRequest.model_validate(defaults | body.model_dump(exclude_unset=True)).model_dump()
     if not s.llm_configured(params["llm"]):
-        names = {"openrouter": "OpenRouter key and model", "gemini": "Gemini key and model"}
+        names = {
+            "openrouter": "OpenRouter key and model",
+            "gemini": "Gemini key and model",
+            "opencode": "OpenCode key and model",
+        }
         raise BadRequest(f"{names.get(params['llm'], 'Ollama model')} must be configured")
     return {"job_id": request.app.state.runner.submit(params)}
 

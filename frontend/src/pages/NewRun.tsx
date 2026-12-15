@@ -23,7 +23,7 @@ export default function NewRun() {
   const [alpha, setAlpha] = useState(0.05);
   const [metric, setMetric] = useState<"time" | "buffers">("time");
   const [minutes, setMinutes] = useState(30);
-  const [llm, setLlm] = useState<"mock" | "openrouter" | "gemini" | "ollama">(
+  const [llm, setLlm] = useState<"mock" | "openrouter" | "gemini" | "opencode" | "ollama">(
     "mock",
   );
   const [k, setK] = useState(10);
@@ -237,6 +237,7 @@ export default function NewRun() {
                   <option value="mock">Mock · no API cost</option>
                   <option value="openrouter">OpenRouter</option>
                   <option value="gemini">Gemini</option>
+                  <option value="opencode">OpenCode</option>
                   <option value="ollama">Ollama</option>
                 </select>
               )}
@@ -255,7 +256,9 @@ export default function NewRun() {
                               ? "openrouter_model"
                               : llm === "gemini"
                                 ? "gemini_model"
-                                : "ollama_model"
+                                : llm === "opencode"
+                                  ? "opencode_model"
+                                  : "ollama_model"
                           ] ?? "Not configured",
                         )
                   }

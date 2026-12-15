@@ -1,5 +1,6 @@
 """Shared bounded HTTP/format retries; HTTP errors never expose credential bodies."""
 
+import uuid
 from collections.abc import Callable
 from time import sleep
 
@@ -10,7 +11,7 @@ from app.errors import LLMError
 from app.llm.base import SuggestResult, parse_candidates
 
 # Providers that speak the OpenAI chat-completions protocol.
-OPENAI_COMPATIBLE = frozenset({"openrouter", "gemini"})
+OPENAI_COMPATIBLE = frozenset({"openrouter", "gemini", "opencode"})
 
 
 class HTTPProvider:
@@ -28,6 +29,8 @@ class HTTPProvider:
         self.json_mode = settings.openrouter_json_mode
         self.request_budget: int | None = None
         self.requests_used = 0
+        # OpenCode Go routes by a stable per-conversation id; one provider object is one session.
+        self.session_id = uuid.uuid4().hex
 
     def _request(self, messages: list[dict]) -> dict:
         import json
@@ -38,23 +41,29 @@ class HTTPProvider:
         for attempt in range(3):
             while True:
                 if self.name in OPENAI_COMPATIBLE:
-                    gemini = self.name == "gemini"
-                    base = s.gemini_base_url if gemini else s.openrouter_base_url
+                    base, key = {
+                        "gemini": (s.gemini_base_url, s.gemini_api_key),
+                        "opencode": (s.opencode_base_url, s.opencode_api_key),
+                    }.get(self.name, (s.openrouter_base_url, s.openrouter_api_key))
                     url = base.rstrip("/") + "/chat/completions"
                     body = {
                         "model": s.llm_model(self.name),
                         "temperature": s.openrouter_temperature,
                         "messages": messages,
-                        "max_tokens": 8192,
+                        "max_tokens": s.llm_max_tokens,
                     }
                     if self.json_mode:
                         body["response_format"] = {"type": "json_object"}
-                    key = s.gemini_api_key if gemini else s.openrouter_api_key
                     headers = {"Authorization": "Bearer " + key}
-                    if not gemini:
+                    if self.name == "openrouter":
                         headers |= {
                             "HTTP-Referer": "http://localhost:8000",
                             "X-Title": "DB Performance Advisor",
+                        }
+                    elif self.name == "opencode":
+                        headers |= {
+                            "x-opencode-session": self.session_id,
+                            "User-Agent": "db-performance-advisor/0.1",
                         }
                 else:
                     url = s.ollama_url.rstrip("/") + "/api/chat"
@@ -125,6 +134,13 @@ class HTTPProvider:
                 }
                 if data.get("provider"):
                     usage["provider"] = data["provider"]
+                details = raw.get("completion_tokens_details") or {}
+                if details.get("reasoning_tokens") is not None:
+                    usage["reasoning_tokens"] = details["reasoning_tokens"]
+                gateway = raw.get("opencode") or {}
+                for name in ("billing_source", "list_cost", "allowance"):
+                    if name in gateway:
+                        usage["opencode_" + name] = gateway[name]
             else:
                 content = data["message"]["content"]
                 usage = {

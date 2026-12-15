@@ -11,6 +11,7 @@ from app.errors import LLMError
 from app.llm.base import SchemaContext, get_provider, parse_candidates
 from app.llm.gemini import GeminiProvider
 from app.llm.ollama import OllamaProvider
+from app.llm.opencode import OpenCodeProvider
 from app.llm.openrouter import OpenRouterProvider
 from app.llm.prompts import render
 from app.shapes import REPORT_SHAPES
@@ -116,6 +117,42 @@ def test_gemini_uses_openai_compatible_endpoint_without_openrouter_headers():
     assert result.usage["prompt_tokens"] == 7
 
 
+def test_opencode_sends_session_header_to_its_own_endpoint():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": CONTENT}}],
+                "model": "opencode-test",
+                "usage": {"prompt_tokens": 7, "completion_tokens": 5},
+            },
+        )
+
+    settings = replace(
+        Settings(),
+        opencode_api_key="test-opencode-key",
+        opencode_model="opencode-test",
+        opencode_base_url="https://opencode.example",
+    )
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        result = OpenCodeProvider(settings, client, sleeper=lambda n: None).suggest(
+            SHAPE, CTX, 0, "SELECT 1"
+        )
+    request = seen[-1]
+    assert str(request.url) == "https://opencode.example/chat/completions"
+    assert request.headers["Authorization"] == "Bearer test-opencode-key"
+    assert "X-Title" not in request.headers
+    assert request.headers["x-opencode-session"]
+    assert request.headers["User-Agent"].startswith("db-performance-advisor/")
+    assert json.loads(request.content)["model"] == "opencode-test"
+    assert json.loads(request.content)["max_tokens"] == settings.llm_max_tokens
+    assert len(result.candidates) == 1 and result.usage["model"] == "opencode-test"
+    assert settings.public()["opencode_api_key"] == "***"
+
+
 def test_get_provider_builds_gemini():
     provider = get_provider(_gemini_settings(llm_provider="gemini"))
     assert isinstance(provider, GeminiProvider) and provider.name == "gemini"
@@ -219,3 +256,23 @@ def test_seeds_have_required_coverage():
     spec.loader.exec_module(module)
     assert sum(len(items) for items in module.SEEDS.values()) == 60
     assert sum("flash sale" in q.lower() for items in module.SEEDS.values() for q in items) == 12
+
+
+def test_opencode_usage_meters_reads_percentages():
+    from app.llm.opencode import usage_meters
+
+    def handler(request):
+        assert request.url.path.endswith("/usage")
+        assert request.headers["Authorization"] == "Bearer k"
+        meters = {
+            name: {"status": "ok", "percent": p}
+            for name, p in (("rolling", 7), ("weekly", 3), ("monthly", 48))
+        }
+        return httpx.Response(200, json={"usage": meters})
+
+    settings = replace(Settings(), opencode_api_key="k", opencode_base_url="https://oc.example/v1")
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        assert usage_meters(settings, client) == {"rolling": 7.0, "weekly": 3.0, "monthly": 48.0}
+    failing = httpx.MockTransport(lambda r: httpx.Response(500))
+    with httpx.Client(transport=failing) as client, pytest.raises(LLMError):
+        usage_meters(settings, client)

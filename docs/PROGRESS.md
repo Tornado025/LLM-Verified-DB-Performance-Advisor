@@ -1894,3 +1894,46 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
 - Next step, on a quiet machine: a controlled A/A on flash10 with parallel on and
   parallel off, 40 blocks each, the same seeds, recording plans. Then decide the
   guard session setting and repeat the A/A on the M9 data.
+
+## 2026-12-15 M8 — Hosted models through OpenCode Go; smoke runs on the synthetic data
+
+- New provider `opencode` (`app/llm/opencode.py`), for an OpenCode Go subscription
+  key. It is OpenAI-compatible at `https://opencode.ai/zen/go/v1` and needs an
+  `x-opencode-session` header (one id per provider instance) and its own
+  User-Agent. `usage_meters()` reads the plan's rolling (5 h), weekly and monthly
+  usage in percent. Keys live only in `.env` (`OPENCODE_API_KEY`).
+- `LLM_MAX_TOKENS` (contract and `.env.example`; default 8192, 256-131072). With
+  8192, reasoning models (glm-5.3, deepseek-v4.1-flash, minimax-m3) spent the whole
+  budget reasoning and returned nothing parsable, so the runs used 32768.
+- `llm_smoke.py`:
+  - a budget guard: stop at a weekly percentage, and wait while the rolling meter is
+    high; meter reads are retried through outages;
+  - `--resume`: keeps finished shapes and reruns interrupted ones;
+  - the database name recorded in meta.
+- `llm_compare.py` puts every smoke file in one table.
+- The safety reason now names the refused function ("Function outside allowlist:
+  SET_CONFIG").
+- Synthetic data (qc_golden), one unseeded pass per model, K_MAX 10, PATIENCE 3:
+
+  | model | shapes | calls | saturated | safety rej. | index after filter | stats | rewrites tested | median s/call |
+  |---|---|---|---|---|---|---|---|---|
+  | claude-haiku-5-5 | 8/8 | 46 | 8 | 1 | 13 | 11 | 4/6 | 6.3 |
+  | deepseek-v4-pro | 8/8 | 43 | 7 | 4 | 13 | 5 | 2/5 | 148 |
+  | gemini-4-argon | 8/8 | 39 | 8 | 1 | 18 | 5 | 2/2 | 6.8 |
+  | gpt-6-luna | 8/8 | 41 | 7 | 4 | 9 | 0 | 2/5 | 4.7 |
+  | qwen4-max | 8/8 | 70 | 5 | 9 | 12 | 34 | 3/4 | 21.6 |
+  | glm-5.4 | 6/8 (stopped) | 33 | 5 | 2 | - | - | - | 54.3 |
+  | kimi-k3.1-pro | 5/8 (stopped) | 37 | 5 | 0 | - | - | - | 42.1 |
+
+  For comparison, the local 7-8B models (2026-12-14):
+  - 47-70 safety rejections, against 0-9 here;
+  - 6-7 unplannable candidates, against 0;
+  - 2-3 of 35-43 rewrites tested, against 2-4 of 2-6 per model here.
+- glm-5.4 and kimi-k3.1-pro were stopped at 10:00 on 2026-12-15 to keep the weekly
+  allowance for the Instacart runs; `--resume` finishes them if budget remains. The
+  weekly meter read 51% at that point.
+- Operational lessons:
+  - Jobs started with `&` in a bash script ignore SIGINT, so stopping them needs
+    SIGTERM, which loses the shape in progress.
+  - A power cut during a run is recorded as provider_error shapes, which
+    `--resume` reruns.

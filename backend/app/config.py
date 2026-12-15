@@ -11,7 +11,7 @@ from app.boundaries import validate_spending
 
 load_dotenv(find_dotenv())
 
-LLM_PROVIDERS = ("mock", "openrouter", "gemini", "ollama")
+LLM_PROVIDERS = ("mock", "openrouter", "gemini", "opencode", "ollama")
 
 
 def boolean(value: str) -> bool:
@@ -85,6 +85,14 @@ class Settings:
             "GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"
         )
     )
+    opencode_api_key: str = field(
+        default_factory=lambda: os.getenv("OPENCODE_API_KEY", ""), repr=False
+    )
+    opencode_model: str = field(default_factory=lambda: os.getenv("OPENCODE_MODEL", ""))
+    opencode_base_url: str = field(
+        default_factory=lambda: os.getenv("OPENCODE_BASE_URL", "https://opencode.ai/zen/go/v1")
+    )
+    llm_max_tokens: int = field(default_factory=lambda: int(os.getenv("LLM_MAX_TOKENS", "8192")))
     llm_timeout_s: int = field(default_factory=lambda: int(os.getenv("LLM_TIMEOUT_S", "120")))
     max_clones: int = field(default_factory=lambda: int(os.getenv("MAX_CLONES", "4")))
     max_guard_candidates: int = field(
@@ -151,6 +159,10 @@ class Settings:
             raise ValueError("OpenRouter key and model required")
         if self.llm_provider == "gemini" and not self.llm_configured("gemini"):
             raise ValueError("Gemini key and model required")
+        if self.llm_provider == "opencode" and not self.llm_configured("opencode"):
+            raise ValueError("OpenCode key and model required")
+        if not 256 <= self.llm_max_tokens <= 131072:
+            raise ValueError("LLM_MAX_TOKENS must be between 256 and 131072")
         if not 2048 <= self.ollama_num_ctx <= 131072:
             raise ValueError("OLLAMA_NUM_CTX must be between 2048 and 131072")
         if self.llm_provider == "ollama" and not self.llm_configured("ollama"):
@@ -195,13 +207,18 @@ class Settings:
             "mock": "mock",
             "openrouter": self.openrouter_model,
             "gemini": self.gemini_model,
+            "opencode": self.opencode_model,
             "ollama": self.ollama_model,
         }.get(provider, "")
 
     def llm_configured(self, provider: str | None = None) -> bool:
         """Whether a provider has the key and model it needs."""
         provider = provider or self.llm_provider
-        keys = {"openrouter": self.openrouter_api_key, "gemini": self.gemini_api_key}
+        keys = {
+            "openrouter": self.openrouter_api_key,
+            "gemini": self.gemini_api_key,
+            "opencode": self.opencode_api_key,
+        }
         if provider == "mock":
             return True
         if provider not in LLM_PROVIDERS or not self.llm_model(provider).strip():
@@ -211,7 +228,7 @@ class Settings:
     def public(self) -> dict:
         """Return configuration with credentials masked."""
         result = asdict(self)
-        for key in ("pg_password", "openrouter_api_key", "gemini_api_key"):
+        for key in ("pg_password", "openrouter_api_key", "gemini_api_key", "opencode_api_key"):
             result[key] = "***" if result[key] else ""
         return result
 
