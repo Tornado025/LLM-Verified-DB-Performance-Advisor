@@ -25,8 +25,8 @@ PG_HOST=localhost
 PG_PORT=5432
 PG_USER=advisor
 PG_PASSWORD=advisor
-GOLDEN_DB=qc_golden
-LIVE_DB=qc_live
+GOLDEN_DB=qc_golden           # ic_golden: real Instacart orders (make seed-instacart)
+LIVE_DB=qc_live               # ic_live with ic_golden
 MAINT_DB=postgres            # used only for CREATE/DROP DATABASE
 SANDBOX_PREFIX=qc_sbx_
 

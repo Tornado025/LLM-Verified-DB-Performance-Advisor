@@ -1937,3 +1937,57 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
     SIGTERM, which loses the shape in progress.
   - A power cut during a run is recorded as provider_error shapes, which
     `--resume` reruns.
+
+## 2026-12-15 M9 — Quick-commerce data rebuilt on real Instacart orders
+
+- `scripts/seed_instacart.py` (`make seed-instacart`, `IC_FRACTION` default 0.10)
+  builds `ic_golden` and `ic_live`. The schema is identical to the synthetic
+  `qc_golden`, so every shape, transaction and the guard run unchanged; setting
+  `GOLDEN_DB=ic_golden LIVE_DB=ic_live` switches domains. The loader refuses any
+  target not named `ic_*`. Raw CSVs stay in `backend/data/external/instacart`
+  (git-ignored); the report `backend/data/instacart_seed_report.json` holds
+  aggregates and the sha256 of every input file.
+- Real (Instacart Market Basket Analysis):
+  - customers: a seeded hash sample of 10% of users, 20,612, each with the full
+    history;
+  - order sequence, gaps in days and hour of day;
+  - baskets: 3,392,199 items, 10.1 per order on average, in add-to-cart order;
+  - 49,688 products and 134 aisles, used as categories.
+- Generated (numpy Generator, seed 1234), and listed in `meta.generated`:
+  - calendar anchor and minutes;
+  - cities, 50 stores and a home store per customer (90% of orders);
+  - prices, quantities and payment mode;
+  - status lifecycle and delivery time;
+  - riders and store_stock.
+- How the calendar is built: each user's last order lies U(0, mean gap) days before
+  as_of (the steady state of a renewal process). The real gaps are kept exactly, and
+  hours are read as Asia/Kolkata local time. Instacart's order_dow is not reproduced:
+  the generated weekday matches it 14% of the time, about chance. 1,044 same-day
+  orders run backwards in time within a user's sequence (gap 0, earlier hour).
+- Ids are renumbered so the workload's assumptions hold, and original ids are kept
+  in sku and name:
+  - product_id is the global popularity rank, so the hot set 1-50 is the 50 most
+    ordered products;
+  - customer_id ranks users by order count;
+  - order_id is chronological.
+- Built in 60 s: 336,233 orders from 2025-11-30 to as_of, a 399 MB database.
+  - 1,740 orders in the last 24 h, 2,152 delivered yesterday.
+  - 185 orders placed or packing; 4,070 stockouts in the last 15 minutes.
+  - The top 200 products take 31% of items.
+  - 16 of 16 checks pass, including: totals equal the sum of qty × price, order_id
+    is chronological, nothing lies after as_of, and no secondary indexes.
+- `scripts/domain_check.py` on ic_live (result `experiments/results/
+  domain_check_ic.json`):
+  - All 8 report shapes return rows, in 15-89 ms (top_products_store is the
+    slowest: it joins 3.4M items).
+  - One A/A block per profile is valid at its configured rate (328, 1,649, 3,288
+    and 6,531 scheduled; all completed). Blocks take about 31 s wall time.
+- Unit tests: `tests/test_seed_instacart.py` covers sampling, ranking, the timeline,
+  the lifecycle and the target guard, 12 tests.
+- Also added for M10:
+  - `scripts/guard_pilot.py`, run 2026-12-15;
+  - `scripts/ground_truth_blocks.py`, which collects raw paired blocks for the
+    step 19.2 planted set (A1/A2/A4/A8 redundant orders indexes, B1
+    store_stock(qty), C1 customers(city), C2 riders(store_id)) under all four
+    profiles, resumable. A two-block smoke test on ic passed; its files were
+    deleted.

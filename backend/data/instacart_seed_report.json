@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "as_of": "2026-12-14T12:00:00+00:00",
+    "seed": "1234",
+    "seeded_at": "2026-12-15T04:35:19.080412+00:00",
+    "dataset": "instacart",
+    "user_fraction": "0.1",
+    "generated": "calendar anchor, minutes, cities, stores, prices, quantities, payment, status lifecycle, riders, store_stock",
+    "golden": "ic_golden",
+    "live": "ic_live",
+    "sources_sha256": {
+      "orders.csv": "92a60ced67ac33bd82271f66ff9675374f69482d17a0e1442ba42caa8b3bff89",
+      "order_products__prior.csv": "27b59dc9cf0d485f55e64e0bc9c5d6fb077ae167f8dfeab9246a03b5b0186359",
+      "order_products__train.csv": "d27c4034883051c85e37c2cb0379fecbbeccad932970e171461aa99f18f75aea",
+      "products.csv": "abc61fdd748003d280ae49cc5d71b65380805ab1ca55dba96fd9a49295ea78b9",
+      "aisles.csv": "2c5f4677761907d3a3ca01edd2d2abe67c147cc60e4905e68736d5f9f3046067"
+    },
+    "seconds": 60.1
+  },
+  "provenance": {
+    "users_total": 206209,
+    "users_kept": 20612,
+    "orders_kept": 336233,
+    "items_kept": 3392199,
+    "dow_match_sunday0": 0.14188375323064661,
+    "same_day_inversions": 1044
+  },
+  "report": {
+    "counts": {
+      "meta": 6,
+      "stores": 50,
+      "categories": 134,
+      "products": 49688,
+      "store_stock": 810840,
+      "customers": 20612,
+      "riders": 500,
+      "orders": 336233,
+      "order_items": 3392199
+    },
+    "statuses": {
+      "cancelled": 10198,
+      "delivered": 325758,
+      "out_for_delivery": 92,
+      "packing": 96,
+      "placed": 89
+    },
+    "time_min": "2025-11-30T17:57:40.142063+00:00",
+    "time_max": "2026-12-14T11:59:27.036429+00:00",
+    "orders_last_24h": 1740,
+    "orders_last_30d": 52176,
+    "delivered_yesterday": 2152,
+    "open_orders": 185,
+    "recent_stockouts": 4070,
+    "items_per_order": {
+      "min": 1,
+      "max": 99,
+      "mean": 10.08883423102432
+    },
+    "product_top200_share": 0.30898894787717346,
+    "customer_top_1pct_share": 0.05988109436016096,
+    "invalid_orders": 0,
+    "total_mismatches": 0,
+    "order_id_time_inversions": 0,
+    "indexes": [
+      "categories_pkey",
+      "customers_pkey",
+      "meta_pkey",
+      "order_items_pkey",
+      "orders_pkey",
+      "products_pkey",
+      "products_sku_key",
+      "riders_pkey",
+      "store_stock_pkey",
+      "stores_pkey"
+    ],
+    "size_bytes": 399178775
+  },
+  "checks": {
+    "customers_near_expected": true,
+    "products_all": true,
+    "categories_aisles": true,
+    "statuses_all_five": true,
+    "delivered_share": true,
+    "cancelled_share": true,
+    "open_orders": true,
+    "history_long": true,
+    "nothing_after_as_of": true,
+    "recent_activity": true,
+    "stockouts": true,
+    "baskets_nonempty": true,
+    "valid_orders": true,
+    "totals_match_items": true,
+    "order_id_chronological": true,
+    "no_secondary_indexes": true
+  }
+}

@@ -1,0 +1,196 @@
+{
+ "meta": {
+  "created_at": "2026-12-14T20:29:42.869448+00:00",
+  "seed": 20261215,
+  "candidate": "CREATE INDEX ON public.orders(customer_id, created_at)",
+  "blocks_per_profile": 12,
+  "profiles": [
+   "normal",
+   "flash5",
+   "flash10",
+   "flash20"
+  ],
+  "block_seconds": 8,
+  "base_rate_tps": 41,
+  "workers": 16,
+  "guard_washout_s": 3.0,
+  "guard_clone_mode": "fresh",
+  "delta": 0.05,
+  "blocks_file": "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/data/external/guard_pilot_blocks.jsonl",
+  "note": "configured rate = scheduled arrivals / block_seconds; achieved = completed / measured block seconds, per arm"
+ },
+ "profiles": {
+  "normal": {
+   "blocks": 12,
+   "configured_tps": 41.177083333333336,
+   "achieved_tps_mean": 41.177083333333336,
+   "achieved_tps_min": 37.375,
+   "achieved_over_configured": 1.0,
+   "dropped_fraction_mean": 0.0,
+   "dropped_fraction_max": 0.0,
+   "error_rate_mean": 0.21947447321966695,
+   "wall_seconds_per_block": 24.126567309256643,
+   "cells": {
+    "place_order": {
+     "n": 12,
+     "mean_d": 0.0009104932416112758,
+     "sd_d": 0.02816334695489105,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "update_status": {
+     "n": 12,
+     "mean_d": 0.009261029656105564,
+     "sd_d": 0.031017570644239,
+     "blocks_for_margin_at_zero_effect": 2
+    },
+    "order_status": {
+     "n": 12,
+     "mean_d": 0.013373733702203433,
+     "sd_d": 0.042453051842873735,
+     "blocks_for_margin_at_zero_effect": 3
+    },
+    "stock_decrement": {
+     "n": 12,
+     "mean_d": -0.011379855763232945,
+     "sd_d": 0.03538149176777317,
+     "blocks_for_margin_at_zero_effect": 2
+    },
+    "picker_queue_read": {
+     "n": 12,
+     "mean_d": -0.0031009223979943964,
+     "sd_d": 0.014541326256395846,
+     "blocks_for_margin_at_zero_effect": 1
+    }
+   }
+  },
+  "flash5": {
+   "blocks": 12,
+   "configured_tps": 204.07291666666666,
+   "achieved_tps_mean": 204.32291666666666,
+   "achieved_tps_min": 194.25,
+   "achieved_over_configured": 1.0012250523199429,
+   "dropped_fraction_mean": 0.0,
+   "dropped_fraction_max": 0.0,
+   "error_rate_mean": 0.27547165004797897,
+   "wall_seconds_per_block": 25.631318131920125,
+   "cells": {
+    "place_order": {
+     "n": 12,
+     "mean_d": 0.005200176540954753,
+     "sd_d": 0.009212899510689336,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "update_status": {
+     "n": 12,
+     "mean_d": 0.008154119650196058,
+     "sd_d": 0.024027413612253218,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "order_status": {
+     "n": 12,
+     "mean_d": 0.0015176067341032612,
+     "sd_d": 0.015998597294640943,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "stock_decrement": {
+     "n": 12,
+     "mean_d": 0.002977978081689732,
+     "sd_d": 0.018578200249597627,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "picker_queue_read": {
+     "n": 12,
+     "mean_d": 0.005623870244743235,
+     "sd_d": 0.00531782683177171,
+     "blocks_for_margin_at_zero_effect": 1
+    }
+   }
+  },
+  "flash10": {
+   "blocks": 12,
+   "configured_tps": 410.59375,
+   "achieved_tps_mean": 411.09375,
+   "achieved_tps_min": 390.0,
+   "achieved_over_configured": 1.0012177486871148,
+   "dropped_fraction_mean": 0.0,
+   "dropped_fraction_max": 0.0,
+   "error_rate_mean": 0.22979502828787748,
+   "wall_seconds_per_block": 25.951974195670726,
+   "cells": {
+    "place_order": {
+     "n": 12,
+     "mean_d": 0.004303247418362597,
+     "sd_d": 0.01112699590990471,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "update_status": {
+     "n": 12,
+     "mean_d": 0.01214745515872915,
+     "sd_d": 0.013395152643793873,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "order_status": {
+     "n": 12,
+     "mean_d": -0.007303793775792891,
+     "sd_d": 0.012385930218430664,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "stock_decrement": {
+     "n": 12,
+     "mean_d": -0.002673681228245576,
+     "sd_d": 0.015017525992967413,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "picker_queue_read": {
+     "n": 12,
+     "mean_d": -0.0037594492410807385,
+     "sd_d": 0.006546243848617453,
+     "blocks_for_margin_at_zero_effect": 1
+    }
+   }
+  },
+  "flash20": {
+   "blocks": 12,
+   "configured_tps": 823.0416666666666,
+   "achieved_tps_mean": 823.7916666666666,
+   "achieved_tps_min": 803.125,
+   "achieved_over_configured": 1.0009112539867362,
+   "dropped_fraction_mean": 0.0,
+   "dropped_fraction_max": 0.0,
+   "error_rate_mean": 0.17742236427216085,
+   "wall_seconds_per_block": 25.960074241746042,
+   "cells": {
+    "place_order": {
+     "n": 12,
+     "mean_d": 0.010217394301195747,
+     "sd_d": 0.004878606781090188,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "update_status": {
+     "n": 12,
+     "mean_d": 0.01111825132386596,
+     "sd_d": 0.00675228925084674,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "order_status": {
+     "n": 12,
+     "mean_d": 0.0024243443177100737,
+     "sd_d": 0.004495264572593756,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "stock_decrement": {
+     "n": 12,
+     "mean_d": -0.0034505534578421573,
+     "sd_d": 0.013134754607063712,
+     "blocks_for_margin_at_zero_effect": 1
+    },
+    "picker_queue_read": {
+     "n": 12,
+     "mean_d": 0.0037038386533932628,
+     "sd_d": 0.004615650514185783,
+     "blocks_for_margin_at_zero_effect": 1
+    }
+   }
+  }
+ }
+}

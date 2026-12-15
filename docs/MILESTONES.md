@@ -16,7 +16,7 @@ becomes necessary. Status values: `todo`, `in progress`, `done (commit)`,
 | M6 | Agmarknet feasibility benchmark (5 queries) and the expand / limited / stop decision | done (commit): limited case study |
 | M7 | Agmarknet as a second domain (only if M6 says expand) | skipped (M6: limited case study, 1 qualifying query; Q2 reported, no guard workload) |
 | M8 | Real LLM providers: Gemini (code done), Ollama open model, smoke runs | in progress |
-| M9 | Quick-commerce data rebuilt on real Instacart orders | todo |
+| M9 | Quick-commerce data rebuilt on real Instacart orders | done (commit) |
 | M10 | RQ1-RQ5 experiments (step 19) on both domains, with the Bonferroni ablation | todo |
 | M11 | Paper figures, tables and draft | todo |
 
