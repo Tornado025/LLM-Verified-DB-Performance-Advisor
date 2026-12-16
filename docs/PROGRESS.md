@@ -2078,3 +2078,15 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
   (`backend/scripts/paper_figures.py` → `figures/`), pgfplots removed. Not compiled here.
 - Logs copied to `experiments/logs/`, raw block records to `experiments/raw/`; reports in
   `docs/report/` (explainer.html, notes.html).
+
+## 2026-12-17 RQ3 — work counters vs time (offline, saved blocks)
+
+- `backend/scripts/rq3_counters.py` on `ground_truth_blocks_ic.jsonl` (1,400 blocks), seed
+  20261217 → `experiments/results/rq3_counters_ic.json`, log `experiments/logs/runs/rq3_counters_ic.log`.
+- Counters are block totals over all five transactions (not per transaction). Median SD of the
+  block log ratio: WAL 0.016, dirtied 0.018, total time 0.027, buffer accesses 0.046; 10-block
+  verdict flips ≤1.5% for every signal.
+- Not more valid: WAL/dirtied FAIL harmless B1 at normal (+16/+21%) and PASS A1/A2 at
+  flash5/flash10 (23–31% less work in arm B; the same shift on untouched C1/C2, so an arm-B
+  preparation side effect, likely hint bits from the index build; not isolated).
+- Paper: new RQ3 subsection; latency stays the decision signal, counters are diagnostics.

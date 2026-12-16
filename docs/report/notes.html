@@ -659,7 +659,7 @@ The API returns rows in an unstable order between pages. Paging through it norma
   <tr><th>RQ</th><th>Status</th><th>Evidence</th></tr>
   <tr><td>RQ1 rewrite vs index</td><td><span class="pill part2">partial</span></td><td>On the AI candidates (G9) tested rewrites lost to indexes (payout_report: 19% vs 63% faster) or were slower than baseline; 6 of 8 reports got a verified fix. Per-model decisions are partly undecided (only top 3 per report guarded); no separate confirmation run. On Agmarknet Q2 a tested rewrite beat the index (48.8× vs 39×).</td></tr>
   <tr><td>RQ2 wrong verdicts</td><td><span class="pill pass">answered</span></td><td>Simulation (G3), 4 planted runs (G4), Instacart planted set (G5), equivalence tiers (G7)</td></tr>
-  <tr><td>RQ3 buffer counts vs time</td><td><span class="pill block">not done</span></td><td>Counters are recorded in every block, but the comparison was not run</td></tr>
+  <tr><td>RQ3 buffer counts vs time</td><td><span class="pill pass">answered</span></td><td>From the saved 1,400 rounds (17 Dec): WAL and dirtied-page counts wobble less than time, but give wrong answers. They fail a harmless index and pass the flash-sale-harmful ones, because they measure work, not waiting. Time stays the decision signal.</td></tr>
   <tr><td>RQ4 what the AI produces</td><td><span class="pill part2">partial</span></td><td>8-model comparison and saturation (G8); the speed-up-vs-number-of-samples curve was not run</td></tr>
   <tr><td>RQ5 flash-sale flips</td><td><span class="pill pass">answered</span></td><td>Planted set (G6) and real AI fixes (G9)</td></tr>
 </table>
@@ -672,7 +672,7 @@ The API returns rows in an unstable order between pages. Paging through it norma
   <li><b>Our workload.</b> The transactions and flash profiles are our design, not a company's real logs. A configured "20×" is a configured rate, not measured peak capacity.</li>
   <li><b>One pass per model.</b> Model comparisons describe one run each, not typical behaviour.</li>
   <li><b>Mechanisms are hypotheses.</b> We measured <em>that</em> status-based indexes flip and that flash20 hides harm; we did not isolate <em>why</em>.</li>
-  <li><b>Not done:</b> RQ3, noise injection on real blocks, the speed-up-vs-samples curve, the trace datasets (Redset, Snowset…) planned in step 18.</li>
+  <li><b>Not done:</b> noise injection on real blocks, the speed-up-vs-samples curve, the trace datasets (Redset, Snowset…) planned in step 18.</li>
 </ul>
 
 <h2 id="h3">H3 Questions you may be asked</h2>
@@ -687,7 +687,7 @@ The API returns rows in an unstable order between pages. Paging through it norma
 <div class="qa"><div class="q">Is the Instacart data real?</div>Customers, orders, timing and baskets are real (Instacart's public dataset); stores, prices, stock and delivery are generated and labelled as generated.</div>
 <div class="qa"><div class="q">Which AI model is best?</div>For this task the hosted models are far safer than the 7–8B local ones. Among hosted models, results from one pass each aren't enough to rank them reliably; cost differed 65×.</div>
 <div class="qa"><div class="q">How long does verification take?</div>About 31 s per block; 25–45 minutes per index candidate across 4 profiles on a laptop. Fine for a change that will live in production for months, not for interactive use.</div>
-<div class="qa"><div class="q">What would you do next?</div>RQ3 (buffer counts), isolating the status-index mechanism, more machines, and repeated passes per model.</div>
+<div class="qa"><div class="q">What would you do next?</div>Isolating the status-index mechanism and why counters miss it, more machines, and repeated passes per model.</div>
 
 <h2 id="h4">H4 Commands and file map</h2>
 <pre><span class="c"># from the repo root, with .venv active</span>
