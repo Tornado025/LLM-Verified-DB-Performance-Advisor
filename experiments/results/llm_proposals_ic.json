@@ -1,0 +1,4395 @@
+{
+ "meta": {
+  "created_at": "2026-12-16T20:35:36.302221+00:00",
+  "seed": 20261216,
+  "golden_db": "ic_golden",
+  "models": [
+   "ollama_llama3.1_8b",
+   "ollama_qwen2.5-coder_7b",
+   "opencode_claude-haiku-5-5",
+   "opencode_deepseek-v4-pro",
+   "opencode_gemini-4-argon",
+   "opencode_gpt-6-luna",
+   "opencode_kimi-k3.1-pro",
+   "opencode_qwen4-max"
+  ],
+  "race_budget_s": 600.0,
+  "race_max_candidates": 6,
+  "guard_per_shape": 3,
+  "delta": 0.05,
+  "alpha": 0.05,
+  "max_blocks": 40,
+  "guard_clone_mode": "fresh",
+  "checkpoint": "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/data/external/llm_proposals_ic.jsonl"
+ },
+ "shapes": {
+  "recent_orders": [
+   {
+    "id": "llm:recent_orders:27377f2dd2",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_created_at_customer_id ON public.orders USING btree(created_at, customer_id)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.8991474357736652,
+     "lower": -0.9444944460900621,
+     "upper": -0.8167527572550558,
+     "sd_log": 0.12872728407056244,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:cbe1ef01c3",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_customer_id ON public.orders USING btree(customer_id)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9946165896111979,
+     "lower": -0.9996980203929283,
+     "upper": -0.9040295876423864,
+     "sd_log": 0.1571581001460908,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:bda907f9af",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_created_at ON public.orders USING btree(created_at)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.6227348619013479,
+     "lower": -0.7717740269143986,
+     "upper": -0.3763681560853232,
+     "sd_log": 0.021024212267243828,
+     "state": "PASS"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:1f3e8e4ecb",
+    "kind": "stats",
+    "sql": "ANALYZE public.orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "opencode_kimi-k3.1-pro",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.008747945452809616,
+     "lower": -0.6663418558907719,
+     "upper": 2.0497454817771406,
+     "sd_log": 0.05679183676519342,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:0a65737301",
+    "kind": "index",
+    "sql": "CREATE INDEX ON public.orders(customer_id, created_at DESC)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9978827155531916,
+     "lower": -0.9997318413608417,
+     "upper": -0.9832826813159268,
+     "sd_log": 0.39866598303979534,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:2831220471",
+    "kind": "stats",
+    "sql": "ANALYZE orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "ollama_qwen2.5-coder_7b",
+     "opencode_claude-haiku-5-5",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.012792476528670863,
+     "lower": -0.37387793428244664,
+     "upper": 0.5565314620903841,
+     "sd_log": 0.023373569139327557,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:fdcc2582f2",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_created_at_idx ON orders(created_at DESC)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.6253078885241454,
+     "lower": -0.7958961190152897,
+     "upper": -0.3121435137592936,
+     "sd_log": 0.03314094285601018,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:823656f9d0",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_customer_created ON orders(customer_id, created_at)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9978107741797276,
+     "lower": -0.9997808476853278,
+     "upper": -0.9781306909793945,
+     "sd_log": 0.4961187537372781,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:137366e071",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_customer_created_at_idx ON orders(customer_id, created_at DESC)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b",
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9978573016892748,
+     "lower": -0.9997510958332481,
+     "upper": -0.9815545231295371,
+     "sd_log": 0.46404711461355286,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:553822016e",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_customer_created_recent_idx ON orders(customer_id, created_at DESC) INCLUDE (order_id, store_id, total)",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9981108824340734,
+     "lower": -0.9997717677197816,
+     "upper": -0.9843634512415242,
+     "sd_log": 0.4555859523395593,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:1ebbc720dd",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_customer_created_at_idx ON orders(customer_id, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro",
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9977299413796425,
+     "lower": -0.9995261008474514,
+     "upper": -0.9891260279488882,
+     "sd_log": 0.32672154994208724,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 24,
+      "seconds": 669.6,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 375.6,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 386.1,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 24,
+      "seconds": 771.6,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:recent_orders:79e6389162",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_customer_id_created_at_idx ON public.orders(customer_id, created_at DESC)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9982300265861744,
+     "lower": -0.9999944608965319,
+     "upper": -0.4344200458261021,
+     "sd_log": 0.3146136033477858,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:c53eb82bbc",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_customer_created_at_desc_idx ON public.orders USING btree(customer_id, created_at DESC)",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9978104319751855,
+     "lower": -0.9996223787169917,
+     "upper": -0.9873041898033496,
+     "sd_log": 0.3788609977536105,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 19,
+      "seconds": 529.2,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 15,
+      "seconds": 470.0,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 386.5,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 9,
+      "seconds": 289.1,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:recent_orders:2a21e77d03",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_customer_id_created_at_idx ON orders(customer_id, created_at DESC)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9980005259133411,
+     "lower": -0.9997063382783009,
+     "upper": -0.9863860478645666,
+     "sd_log": 0.4134892203794825,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 32,
+      "seconds": 892.2,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 10,
+      "seconds": 313.5,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 387.0,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 22,
+      "seconds": 706.2,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:recent_orders:757cd45497",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_customer_created_stats (dependencies, ndistinct) ON customer_id, created_at FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.0017997544436159556,
+     "lower": -0.1665449914664258,
+     "upper": 0.19550991958396408,
+     "sd_log": 0.03888142689151694,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:ca8ab45f7c",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_customer_id_created_at_idx ON public.orders USING btree(customer_id, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.997988140491091,
+     "lower": -0.999772865964222,
+     "upper": -0.9821797791347147,
+     "sd_log": 0.47019512574739175,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:20cbf03d87",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_customer_created_stat (dependencies, ndistinct) ON customer_id, created_at FROM public.orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.010791360747594365,
+     "lower": -0.13410691512941464,
+     "upper": 0.13008609153847864,
+     "sd_log": 0.0068346314860561795,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:913e473412",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_customer_created_at_stats (dependencies, ndistinct) ON customer_id, created_at FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.0003769248568123125,
+     "lower": -0.2877510807410296,
+     "upper": 0.4050621415153076,
+     "sd_log": 0.01743795664784819,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:1949ff3a72",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_customer_created_at_stats (ndistinct, dependencies) ON customer_id, created_at FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": 0.008042218144589754,
+     "lower": -0.002323125240316236,
+     "upper": 0.018515252051552692,
+     "sd_log": 0.029057995220886597,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:recent_orders:093c49b892",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_cust_created_stats (ndistinct, dependencies) ON customer_id, created_at FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": -0.04638230698461028,
+     "lower": -0.09513868016124367,
+     "upper": 0.005001191336197412,
+     "sd_log": 0.15476785417270011,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   }
+  ],
+  "delivered_yesterday": [
+   {
+    "id": "llm:delivered_yesterday:f13bff0586",
+    "kind": "stats",
+    "sql": "ANALYZE orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "opencode_claude-haiku-5-5",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 33,
+     "mean_rel": -0.015212272314225896,
+     "lower": -0.028853806533000743,
+     "upper": -0.0013791176606556882,
+     "sd_log": 0.02090897755929296,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 19,
+      "seconds": 528.2,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 374.6,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 14,
+      "seconds": 448.3,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 387.2,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:delivered_yesterday:39ba17072b",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= ('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1 AND delivered_at < ('2026-12-14T12:00:00+00:00'::timestamptz)::date GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.24899123394883232,
+     "lower": 0.130482880401428,
+     "upper": 0.37992280071245943,
+     "sd_log": 0.02148944851228691,
+     "state": "FAIL"
+    },
+    "race_dropped": "slower_than_baseline",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:delivered_yesterday:69bffefa75",
+    "kind": "stats",
+    "sql": "ANALYZE public.orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": -0.0016544216300941447,
+     "lower": -0.007820960521209475,
+     "upper": 0.004550443208640087,
+     "sd_log": 0.018119695560127245,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:delivered_yesterday:8242a5db60",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= ((('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1))::timestamptz AND delivered_at < (('2026-12-14T12:00:00+00:00'::timestamptz)::date)::timestamptz GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.2875810009476056,
+     "lower": 0.1410043331008136,
+     "upper": 0.452987325206553,
+     "sd_log": 0.026051783626152084,
+     "state": "FAIL"
+    },
+    "race_dropped": "slower_than_baseline",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:delivered_yesterday:4b6b96cc12",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= ((('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1))::timestamp AND delivered_at < (('2026-12-14T12:00:00+00:00'::timestamptz)::date)::timestamp GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.3020391858988481,
+     "lower": 0.24421148909637483,
+     "upper": 0.36255456284797183,
+     "sd_log": 0.002332026524866797,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:delivered_yesterday:1e1a74cb08",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= (('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1)::timestamp AND delivered_at < ('2026-12-14T12:00:00+00:00'::timestamptz)::date::timestamp GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.31291656128024065,
+     "lower": 0.19194787666814248,
+     "upper": 0.44616214402121174,
+     "sd_log": 0.020836487983649198,
+     "state": "FAIL"
+    },
+    "race_dropped": "slower_than_baseline",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:delivered_yesterday:599e5e45fc",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= ((('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1)::timestamptz) AND delivered_at < (('2026-12-14T12:00:00+00:00'::timestamptz)::date)::timestamptz GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.2877842982180143,
+     "lower": 0.15754262228112298,
+     "upper": 0.43268020271145086,
+     "sd_log": 0.019077119599539376,
+     "state": "FAIL"
+    },
+    "race_dropped": "slower_than_baseline",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:delivered_yesterday:a059a1613c",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= ((('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1)::timestamp)::timestamptz AND delivered_at < ((('2026-12-14T12:00:00+00:00'::timestamptz)::date)::timestamp)::timestamptz GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.3402763251648529,
+     "lower": 0.10098813377947402,
+     "upper": 0.6315712882671326,
+     "sd_log": 0.018695034235679243,
+     "state": "FAIL"
+    },
+    "race_dropped": "slower_than_baseline",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:delivered_yesterday:7bf47fc9fe",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= (('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1) AND delivered_at < ('2026-12-14T12:00:00+00:00'::timestamptz)::date GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.2324572054953897,
+     "lower": 0.02591742928729338,
+     "upper": 0.4805779880674441,
+     "sd_log": 0.03359068537319271,
+     "state": "FAIL"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:delivered_yesterday:20dc5d61da",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHERE delivered_at >= (('2026-12-14T12:00:00+00:00'::timestamptz)::date - 1)::timestamptz AND delivered_at < ('2026-12-14T12:00:00+00:00'::timestamptz)::date::timestamptz GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.2713522489195142,
+     "lower": 0.15371672903685524,
+     "upper": 0.40098214765599793,
+     "sd_log": 0.02092922670640017,
+     "state": "FAIL"
+    },
+    "race_dropped": "slower_than_baseline",
+    "guard": null,
+    "guard_overall": null
+   }
+  ],
+  "stockouts_15m": [
+   {
+    "id": "llm:stockouts_15m:dfbd2f86c3",
+    "kind": "stats",
+    "sql": "ANALYZE store_stock",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "ollama_qwen2.5-coder_7b",
+     "opencode_claude-haiku-5-5",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.010366679583744216,
+     "lower": -0.14255733813893554,
+     "upper": 0.14220361598569053,
+     "sd_log": 0.012982170160168966,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:037f980382",
+    "kind": "index",
+    "sql": "CREATE INDEX ON store_stock(qty, updated_at)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6835295129006115,
+     "lower": -0.7918025576693768,
+     "upper": -0.5189490894615427,
+     "sd_log": 0.09026419312554311,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:c16ae40100",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_store_stock_updated_at ON store_stock USING btree(updated_at)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6010328153961451,
+     "lower": -0.7241557689196989,
+     "upper": -0.42295398469149426,
+     "sd_log": 0.07955081057282559,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:d70cfa3a14",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_store_stock_qty ON public.store_stock USING btree(qty)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6053851136484737,
+     "lower": -0.7589241726814077,
+     "upper": -0.35405838792606975,
+     "sd_log": 0.10622762247403232,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:548e489be4",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_store_stock_updated_at ON store_stock(updated_at)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b",
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.601655624209492,
+     "lower": -0.7321501215015382,
+     "upper": -0.40758516444561055,
+     "sd_log": 0.08555358802253228,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:d4230bb92a",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_store_stock_qty_updated_at ON store_stock(qty, updated_at)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6754736887291326,
+     "lower": -0.7751035452514201,
+     "upper": -0.531707483673702,
+     "sd_log": 0.07905150440118915,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:1e7f2c8a50",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_store_stock_updated_at_qty ON store_stock(updated_at, qty)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6864019133762849,
+     "lower": -0.7852115427871529,
+     "upper": -0.542136662229478,
+     "sd_log": 0.08158046155844587,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:ebddfb80bd",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_qty_idx ON store_stock(qty)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.597173571625474,
+     "lower": -0.7154565378791008,
+     "upper": -0.42972110415936776,
+     "sd_log": 0.07493285490421686,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:b8f95505dc",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_zero_qty_updated_at_idx ON store_stock(updated_at) INCLUDE (store_id, product_id) WHERE qty = 0",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5",
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.7620058365286978,
+     "lower": -0.8343416883422504,
+     "upper": -0.6580840328529618,
+     "sd_log": 0.07810138706123237,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 15,
+      "seconds": 416.3,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 11,
+      "seconds": 343.4,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 10,
+      "seconds": 320.7,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 10,
+      "seconds": 321.2,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:stockouts_15m:6fec2c1073",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_qty0_updated_at_idx ON public.store_stock(updated_at) INCLUDE (store_id, product_id) WHERE qty = 0",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.7580637171711825,
+     "lower": -0.9221840928916876,
+     "upper": -0.24779949082193553,
+     "sd_log": 0.06188350417801287,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:7b2e8c3f58",
+    "kind": "stats",
+    "sql": "ANALYZE public.store_stock",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.01920009367329204,
+     "lower": -0.5978327954279806,
+     "upper": 1.5829277453120287,
+     "sd_log": 0.04773455270275568,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:73ce206303",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_store_stock_qty0_updated_at ON public.store_stock USING btree(updated_at) WHERE (qty = 0)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.696325981601932,
+     "lower": -0.813551583939594,
+     "upper": -0.5053971956503339,
+     "sd_log": 0.10515012706758958,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:70e9a0f76a",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_store_stock_qty_updated ON public.store_stock(qty, updated_at)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6773271190972825,
+     "lower": -0.7780266553279254,
+     "upper": -0.5309446356098547,
+     "sd_log": 0.08063699683678632,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:f3194c4fe2",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_zero_qty_updated_at_idx ON store_stock(updated_at) WHERE qty = 0",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6863197205137355,
+     "lower": -0.8039043714974929,
+     "upper": -0.49822788763838755,
+     "sd_log": 0.10126392862003326,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:fdf0643a13",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_qty_updated_at_idx ON store_stock(qty, updated_at)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon",
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6751801284302611,
+     "lower": -0.7791693705215217,
+     "upper": -0.5222223057745516,
+     "sd_log": 0.08317909607190806,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:4f63fd76b2",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS store_stock_qty_updated_at_stats (dependencies, mcv) ON qty, updated_at FROM store_stock",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.006415505412831748,
+     "lower": -0.44027034704142176,
+     "upper": 0.8095738972941664,
+     "sd_log": 0.030116706889195898,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:f3e2ae21e9",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_store_stock_zero_qty_cov ON store_stock(updated_at, store_id, product_id) WHERE qty = 0",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.751870806011509,
+     "lower": -0.9212778207816819,
+     "upper": -0.21790659861393108,
+     "sd_log": 0.0626306970816941,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:5abc3e7cc0",
+    "kind": "index",
+    "sql": "CREATE INDEX products_product_id_name_idx ON public.products(product_id) INCLUDE (name)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.02424113886521151,
+     "lower": -0.2944446796776407,
+     "upper": 0.3494411106531725,
+     "sd_log": 0.016643615498878567,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:3ba16965b8",
+    "kind": "index",
+    "sql": "CREATE INDEX ON store_stock(updated_at) INCLUDE (store_id, product_id) WHERE qty = 0",
+    "weak": false,
+    "models": [
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.7624806085938836,
+     "lower": -0.8462355878987071,
+     "upper": -0.6331045622132121,
+     "sd_log": 0.09373136739659503,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 20,
+      "seconds": 556.2,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 14,
+      "seconds": 437.0,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 15,
+      "seconds": 481.8,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "BLOCK",
+      "blocks": 40,
+      "seconds": 1287.0,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "BLOCK"
+   },
+   {
+    "id": "llm:stockouts_15m:2f982c9f56",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS store_stock_qty_updated_stx (dependencies, ndistinct, mcv) ON qty, updated_at FROM store_stock",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.016688296000894352,
+     "lower": -0.17858890787846385,
+     "upper": 0.25838949721933185,
+     "sd_log": 0.04597506288636228,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:169d78a1fd",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_oos_recent_idx ON store_stock(updated_at) INCLUDE (store_id, product_id) WHERE qty = 0",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.7537849345163882,
+     "lower": -0.836215247245229,
+     "upper": -0.6298687304436319,
+     "sd_log": 0.08768502410188891,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:dd676e1019",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_zero_qty_store_product_idx ON store_stock(store_id, product_id, updated_at) WHERE qty = 0",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.8149248381807808,
+     "lower": -0.8785608221551024,
+     "upper": -0.7179426266689816,
+     "sd_log": 0.08141999132924714,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 20,
+      "seconds": 554.7,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 13,
+      "seconds": 406.8,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 384.9,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 9,
+      "seconds": 288.9,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:stockouts_15m:197b49bc7f",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_updated_at_idx ON store_stock(updated_at)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6022755406930864,
+     "lower": -0.7209670974904009,
+     "upper": -0.4330964409276607,
+     "sd_log": 0.0764008141737525,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:7cd35e18ed",
+    "kind": "index",
+    "sql": "CREATE INDEX store_stock_zero_qty_store_product_idx ON public.store_stock USING btree(store_id, product_id) WHERE qty = 0",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.5857809686545057,
+     "lower": -0.7116129426730844,
+     "upper": -0.4050447079034498,
+     "sd_log": 0.07805235185993029,
+     "state": "PASS"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:065555dff1",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS store_stock_qty_updated_at (dependencies, ndistinct, mcv) ON qty, updated_at FROM store_stock",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": -0.004637321493247341,
+     "lower": -0.012644548819186469,
+     "upper": 0.003434842618499357,
+     "sd_log": 0.023819404913339986,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:stockouts_15m:11df5e1a04",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS store_stock_qty_updated_at_stat (dependencies, ndistinct, mcv) ON qty, updated_at FROM public.store_stock",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": -0.006390844974734177,
+     "lower": -0.013364141856921216,
+     "upper": 0.0006317374356503051,
+     "sd_log": 0.020769612201269348,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   }
+  ],
+  "hourly_sales": [
+   {
+    "id": "llm:hourly_sales:e25715a393",
+    "kind": "stats",
+    "sql": "ANALYZE orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "ollama_qwen2.5-coder_7b",
+     "opencode_claude-haiku-5-5",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": 0.01995602200815245,
+     "lower": -0.4298460488221188,
+     "upper": 0.8246129570469826,
+     "sd_log": 0.03172975335243369,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:5e267b8657",
+    "kind": "stats",
+    "sql": "ANALYZE store_stock",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.00012146532475949054,
+     "lower": -0.35905222659180686,
+     "upper": 0.5598105268205716,
+     "sd_log": 0.023795729252119955,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:0c5199c771",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_hour_idx ON orders USING btree(created_at)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9188765788586748,
+     "lower": -0.983666207710416,
+     "upper": -0.5970923750591891,
+     "sd_log": 0.08743753968505762,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:5bc09bae3e",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_created_at_idx ON orders(created_at)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b",
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9097635560430289,
+     "lower": -0.9534082047674143,
+     "upper": -0.8252349844569902,
+     "sd_log": 0.13142056503482893,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 15,
+      "seconds": 416.8,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 19,
+      "seconds": 594.1,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 20,
+      "seconds": 642.3,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 10,
+      "seconds": 319.8,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:hourly_sales:8230ad3c45",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_created_at_store_id ON orders(created_at, store_id)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9193208239273586,
+     "lower": -0.9772450347647699,
+     "upper": -0.7139468514026739,
+     "sd_log": 0.06905034272327956,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:f2f81268e3",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_created_at_store_total_idx ON orders(created_at) INCLUDE (store_id, total)",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9134448737646157,
+     "lower": -0.961039805529858,
+     "upper": -0.8077065584627713,
+     "sd_log": 0.17206869824688556,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 24,
+      "seconds": 668.4,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 11,
+      "seconds": 343.6,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 11,
+      "seconds": 352.1,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "BLOCK",
+      "blocks": 40,
+      "seconds": 1290.3,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "BLOCK"
+   },
+   {
+    "id": "llm:hourly_sales:df1e795e50",
+    "kind": "index",
+    "sql": "CREATE INDEX ON public.orders USING btree(created_at) INCLUDE (store_id, total)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9226627428745106,
+     "lower": -0.9870045804597297,
+     "upper": -0.5397569642780706,
+     "sd_log": 0.09730347765017598,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:91d8f59a76",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_created_at_store_total_idx ON orders(created_at, store_id) INCLUDE (total)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9213158836808832,
+     "lower": -0.9897641774364933,
+     "upper": -0.3951448334994148,
+     "sd_log": 0.09984259157839943,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:47c49d3118",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_created_at_cover_idx ON public.orders USING btree(created_at) INCLUDE (store_id, total)",
+    "weak": false,
+    "models": [
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9167817977846853,
+     "lower": -0.9792334832386291,
+     "upper": -0.6665175359195935,
+     "sd_log": 0.15379351436073535,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:45d3521eb2",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_created_at_covering_idx ON public.orders USING btree(created_at) INCLUDE (store_id, total)",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9208042966455037,
+     "lower": -0.9679360657493469,
+     "upper": -0.8043920817456885,
+     "sd_log": 0.1899039760972695,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 19,
+      "seconds": 529.1,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 24,
+      "seconds": 750.6,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 17,
+      "seconds": 548.0,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 17,
+      "seconds": 546.4,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:hourly_sales:737e8411d8",
+    "kind": "stats",
+    "sql": "ANALYZE public.orders",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.002637959223592682,
+     "lower": -0.5929307082690093,
+     "upper": 1.4695620566249592,
+     "sd_log": 0.04627161714833001,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:28212072e4",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_created_stats (dependencies, ndistinct) ON store_id, created_at FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.0009509156077192601,
+     "lower": -0.07207589853858071,
+     "upper": 0.07972487607337794,
+     "sd_log": 0.0038887494218133745,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:hourly_sales:1755a0aadb",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_created_ndistinct (ndistinct, dependencies) ON store_id, created_at FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 48,
+     "mean_rel": -0.01240772474355678,
+     "lower": -0.02456555025567425,
+     "upper": -9.836396300395927e-05,
+     "sd_log": 0.028666999873909447,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   }
+  ],
+  "open_order_customers": [
+   {
+    "id": "llm:open_order_customers:b0fa20103b",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_status_key ON public.orders USING btree(status)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9081401804113025,
+     "lower": -0.9914317292600527,
+     "upper": -0.01517742483007093,
+     "sd_log": 0.06286102761749135,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:8700e1825c",
+    "kind": "stats",
+    "sql": "ANALYZE public.orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "opencode_deepseek-v4-pro",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": -0.011611517065826638,
+     "lower": -0.02601963754502732,
+     "upper": 0.0030097431682864655,
+     "sd_log": 0.03778485050074432,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:eddaa0fe1c",
+    "kind": "index",
+    "sql": "CREATE INDEX customers_city_idx ON public.customers USING btree(city)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": -0.009222571624746184,
+     "lower": -0.021954059814408667,
+     "upper": 0.0036746457856651274,
+     "sd_log": 0.029494137443356147,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:6a6e5fa0e2",
+    "kind": "stats",
+    "sql": "ANALYZE customers",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": -0.004682637781684661,
+     "lower": -0.015907968945591083,
+     "upper": 0.006670738377774011,
+     "sd_log": 0.033448416055840716,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:d5e3cdd300",
+    "kind": "stats",
+    "sql": "ANALYZE orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "opencode_claude-haiku-5-5",
+     "opencode_deepseek-v4-pro",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 51,
+     "mean_rel": -0.0007028423014605213,
+     "lower": -0.015044291471788514,
+     "upper": 0.013847425562463793,
+     "sd_log": 0.035761799661254756,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:a324734d77",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_customers_city ON customers(city)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 57,
+     "mean_rel": -0.0028836497198405048,
+     "lower": -0.014083965647596295,
+     "upper": 0.008443905316024465,
+     "sd_log": 0.03152999952310702,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:63d207f83b",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_customer_id_status ON orders(customer_id, status)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 15,
+     "mean_rel": -0.4552956012493825,
+     "lower": -0.5769576457967839,
+     "upper": -0.29864497237611093,
+     "sd_log": 0.0582298085580613,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:ad2d3c1d89",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_status_idx ON orders(status)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9087943228174339,
+     "lower": -0.9866374538394257,
+     "upper": -0.3774782552389772,
+     "sd_log": 0.10478204150460643,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:1f2ce30ae1",
+    "kind": "index",
+    "sql": "CREATE INDEX customers_city_idx ON customers(city) INCLUDE (customer_id, name)",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.00451476212076959,
+     "lower": -0.16184260397656794,
+     "upper": 0.20389071564111894,
+     "sd_log": 0.03902796286707631,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:c23a2810bb",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_open_customer_idx ON orders(customer_id) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5",
+     "opencode_gpt-6-luna",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9102458273580291,
+     "lower": -0.9857836262547945,
+     "upper": -0.43334273204785434,
+     "sd_log": 0.06384146660836297,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:47bda689e3",
+    "kind": "index",
+    "sql": "CREATE INDEX customers_city_id_name_idx ON customers(city, customer_id) INCLUDE (name)",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.02913480343963382,
+     "lower": -0.2673058789631103,
+     "upper": 0.28645665746339666,
+     "sd_log": 0.014448065072577386,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:0cfe8bfbd0",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_open_customer ON public.orders(customer_id) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9118915603646504,
+     "lower": -0.9794194702244708,
+     "upper": -0.6227941059026288,
+     "sd_log": 0.07933539879916492,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 30,
+      "seconds": 833.6,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "FAIL",
+      "blocks": 12,
+      "seconds": 374.8,
+      "failed_cell": [
+       "flash5",
+       "update_status"
+      ]
+     },
+     "flash10": {
+      "state": "FAIL",
+      "blocks": 10,
+      "seconds": 321.3,
+      "failed_cell": [
+       "flash10",
+       "place_order"
+      ]
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 10,
+      "seconds": 320.3,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "FAIL"
+   },
+   {
+    "id": "llm:open_order_customers:69239f6bab",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_customers_pune_cust_name ON public.customers(customer_id) INCLUDE (name) WHERE city = 'Pune'",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": 0.0004415742327016576,
+     "lower": -0.009142337572620765,
+     "upper": 0.010118184887692543,
+     "sd_log": 0.028386836746415612,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:64c11934be",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_customers_city_customer_id ON public.customers(city, customer_id) INCLUDE (name)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": 0.009457336093048064,
+     "lower": -0.0043280845075517275,
+     "upper": 0.023433620589855524,
+     "sd_log": 0.03766154435925675,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:204b825a25",
+    "kind": "index",
+    "sql": "CREATE INDEX customers_city_customer_id_idx ON public.customers(city, customer_id) INCLUDE (name)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 33,
+     "mean_rel": 0.025862597581071366,
+     "lower": 0.0022591443294324508,
+     "upper": 0.05002191805383207,
+     "sd_log": 0.02921710270152725,
+     "state": "FAIL"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:c401cbeeb6",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_open_customer_id_idx ON public.orders(customer_id) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9128257716262317,
+     "lower": -0.9626373347713802,
+     "upper": -0.7966058886307499,
+     "sd_log": 0.046221161086319296,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 26,
+      "seconds": 721.3,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "FAIL",
+      "blocks": 13,
+      "seconds": 405.4,
+      "failed_cell": [
+       "flash5",
+       "order_status"
+      ]
+     },
+     "flash10": {
+      "state": "FAIL",
+      "blocks": 9,
+      "seconds": 289.1,
+      "failed_cell": [
+       "flash10",
+       "order_status"
+      ]
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 9,
+      "seconds": 289.4,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "FAIL"
+   },
+   {
+    "id": "llm:open_order_customers:6dfda4529c",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_customer_id_status_idx ON public.orders(customer_id, status)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.4588663927142637,
+     "lower": -0.609372138443799,
+     "upper": -0.25037200427152945,
+     "sd_log": 0.04695441611743048,
+     "state": "PASS"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:288d53ef6c",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_status_customer ON orders(status, customer_id)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.8928345018163331,
+     "lower": -0.9463717736751763,
+     "upper": -0.7858507583041665,
+     "sd_log": 0.14923181044416495,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 20,
+      "seconds": 556.8,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "FAIL",
+      "blocks": 10,
+      "seconds": 313.3,
+      "failed_cell": [
+       "flash5",
+       "order_status"
+      ]
+     },
+     "flash10": {
+      "state": "FAIL",
+      "blocks": 9,
+      "seconds": 288.1,
+      "failed_cell": [
+       "flash10",
+       "update_status"
+      ]
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 18,
+      "seconds": 576.7,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "FAIL"
+   },
+   {
+    "id": "llm:open_order_customers:cf4ed3d796",
+    "kind": "index",
+    "sql": "CREATE INDEX customers_city_customer_idx ON customers(city, customer_id) INCLUDE (name)",
+    "weak": false,
+    "models": [
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.021047104520245746,
+     "lower": -0.524064361536225,
+     "upper": 1.0136100222743412,
+     "sd_log": 0.026638766312649487,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:7d78122581",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_open_customer_id_idx ON public.orders USING btree(customer_id) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.8962227205547177,
+     "lower": -0.9738980880076948,
+     "upper": -0.5873971327372834,
+     "sd_log": 0.07529916818090154,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:33d0d7c58b",
+    "kind": "index",
+    "sql": "CREATE INDEX customers_city_customer_id_idx ON public.customers USING btree(city, customer_id) INCLUDE (name)",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": 0.01614836526228821,
+     "lower": -0.45449635889725054,
+     "upper": 0.8928517106464761,
+     "sd_log": 0.03347748752841498,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:d7f7de0029",
+    "kind": "index",
+    "sql": "CREATE INDEX customers_city_customer_idx ON public.customers USING btree(city, customer_id) INCLUDE (name)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.006977799580646741,
+     "lower": -0.186394808925131,
+     "upper": 0.24631000388365412,
+     "sd_log": 0.010945856497600031,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:open_order_customers:a2bf57d9a9",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_customer_status_ndistinct (ndistinct) ON customer_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.0226262018219635,
+     "lower": -0.3490702105408352,
+     "upper": 0.4675308410122905,
+     "sd_log": 0.02086506669403975,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   }
+  ],
+  "payout_report": [
+   {
+    "id": "llm:payout_report:36f12fe748",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_at_index ON orders USING btree(delivered_at)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.548597882020316,
+     "lower": -0.6425574268757945,
+     "upper": -0.42993955550521423,
+     "sd_log": 0.049195804508955235,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:e632fe5274",
+    "kind": "stats",
+    "sql": "ANALYZE orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "ollama_qwen2.5-coder_7b",
+     "opencode_claude-haiku-5-5",
+     "opencode_deepseek-v4-pro",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.0226763352832573,
+     "lower": -0.23155538585453692,
+     "upper": 0.24298033720691334,
+     "sd_log": 0.03854279792995624,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:183d3a387a",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_status_delivered_at ON orders USING btree(status, delivered_at)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6348532329829631,
+     "lower": -0.7370963368651128,
+     "upper": -0.49284783683449157,
+     "sd_log": 0.07081392639365221,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 34,
+      "seconds": 946.9,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "FAIL",
+      "blocks": 14,
+      "seconds": 438.3,
+      "failed_cell": [
+       "flash5",
+       "order_status"
+      ]
+     },
+     "flash10": {
+      "state": "FAIL",
+      "blocks": 9,
+      "seconds": 290.7,
+      "failed_cell": [
+       "flash10",
+       "order_status"
+      ]
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 28,
+      "seconds": 901.0,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "FAIL"
+   },
+   {
+    "id": "llm:payout_report:ee056c214b",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, SUM(total) AS payout FROM (SELECT DISTINCT order_id, store_id, total FROM orders WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz) t GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.03818958289621328,
+     "lower": -0.30578870365782046,
+     "upper": 0.5526074204112962,
+     "sd_log": 0.020659218637213733,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:63d4a307b1",
+    "kind": "stats",
+    "sql": "ANALYZE public.orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.044771773458572715,
+     "lower": -0.2393074698903754,
+     "upper": 0.4349398941231439,
+     "sd_log": 0.05912755460394212,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:db3df019d6",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_delivered_at_status ON public.orders USING btree(delivered_at, status)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6306825259986063,
+     "lower": -0.720906155418396,
+     "upper": -0.5112919928160953,
+     "sd_log": 0.03498094105216921,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 17,
+      "seconds": 473.2,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 14,
+      "seconds": 439.0,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 31,
+      "seconds": 996.8,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 14,
+      "seconds": 452.2,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:payout_report:0ff65e9104",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_delivered_status_delivered_at ON orders(status, delivered_at)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.614061083832251,
+     "lower": -0.7183097673098842,
+     "upper": -0.4712317655096203,
+     "sd_log": 0.06355913176868008,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:718c001b4e",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, sum(total) AS payout FROM orders WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b",
+     "opencode_claude-haiku-5-5",
+     "opencode_deepseek-v4-pro",
+     "opencode_gemini-4-argon",
+     "opencode_gpt-6-luna",
+     "opencode_kimi-k3.1-pro",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.18758442649666132,
+     "lower": -0.26508959422998307,
+     "upper": -0.10190540385775235,
+     "sd_log": 0.021612761874863464,
+     "state": "PASS"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:ea67bc497c",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, SUM(total) AS payout FROM (SELECT order_id, store_id, total FROM orders WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz ORDER BY order_id) t GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.07649387040974918,
+     "lower": -0.21690754795351253,
+     "upper": 0.08909691207205736,
+     "sd_log": 0.03555156489285475,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:c8787764aa",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_status_idx ON orders(delivered_at, status)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 15,
+     "mean_rel": -0.6482026248085502,
+     "lower": -0.8370267281675241,
+     "upper": -0.24060312589900634,
+     "sd_log": 0.10551616766138498,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:f0f7a43d6f",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_status_delivered_stats ON status, delivered_at FROM orders",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.023384299102746097,
+     "lower": -0.17739717171993963,
+     "upper": 0.15946383169292314,
+     "sd_log": 0.029661367096036485,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:ef1d7ec0cf",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_payout_idx ON orders(delivered_at) INCLUDE (store_id, total) WHERE status = 'delivered'",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.5593424289506315,
+     "lower": -0.6981127007851571,
+     "upper": -0.3567828278031047,
+     "sd_log": 0.05916104133668892,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:ab9c9bef69",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_status_delivered_dep (dependencies) ON status, delivered_at FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.03143315971974862,
+     "lower": -0.27556050191499226,
+     "upper": 0.29496214186320935,
+     "sd_log": 0.04625494408971488,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:d235fbbb7c",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_at_store_total_idx ON orders(delivered_at) INCLUDE (status, store_id, total)",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.5497791003310678,
+     "lower": -0.6159535443358345,
+     "upper": -0.47220224139770367,
+     "sd_log": 0.031726189246172654,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 18,
+      "seconds": 502.2,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 16,
+      "seconds": 499.3,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 386.4,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 9,
+      "seconds": 290.4,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:payout_report:d7b946846b",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_at_inc_store_total_idx ON orders(delivered_at) INCLUDE (store_id, total) WHERE status = 'delivered'",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.5813911428841636,
+     "lower": -0.7061938015348878,
+     "upper": -0.4035749546086086,
+     "sd_log": 0.058637145040910825,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:4477933dd6",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_at_idx ON orders(delivered_at) WHERE status = 'delivered'",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.5502065502268548,
+     "lower": -0.6464152133765246,
+     "upper": -0.42781998798419224,
+     "sd_log": 0.05187774213467034,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:0a53db0098",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_at_idx ON orders(delivered_at)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.5431302335039083,
+     "lower": -0.7847956474796457,
+     "upper": -0.03008474924571322,
+     "sd_log": 0.041069707452433796,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:21c183345f",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_status_delivered_at_idx ON orders(status, delivered_at)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.6183596719543111,
+     "lower": -0.83320522858928,
+     "upper": -0.12677514553396793,
+     "sd_log": 0.0451561173517755,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:48458f78a8",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_payout_idx ON public.orders(delivered_at) INCLUDE (store_id, total) WHERE status = 'delivered'",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.5606925299101811,
+     "lower": -0.7162867162834777,
+     "upper": -0.3197672990541115,
+     "sd_log": 0.02385345829646456,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:7955318539",
+    "kind": "rewrite",
+    "sql": "SELECT store_id, sum(total) AS payout FROM (SELECT order_id, store_id, total FROM orders WHERE status = 'delivered' AND delivered_at >= '2026-12-07T12:00:00+00:00'::timestamptz AND delivered_at < '2026-12-14T12:00:00+00:00'::timestamptz) t GROUP BY store_id ORDER BY store_id",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.1871462248236037,
+     "lower": -0.26769384739023416,
+     "upper": -0.09773902968884048,
+     "sd_log": 0.02043923879308336,
+     "state": "PASS"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:e6f763f133",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_at_delivered_idx ON orders(delivered_at) INCLUDE (store_id, total) WHERE status = 'delivered'",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.5789906426812196,
+     "lower": -0.794326367506075,
+     "upper": -0.13820319697417746,
+     "sd_log": 0.03908139642720098,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:32052b530c",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_status_delivered_at (dependencies, ndistinct) ON status, delivered_at FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.00942288238144118,
+     "lower": -0.14141504028518792,
+     "upper": 0.14286072082537085,
+     "sd_log": 0.030825503715814957,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:acd4ba94f6",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_at_cover_idx ON orders(delivered_at, store_id) INCLUDE (total, status)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.6209495225362295,
+     "lower": -0.7388391823115334,
+     "upper": -0.4498437179925495,
+     "sd_log": 0.06641622165888429,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:payout_report:3bfe7523d7",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_delivered_at_cover_idx ON orders(delivered_at) INCLUDE (store_id, total)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.5586047905623192,
+     "lower": -0.6344169507246918,
+     "upper": -0.467071213228449,
+     "sd_log": 0.04062163812530993,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   }
+  ],
+  "top_products_store": [
+   {
+    "id": "llm:top_products_store:0ac000620c",
+    "kind": "index",
+    "sql": "CREATE INDEX ON public.orders USING btree(created_at)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 21,
+     "mean_rel": -0.0704384655391223,
+     "lower": -0.1292216770344947,
+     "upper": -0.007687004188905294,
+     "sd_log": 0.020762810047987208,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:8540dabc1c",
+    "kind": "stats",
+    "sql": "ANALYZE public.orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 18,
+     "mean_rel": 0.0008976176484602429,
+     "lower": -0.01313643281161036,
+     "upper": 0.015131244401408839,
+     "sd_log": 0.005704798320281642,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:0149ef775b",
+    "kind": "index",
+    "sql": "CREATE INDEX ON orders(store_id, created_at)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 18,
+     "mean_rel": -0.08440897867468877,
+     "lower": -0.13397323940466715,
+     "upper": -0.03200806663843839,
+     "sd_log": 0.018143843865136226,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:81f98ec43a",
+    "kind": "stats",
+    "sql": "ANALYZE orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "ollama_qwen2.5-coder_7b",
+     "opencode_claude-haiku-5-5",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.03402121512411428,
+     "lower": -0.01804080418092917,
+     "upper": 0.08884348543109258,
+     "sd_log": 0.0026518889758981516,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:37e2d1f226",
+    "kind": "stats",
+    "sql": "ANALYZE order_items",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 18,
+     "mean_rel": -0.010177222625777022,
+     "lower": -0.029974402698485735,
+     "upper": 0.010023996618600508,
+     "sd_log": 0.007389861500708084,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:1f460f0c52",
+    "kind": "stats",
+    "sql": "ANALYZE public.order_items",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 21,
+     "mean_rel": -0.014178432743640312,
+     "lower": -0.02961869917938101,
+     "upper": 0.0015075121974518877,
+     "sd_log": 0.012251289134303232,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:7ccab553e8",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_id ON orders(store_id)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.06753181556674545,
+     "lower": -0.2830662911466576,
+     "upper": 0.2127995995207366,
+     "sd_log": 0.009796444750145973,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:1337009c3b",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_created_at_store_id ON orders(created_at, store_id)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.08049275079535402,
+     "lower": -0.17784118931975879,
+     "upper": 0.028382315383018157,
+     "sd_log": 0.006104962737654292,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:8dce57b095",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_order_items_order_id_product_id ON order_items(order_id, product_id)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.8590876502178338,
+     "lower": -0.923954855391837,
+     "upper": -0.7388881246337972,
+     "sd_log": 0.0336502332231096,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:83104fc996",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_store_id_created_at ON orders(store_id, created_at)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.08563507457192175,
+     "lower": -0.18359639808666392,
+     "upper": 0.024080754780704587,
+     "sd_log": 0.005817067781776517,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:fc0a5f29e7",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_order_items_order_id ON order_items(order_id)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.8625529672907507,
+     "lower": -0.9063727083376529,
+     "upper": -0.7982245725027749,
+     "sd_log": 0.02094464755762616,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 16,
+      "seconds": 450.8,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 15,
+      "seconds": 474.0,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 15,
+      "seconds": 487.5,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 15,
+      "seconds": 488.2,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:top_products_store:06be0cd636",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_created_at_idx ON orders(store_id, created_at) INCLUDE (order_id)",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.09452207250632134,
+     "lower": -0.23633629970166944,
+     "upper": 0.07362740543769686,
+     "sd_log": 0.008743774745558631,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:42a5a7b5e4",
+    "kind": "index",
+    "sql": "CREATE INDEX order_items_order_id_product_qty_idx ON order_items(order_id) INCLUDE (product_id, qty)",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.862016743340791,
+     "lower": -0.9038245737076506,
+     "upper": -0.8020348871612364,
+     "sd_log": 0.015006472418269842,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 22,
+      "seconds": 625.5,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 380.2,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 18,
+      "seconds": 590.3,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 16,
+      "seconds": 521.9,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "PASS"
+   },
+   {
+    "id": "llm:top_products_store:6ad1ac6c40",
+    "kind": "index",
+    "sql": "CREATE INDEX ON public.orders(store_id, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.05479490598382821,
+     "lower": -0.2799001508862643,
+     "upper": 0.24067887370576393,
+     "sd_log": 0.014839668257227157,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:707a4e67f3",
+    "kind": "index",
+    "sql": "CREATE INDEX ON public.order_items(order_id) INCLUDE (product_id, qty)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.862934287944718,
+     "lower": -0.9412430391493143,
+     "upper": -0.6802589999683037,
+     "sd_log": 0.03662479701465467,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:1e4c009b35",
+    "kind": "index",
+    "sql": "CREATE INDEX order_items_order_id_idx ON order_items(order_id) INCLUDE (product_id, qty)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.8643796609557324,
+     "lower": -0.9094761288313162,
+     "upper": -0.796817390539911,
+     "sd_log": 0.01571940865261687,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 17,
+      "seconds": 484.7,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "PASS",
+      "blocks": 12,
+      "seconds": 382.3,
+      "failed_cell": null
+     },
+     "flash10": {
+      "state": "PASS",
+      "blocks": 17,
+      "seconds": 557.0,
+      "failed_cell": null
+     },
+     "flash20": {
+      "state": "BLOCK",
+      "blocks": 40,
+      "seconds": 1301.8,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "BLOCK"
+   },
+   {
+    "id": "llm:top_products_store:746bd0891d",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_id_created_at_idx ON orders(store_id, created_at) INCLUDE (order_id)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.08902835960697485,
+     "lower": -0.22732515858119898,
+     "upper": 0.07402141899241398,
+     "sd_log": 0.008452105446142054,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:0c05a245e9",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_created_idx ON orders(store_id, created_at) INCLUDE (order_id)",
+    "weak": false,
+    "models": [
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.10094415753850462,
+     "lower": -0.15721733085658376,
+     "upper": -0.04091358607826258,
+     "sd_log": 0.003317941652884453,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:b8cad425f1",
+    "kind": "index",
+    "sql": "CREATE INDEX order_items_order_idx ON order_items(order_id) INCLUDE (product_id, qty)",
+    "weak": false,
+    "models": [
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.8630294538843887,
+     "lower": -0.9083104646455973,
+     "upper": -0.7953863499177612,
+     "sd_log": 0.021896141766455903,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:3b83231bbd",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_created_cover_idx ON public.orders USING btree(store_id, created_at) INCLUDE (order_id)",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.08867910288019186,
+     "lower": -0.22499871746441774,
+     "upper": 0.07161858469456317,
+     "sd_log": 0.0066464634684363305,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:34918b300e",
+    "kind": "index",
+    "sql": "CREATE INDEX order_items_order_cover_idx ON public.order_items USING btree(order_id) INCLUDE (product_id, qty)",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.8601221792883181,
+     "lower": -0.954913300079393,
+     "upper": -0.5660404340636425,
+     "sd_log": 0.03778557729292402,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:top_products_store:f8bda693ff",
+    "kind": "index",
+    "sql": "CREATE INDEX ON order_items(order_id) INCLUDE (product_id, qty)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.8599184754659478,
+     "lower": -0.925872720673313,
+     "upper": -0.7352818868570057,
+     "sd_log": 0.03068835911948588,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   }
+  ],
+  "picker_queue": [
+   {
+    "id": "llm:picker_queue:4cf86a1106",
+    "kind": "stats",
+    "sql": "ANALYZE orders",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b",
+     "ollama_qwen2.5-coder_7b",
+     "opencode_claude-haiku-5-5",
+     "opencode_deepseek-v4-pro",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.0016595652903821398,
+     "lower": -0.29652435763182533,
+     "upper": 0.416799052517243,
+     "sd_log": 0.07545910560202625,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:a5926746d1",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_status ON orders(status, store_id)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9976092927101993,
+     "lower": -0.999987804465373,
+     "upper": -0.5313463886316151,
+     "sd_log": 0.3709806577128017,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:41787de0ba",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_status ON orders(status)",
+    "weak": false,
+    "models": [
+     "ollama_llama3.1_8b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9958604288083575,
+     "lower": -0.999635259056975,
+     "upper": -0.9530185739265734,
+     "sd_log": 0.3203104052246253,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:314cc759e1",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_status_store_id_idx ON public.orders(status, store_id)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9974446953921811,
+     "lower": -0.9996379492807289,
+     "upper": -0.9819650085162455,
+     "sd_log": 0.4212345943042877,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:121cbe62b1",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_status_store_id_created_at ON orders(status, store_id, created_at)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9975987073953264,
+     "lower": -0.9995872920355893,
+     "upper": -0.9860283622549114,
+     "sd_log": 0.3796056413916101,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:8ebc38e278",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_status_created_idx ON orders(store_id, status, created_at)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.997348235442004,
+     "lower": -0.999560043931534,
+     "upper": -0.9840169149261611,
+     "sd_log": 0.3872113397928185,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:ba0f974013",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_store_status ON public.orders(store_id, status)",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9975700444184693,
+     "lower": -0.9995497798683456,
+     "upper": -0.986884895381033,
+     "sd_log": 0.3634105004007113,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "BLOCK",
+      "blocks": 40,
+      "seconds": 1115.8,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "FAIL",
+      "blocks": 9,
+      "seconds": 282.6,
+      "failed_cell": [
+       "flash5",
+       "order_status"
+      ]
+     },
+     "flash10": {
+      "state": "FAIL",
+      "blocks": 9,
+      "seconds": 289.0,
+      "failed_cell": [
+       "flash10",
+       "order_status"
+      ]
+     },
+     "flash20": {
+      "state": "BLOCK",
+      "blocks": 40,
+      "seconds": 1287.8,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "FAIL"
+   },
+   {
+    "id": "llm:picker_queue:42ad90fe72",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_status_store_stats ON status, store_id FROM orders",
+    "weak": false,
+    "models": [
+     "ollama_qwen2.5-coder_7b"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": 0.00778427453660183,
+     "lower": -0.2697050456452405,
+     "upper": 0.3907108873572978,
+     "sd_log": 0.044318334553316956,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:6e4c75ed1b",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_created_at_idx ON orders(store_id, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5",
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.8053680706867123,
+     "lower": -0.8707268253843562,
+     "upper": -0.7069648206532988,
+     "sd_log": 0.08820329393452687,
+     "state": "PASS"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:3f171580f3",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stats (dependencies) ON store_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5",
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.015704439239853506,
+     "lower": -0.35366499470235246,
+     "upper": 0.5961622060319192,
+     "sd_log": 0.023203390846809634,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:87097d65c0",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_picking_created_idx ON orders(store_id, created_at) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_claude-haiku-5-5"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9975420903699128,
+     "lower": -0.9996836876531331,
+     "upper": -0.9809007779509209,
+     "sd_log": 0.44197014608908747,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:668a67b4c5",
+    "kind": "index",
+    "sql": "CREATE INDEX idx_orders_store_created ON orders(store_id, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.8142595392688118,
+     "lower": -0.9615642491622466,
+     "upper": -0.1024106983556817,
+     "sd_log": 0.08086759228158465,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:a625b61c4c",
+    "kind": "index",
+    "sql": "CREATE INDEX ON public.orders USING btree(store_id, status, created_at) INCLUDE (order_id)",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9974521664645407,
+     "lower": -0.9996778896947626,
+     "upper": -0.979847103247358,
+     "sd_log": 0.42829772868526383,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:d63840cf93",
+    "kind": "index",
+    "sql": "CREATE INDEX ON public.orders(store_id, created_at) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_deepseek-v4-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9980845365197544,
+     "lower": -0.9999069960655347,
+     "upper": -0.960550052368796,
+     "sd_log": 0.1650334269291986,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:bd8ff83220",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_id_created_at_idx ON orders(store_id, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.8046398496887978,
+     "lower": -0.8676556531878281,
+     "upper": -0.7116190509914142,
+     "sd_log": 0.08394709343880678,
+     "state": "PASS"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:01e4c35f95",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_picker_queue_idx ON orders(store_id, created_at) INCLUDE (order_id, status) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.998868060069119,
+     "lower": -0.9998331584850624,
+     "upper": -0.9923203286208375,
+     "sd_log": 0.41272029119864795,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 35,
+      "seconds": 972.6,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "FAIL",
+      "blocks": 14,
+      "seconds": 437.5,
+      "failed_cell": [
+       "flash5",
+       "order_status"
+      ]
+     },
+     "flash10": {
+      "state": "FAIL",
+      "blocks": 10,
+      "seconds": 321.5,
+      "failed_cell": [
+       "flash10",
+       "place_order"
+      ]
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 40,
+      "seconds": 1284.9,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "FAIL"
+   },
+   {
+    "id": "llm:picker_queue:4c26b6c4db",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stats ON store_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.007344049561916276,
+     "lower": -0.4125021130501579,
+     "upper": 0.6772244765950304,
+     "sd_log": 0.02692458794479385,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:fd185011d4",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_id_status_created_at_idx ON public.orders(store_id, status, created_at) INCLUDE (order_id)",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.997947724775138,
+     "lower": -0.9996695220690108,
+     "upper": -0.9872553256855139,
+     "sd_log": 0.3936476865424668,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": {
+     "normal": {
+      "state": "PASS",
+      "blocks": 32,
+      "seconds": 892.2,
+      "failed_cell": null
+     },
+     "flash5": {
+      "state": "FAIL",
+      "blocks": 13,
+      "seconds": 408.8,
+      "failed_cell": [
+       "flash5",
+       "update_status"
+      ]
+     },
+     "flash10": {
+      "state": "FAIL",
+      "blocks": 9,
+      "seconds": 289.5,
+      "failed_cell": [
+       "flash10",
+       "order_status"
+      ]
+     },
+     "flash20": {
+      "state": "PASS",
+      "blocks": 32,
+      "seconds": 1031.6,
+      "failed_cell": null
+     }
+    },
+    "guard_overall": "FAIL"
+   },
+   {
+    "id": "llm:picker_queue:0e19563b58",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stats (dependencies, mcv) ON store_id, status FROM public.orders",
+    "weak": false,
+    "models": [
+     "opencode_gemini-4-argon"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.0016623885520065786,
+     "lower": -0.30048445587305794,
+     "upper": 0.42481177837960393,
+     "sd_log": 0.019405470290543885,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:24e4d1d985",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_picker_queue_idx ON orders(store_id, created_at) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_gpt-6-luna"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9977603618941171,
+     "lower": -0.999717739153515,
+     "upper": -0.9822292786697608,
+     "sd_log": 0.4464756874447476,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:4ac6bd4213",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_created_at_idx ON public.orders(store_id, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.7995911373940511,
+     "lower": -0.9325476292353485,
+     "upper": -0.4045618892900652,
+     "sd_log": 0.05940720808198992,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:534aceec6c",
+    "kind": "stats",
+    "sql": "ANALYZE public.orders",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": -0.007095408815869618,
+     "lower": -0.2693362754979986,
+     "upper": 0.349265734885713,
+     "sd_log": 0.01574277490431556,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:2271ff4ddd",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_picker_queue_idx ON public.orders USING btree(store_id, created_at) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_kimi-k3.1-pro"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9981083459804129,
+     "lower": -0.9997941545999675,
+     "upper": -0.982616298789025,
+     "sd_log": 0.12100784789327303,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:a41f4e883f",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_created_pending_idx ON orders(store_id, created_at) WHERE status IN ('placed', 'packing')",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.9981874750584884,
+     "lower": -0.9999831232533725,
+     "upper": -0.8053388644087098,
+     "sd_log": 0.25512947945216946,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:5dbb8aa4a0",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stx (dependencies, ndistinct) ON store_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": 0.015435592772018848,
+     "lower": -0.4455179001253937,
+     "upper": 0.8595901351936199,
+     "sd_log": 0.03300798435030932,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:1e712c91b8",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_created_at_idx ON public.orders USING btree(store_id, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 9,
+     "mean_rel": -0.799451482752572,
+     "lower": -0.9043275304030787,
+     "upper": -0.5796104361098653,
+     "sd_log": 0.04037769094156387,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:d77c7c4ec3",
+    "kind": "index",
+    "sql": "CREATE INDEX orders_store_status_created_idx ON public.orders USING btree(store_id, status, created_at)",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 12,
+     "mean_rel": -0.9972793498399318,
+     "lower": -0.999752356940978,
+     "upper": -0.9701104592928577,
+     "sd_log": 0.41419811469380174,
+     "state": "PASS"
+    },
+    "race_dropped": null,
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:af53d04a52",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stat (ndistinct, dependencies) ON store_id, status FROM public.orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.011134728411344667,
+     "lower": -0.5351317189653723,
+     "upper": 1.1993185612148194,
+     "sd_log": 0.039889322013047124,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:205313ad17",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status (ndistinct, dependencies) ON store_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.02444417901966945,
+     "lower": -0.38722432911622745,
+     "upper": 0.71267549577102,
+     "sd_log": 0.026380209036656346,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:de95539955",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stat (ndistinct, dependencies) ON store_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 3,
+     "mean_rel": 0.004685648489821422,
+     "lower": -0.2919498210902959,
+     "upper": 0.42559564611046924,
+     "sd_log": 0.01796208101379017,
+     "state": "CONTINUE"
+    },
+    "race_dropped": "confidently_worse_than_leader",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:3a50792a0d",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stats (ndistinct, dependencies) ON store_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": 0.009313796790336686,
+     "lower": -0.0026567403250420366,
+     "upper": 0.0214280093729536,
+     "sd_log": 0.030926336754278305,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:039ebecb1e",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stats (dependencies, ndistinct) ON store_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 60,
+     "mean_rel": 0.005524635138653153,
+     "lower": -0.0065316793734303295,
+     "upper": 0.01772726002279017,
+     "sd_log": 0.028599548322818004,
+     "state": "BLOCK"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   },
+   {
+    "id": "llm:picker_queue:baf8111915",
+    "kind": "stats",
+    "sql": "CREATE STATISTICS orders_store_status_stat (dependencies, ndistinct) ON store_id, status FROM orders",
+    "weak": false,
+    "models": [
+     "opencode_qwen4-max"
+    ],
+    "race": {
+     "n": 48,
+     "mean_rel": 0.018769974221812095,
+     "lower": 0.0016247256039333955,
+     "upper": 0.03620870556096809,
+     "sd_log": 0.03549352699707223,
+     "state": "FAIL"
+    },
+    "race_dropped": "no_improvement",
+    "guard": null,
+    "guard_overall": null
+   }
+  ]
+ },
+ "decisions": {
+  "ollama_llama3.1_8b": {
+   "recent_orders": {
+    "decision": "pending",
+    "candidate": "llm:recent_orders:0a65737301"
+   },
+   "delivered_yesterday": {
+    "decision": "apply_index",
+    "candidate": "llm:delivered_yesterday:f13bff0586"
+   },
+   "stockouts_15m": {
+    "decision": "pending",
+    "candidate": "llm:stockouts_15m:037f980382"
+   },
+   "hourly_sales": {
+    "decision": "pending",
+    "candidate": "llm:hourly_sales:0c5199c771"
+   },
+   "open_order_customers": {
+    "decision": "pending",
+    "candidate": "llm:open_order_customers:b0fa20103b"
+   },
+   "payout_report": {
+    "decision": "apply_index",
+    "candidate": "llm:payout_report:db3df019d6"
+   },
+   "top_products_store": {
+    "decision": "pending",
+    "candidate": "llm:top_products_store:0149ef775b"
+   },
+   "picker_queue": {
+    "decision": "pending",
+    "candidate": "llm:picker_queue:41787de0ba"
+   }
+  },
+  "ollama_qwen2.5-coder_7b": {
+   "recent_orders": {
+    "decision": "pending",
+    "candidate": "llm:recent_orders:137366e071"
+   },
+   "delivered_yesterday": {
+    "decision": "block",
+    "reason": "no candidate improves"
+   },
+   "stockouts_15m": {
+    "decision": "pending",
+    "candidate": "llm:stockouts_15m:1e7f2c8a50"
+   },
+   "hourly_sales": {
+    "decision": "apply_index",
+    "candidate": "llm:hourly_sales:5bc09bae3e"
+   },
+   "open_order_customers": {
+    "decision": "pending",
+    "candidate": "llm:open_order_customers:ad2d3c1d89"
+   },
+   "payout_report": {
+    "decision": "pending",
+    "candidate": "llm:payout_report:0ff65e9104"
+   },
+   "top_products_store": {
+    "decision": "apply_index",
+    "candidate": "llm:top_products_store:fc0a5f29e7"
+   },
+   "picker_queue": {
+    "decision": "pending",
+    "candidate": "llm:picker_queue:121cbe62b1"
+   }
+  },
+  "opencode_claude-haiku-5-5": {
+   "recent_orders": {
+    "decision": "pending",
+    "candidate": "llm:recent_orders:553822016e"
+   },
+   "delivered_yesterday": {
+    "decision": "apply_index",
+    "candidate": "llm:delivered_yesterday:f13bff0586"
+   },
+   "stockouts_15m": {
+    "decision": "apply_index",
+    "candidate": "llm:stockouts_15m:b8f95505dc"
+   },
+   "hourly_sales": {
+    "decision": "block",
+    "reason": "no index passed the guard"
+   },
+   "open_order_customers": {
+    "decision": "pending",
+    "candidate": "llm:open_order_customers:c23a2810bb"
+   },
+   "payout_report": {
+    "decision": "apply_index",
+    "candidate": "llm:payout_report:d235fbbb7c"
+   },
+   "top_products_store": {
+    "decision": "apply_index",
+    "candidate": "llm:top_products_store:42a5a7b5e4"
+   },
+   "picker_queue": {
+    "decision": "pending",
+    "candidate": "llm:picker_queue:87097d65c0"
+   }
+  },
+  "opencode_deepseek-v4-pro": {
+   "recent_orders": {
+    "decision": "apply_index",
+    "candidate": "llm:recent_orders:1ebbc720dd"
+   },
+   "delivered_yesterday": {
+    "decision": "block",
+    "reason": "no candidate improves"
+   },
+   "stockouts_15m": {
+    "decision": "pending",
+    "candidate": "llm:stockouts_15m:70e9a0f76a"
+   },
+   "hourly_sales": {
+    "decision": "pending",
+    "candidate": "llm:hourly_sales:df1e795e50"
+   },
+   "open_order_customers": {
+    "decision": "block",
+    "reason": "no index passed the guard"
+   },
+   "payout_report": {
+    "decision": "pending",
+    "candidate": "llm:payout_report:d7b946846b"
+   },
+   "top_products_store": {
+    "decision": "pending",
+    "candidate": "llm:top_products_store:707a4e67f3"
+   },
+   "picker_queue": {
+    "decision": "pending",
+    "candidate": "llm:picker_queue:a625b61c4c"
+   }
+  },
+  "opencode_gemini-4-argon": {
+   "recent_orders": {
+    "decision": "pending",
+    "candidate": "llm:recent_orders:79e6389162"
+   },
+   "delivered_yesterday": {
+    "decision": "block",
+    "reason": "no candidate improves"
+   },
+   "stockouts_15m": {
+    "decision": "pending",
+    "candidate": "llm:stockouts_15m:fdf0643a13"
+   },
+   "hourly_sales": {
+    "decision": "apply_index",
+    "candidate": "llm:hourly_sales:5bc09bae3e"
+   },
+   "open_order_customers": {
+    "decision": "pending",
+    "candidate": "llm:open_order_customers:6dfda4529c"
+   },
+   "payout_report": {
+    "decision": "pending",
+    "candidate": "llm:payout_report:4477933dd6"
+   },
+   "top_products_store": {
+    "decision": "block",
+    "reason": "no index passed the guard"
+   },
+   "picker_queue": {
+    "decision": "pending",
+    "candidate": "llm:picker_queue:bd8ff83220"
+   }
+  },
+  "opencode_gpt-6-luna": {
+   "recent_orders": {
+    "decision": "pending",
+    "candidate": "llm:recent_orders:137366e071"
+   },
+   "delivered_yesterday": {
+    "decision": "block",
+    "reason": "no candidate improves"
+   },
+   "stockouts_15m": {
+    "decision": "pending",
+    "candidate": "llm:stockouts_15m:fdf0643a13"
+   },
+   "hourly_sales": {
+    "decision": "pending",
+    "candidate": "llm:hourly_sales:47c49d3118"
+   },
+   "open_order_customers": {
+    "decision": "pending",
+    "candidate": "llm:open_order_customers:c23a2810bb"
+   },
+   "payout_report": {
+    "decision": "apply_rewrite",
+    "candidate": "llm:payout_report:718c001b4e"
+   },
+   "top_products_store": {
+    "decision": "pending",
+    "candidate": "llm:top_products_store:b8cad425f1"
+   },
+   "picker_queue": {
+    "decision": "pending",
+    "candidate": "llm:picker_queue:24e4d1d985"
+   }
+  },
+  "opencode_kimi-k3.1-pro": {
+   "recent_orders": {
+    "decision": "apply_index",
+    "candidate": "llm:recent_orders:1ebbc720dd"
+   },
+   "delivered_yesterday": {
+    "decision": "block",
+    "reason": "no candidate improves"
+   },
+   "stockouts_15m": {
+    "decision": "apply_index",
+    "candidate": "llm:stockouts_15m:b8f95505dc"
+   },
+   "hourly_sales": {
+    "decision": "apply_index",
+    "candidate": "llm:hourly_sales:45d3521eb2"
+   },
+   "open_order_customers": {
+    "decision": "pending",
+    "candidate": "llm:open_order_customers:7d78122581"
+   },
+   "payout_report": {
+    "decision": "pending",
+    "candidate": "llm:payout_report:48458f78a8"
+   },
+   "top_products_store": {
+    "decision": "pending",
+    "candidate": "llm:top_products_store:34918b300e"
+   },
+   "picker_queue": {
+    "decision": "pending",
+    "candidate": "llm:picker_queue:2271ff4ddd"
+   }
+  },
+  "opencode_qwen4-max": {
+   "recent_orders": {
+    "decision": "apply_index",
+    "candidate": "llm:recent_orders:2a21e77d03"
+   },
+   "delivered_yesterday": {
+    "decision": "apply_index",
+    "candidate": "llm:delivered_yesterday:f13bff0586"
+   },
+   "stockouts_15m": {
+    "decision": "apply_index",
+    "candidate": "llm:stockouts_15m:dd676e1019"
+   },
+   "hourly_sales": {
+    "decision": "pending",
+    "candidate": "llm:hourly_sales:1755a0aadb"
+   },
+   "open_order_customers": {
+    "decision": "pending",
+    "candidate": "llm:open_order_customers:c23a2810bb"
+   },
+   "payout_report": {
+    "decision": "pending",
+    "candidate": "llm:payout_report:3bfe7523d7"
+   },
+   "top_products_store": {
+    "decision": "pending",
+    "candidate": "llm:top_products_store:f8bda693ff"
+   },
+   "picker_queue": {
+    "decision": "pending",
+    "candidate": "llm:picker_queue:d77c7c4ec3"
+   }
+  }
+ },
+ "rq5_flips": {
+  "flash5": {
+   "normal_pass": 21,
+   "flash_fail_or_block": 6
+  },
+  "flash10": {
+   "normal_pass": 21,
+   "flash_fail_or_block": 6
+  },
+  "flash20": {
+   "normal_pass": 21,
+   "flash_fail_or_block": 3
+  }
+ }
+}

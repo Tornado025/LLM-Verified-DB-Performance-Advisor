@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DB Performance Advisor: complete study notes</title>
+<style>
+  :root {
+    --bg: #fbf6ec; --card: #fffaf1; --ink: #2b2623; --ink2: #5e544c; --rule: #e6dccb;
+    --rose: #d1495b; --plum: #6a4c93; --amber: #a87800; --green: #138a68; --stone: #9a8f85;
+    --rose-bg: #fbe5e2; --plum-bg: #eee6f5; --amber-bg: #f8ecc9; --green-bg: #dcefe6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.65 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 22px 100px; }
+  h1 { font-size: 2.2em; line-height: 1.2; margin: 0.2em 0 0.3em; color: var(--plum); }
+  h2.part { font-size: 1.05em; font-family: system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+            color: var(--amber); margin: 3.2em 0 0; }
+  h2 { font-size: 1.6em; margin: 0.4em 0 0.5em; padding-bottom: 6px; border-bottom: 3px solid var(--amber); }
+  h3 { font-size: 1.25em; margin: 1.9em 0 0.4em; color: var(--rose); }
+  h4 { font-size: 1.05em; margin: 1.3em 0 0.3em; color: var(--plum); font-family: system-ui, sans-serif; }
+  .sub { color: var(--ink2); font-size: 1.04em; }
+  code { font: 0.85em/1.4 ui-monospace, Menlo, Consolas, monospace; background: #f1e8d8; padding: 1px 5px; border-radius: 4px; color: #5a3a1e; }
+  pre { background: #2f2925; color: #f5ead7; padding: 12px 14px; border-radius: 10px; overflow-x: auto;
+        font: 0.82em/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  pre .c { color: #c9b79c; }
+  .box { border-radius: 12px; padding: 14px 18px; margin: 16px 0; border-left: 6px solid; }
+  .box.tldr { background: var(--amber-bg); border-color: var(--amber); }
+  .box.idea { background: var(--green-bg); border-color: var(--green); }
+  .box.warn { background: var(--rose-bg); border-color: var(--rose); }
+  .box.term { background: var(--plum-bg); border-color: var(--plum); }
+  .box b.lbl { display: block; font-family: system-ui, sans-serif; font-size: 0.78em; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+  .box p:first-of-type { margin-top: 0; } .box p:last-child { margin-bottom: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 12px; margin: 12px 0; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; }
+  .card h5 { margin: 0 0 4px; font-size: 1em; color: var(--plum); font-family: system-ui, sans-serif; }
+  .card p { margin: 0; font-size: 0.94em; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.9em; font-family: system-ui, sans-serif; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f3ead9; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 0.82em; font-weight: 600; font-family: system-ui, sans-serif; }
+  .pass { background: var(--green-bg); color: #0b5e46; } .fail { background: var(--rose-bg); color: #9b2234; }
+  .block { background: #ece6df; color: #5e544c; } .part2 { background: var(--amber-bg); color: #6b4d00; }
+  .pipe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0; font-family: system-ui, sans-serif; font-size: 0.85em; }
+  .pipe span.s { background: var(--card); border: 2px solid var(--plum); border-radius: 8px; padding: 4px 9px; }
+  .pipe span.s.g { border-color: var(--green); } .pipe span.s.r { border-color: var(--rose); } .pipe span.s.a { border-color: var(--amber); }
+  .pipe span.arrow { color: var(--stone); font-weight: bold; }
+  figure { margin: 18px 0; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; }
+  figcaption { font-size: 0.9em; color: var(--ink2); margin-top: 8px; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font: 0.85em system-ui, sans-serif; margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #tip { position: fixed; pointer-events: none; background: #2b2623; color: #fbf6ec; font: 13px/1.4 system-ui, sans-serif;
+         padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; max-width: 300px; z-index: 9; }
+  nav.toc { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 20px; font-family: system-ui, sans-serif; font-size: 0.9em; }
+  nav.toc a { color: var(--plum); text-decoration: none; } nav.toc a:hover { text-decoration: underline; }
+  nav.toc ul { margin: 4px 0 8px; padding-left: 18px; }
+  nav.toc .cols { columns: 2; column-gap: 28px; }
+  nav.toc b { color: var(--amber); }
+  .muted { color: var(--ink2); font-size: 0.9em; }
+  .big { font-size: 2.1em; font-weight: bold; font-family: system-ui, sans-serif; color: var(--plum); line-height: 1.05; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+  .stats .card { text-align: center; } .stats .card p { font-size: 0.84em; color: var(--ink2); }
+  .qa { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 16px; margin: 10px 0; }
+  .qa .q { font-weight: bold; color: var(--plum); font-family: system-ui, sans-serif; }
+  dl.gloss dt { font-weight: bold; color: var(--plum); font-family: system-ui, sans-serif; margin-top: 10px; }
+  dl.gloss dd { margin: 2px 0 0 0; }
+  .top { font: 0.8em system-ui, sans-serif; float: right; color: var(--stone); text-decoration: none; }
+  @media (max-width: 680px) { nav.toc .cols { columns: 1; } body { font-size: 16px; } }
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+
+<p class="muted">Study notes · DB Performance Advisor · written 16 Dec 2026 · branch <code>paper-draft</code></p>
+<h1>DB Performance Advisor: complete notes, from zero</h1>
+<p class="sub">These notes assume you have never seen this project or any of its tools. They explain the background (databases, measurement, statistics, AI models), every tool we used, what we built and why, every experiment, every result, and what we do not claim. Read them top to bottom once; later, use the contents and the glossary at the end as a reference.</p>
+
+<div class="box tldr"><b class="lbl">The whole project in one paragraph</b>
+<p>AI chatbots (large language models, LLMs) can suggest ways to make a slow database report faster: add an index, refresh statistics, or rewrite the SQL. But an index that speeds up a report adds work to every write on its table, so it can quietly slow down the order-processing operations a business depends on, and that damage is worst during a flash sale. We built a system that <b>never trusts the AI</b>. Every suggestion is screened for safety, rewrites are tested to return the same rows, and indexes are tested on throw-away copies of the database with a careful statistical test (the <b>guard</b>). The guard only approves a change if every order operation stays within 5% of its usual speed under normal traffic <em>and</em> under 5×, 10× and 20× flash-sale traffic. When the evidence is unclear it says <b>BLOCK</b>, never PASS. We then measured how often the guard (and simpler rules) get it wrong, on simulated data, on deliberately planted slowdowns, on real Instacart grocery orders, and on 171 fixes proposed by 8 different AI models.</p>
+</div>
+
+<nav class="toc"><b>Contents</b>
+<div class="cols">
+<b>Part A · Orientation</b>
+<ul><li><a href="#a1">A1 How to read these notes</a></li><li><a href="#a2">A2 Research vocabulary (RQ, milestone, ground truth…)</a></li></ul>
+<b>Part B · Background you need</b>
+<ul><li><a href="#b1">B1 Databases from scratch</a></li><li><a href="#b2">B2 PostgreSQL internals that matter here</a></li>
+<li><a href="#b3">B3 Measuring performance</a></li><li><a href="#b4">B4 Statistics from scratch</a></li>
+<li><a href="#b5">B5 Statistics we built on</a></li><li><a href="#b6">B6 AI language models</a></li></ul>
+<b>Part C · Tools we used</b>
+<ul><li><a href="#c1">C1 The tech stack, tool by tool</a></li><li><a href="#c2">C2 How the code is organised</a></li></ul>
+<b>Part D · What we built</b>
+<ul><li><a href="#d1">D1 Goal, scope and the three new ideas</a></li><li><a href="#d2">D2 The research questions RQ1–RQ5</a></li>
+<li><a href="#d3">D3 The quick-commerce world we modelled</a></li><li><a href="#d4">D4 The pipeline, stage by stage</a></li>
+<li><a href="#d5">D5 The guard in full detail</a></li><li><a href="#d6">D6 The race in full detail</a></li>
+<li><a href="#d7">D7 Decide, confirm, evidence card</a></li><li><a href="#d8">D8 Apply, monitor, auto-revert</a></li>
+<li><a href="#d9">D9 The API and the web interface</a></li></ul>
+<b>Part E · Data</b>
+<ul><li><a href="#e1">E1 Synthetic data</a></li><li><a href="#e2">E2 Instacart</a></li><li><a href="#e3">E3 Agmarknet</a></li></ul>
+<b>Part F · How the project unfolded</b>
+<ul><li><a href="#f1">F1 Milestones M1–M11</a></li></ul>
+<b>Part G · Experiments and results</b>
+<ul><li><a href="#g1">G1 Is the measurement trustworthy? (A/A)</a></li><li><a href="#g2">G2 Checking the statistics engine</a></li>
+<li><a href="#g3">G3 RQ2 in simulation</a></li><li><a href="#g4">G4 RQ2 with planted slowdowns</a></li>
+<li><a href="#g5">G5 Real orders: Instacart planted set</a></li><li><a href="#g6">G6 RQ5: flash-sale flips</a></li>
+<li><a href="#g7">G7 Rewrite equivalence</a></li><li><a href="#g8">G8 What 8 AI models proposed</a></li>
+<li><a href="#g9">G9 The AI's fixes through race and guard</a></li><li><a href="#g10">G10 Agmarknet case study</a></li></ul>
+<b>Part H · Pulling it together</b>
+<ul><li><a href="#h1">H1 Status of each research question</a></li><li><a href="#h2">H2 What we do not claim</a></li>
+<li><a href="#h3">H3 Questions you may be asked</a></li><li><a href="#h4">H4 Commands and file map</a></li>
+<li><a href="#h5">H5 Glossary A–Z</a></li></ul>
+<b>Part I · Sustain X rubric</b>
+<ul><li><a href="#i1">I1 Rubric at a glance</a></li><li><a href="#i2">I2 SDG alignment</a></li><li><a href="#i3">I3 Innovation and impact</a></li><li><a href="#i4">I4 Prototype</a></li><li><a href="#i5">I5 Feasibility</a></li><li><a href="#i6">I6 Presentation</a></li><li><a href="#i7">I7 Paper and patent</a></li></ul>
+</div></nav>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part A · Orientation</h2>
+<h2 id="a1">A1 How to read these notes</h2>
+<ul>
+  <li><b>Part B</b> is background. If you already know databases or statistics, skim it, but read B2 (PostgreSQL internals) and B5 (the specific statistics we used), because the project depends on them.</li>
+  <li><b>Parts C–E</b> explain what we built and with which tools.</li>
+  <li><b>Part G</b> is every experiment and its numbers. Each result says what was measured, how, what came out, and how to read it.</li>
+  <li><b>Part H</b> is for preparing to present: what each research question's status is, honest limitations, likely questions with answers, and a glossary.</li>
+  <li>Coloured boxes: <span class="pill part2">amber</span> = summary, <span class="pill pass">green</span> = key idea, <span class="pill fail">rose</span> = warning or surprise, <span class="pill" style="background:var(--plum-bg);color:var(--plum)">plum</span> = definition.</li>
+  <li>Charts are interactive: hover over a point or bar to see its exact value.</li>
+</ul>
+
+<h2 id="a2">A2 Research vocabulary</h2>
+<div class="grid">
+  <div class="card"><h5>RQ (research question)</h5><p>A precise question the project promises to answer with measurements. We have five: RQ1–RQ5 (Part D2). Every feature exists to answer one of them.</p></div>
+  <div class="card"><h5>Milestone (M1–M11)</h5><p>A chunk of work with a clear finish line ("acceptance checks"). Each finished milestone gets a dated entry in <code>docs/PROGRESS.md</code> and one git commit.</p></div>
+  <div class="card"><h5>Ground truth</h5><p>The actual correct answer, known independently of the method being tested. We create it by planting slowdowns of known size and measuring them very thoroughly.</p></div>
+  <div class="card"><h5>Baseline</h5><p>Two meanings. (1) The database <em>without</em> the change (side A). (2) A simple competing method we compare against ("baseline rules", e.g. "run once and compare").</p></div>
+  <div class="card"><h5>Ablation</h5><p>Switching off or replacing one part of a method to see how much that part matters, e.g. "the guard with Bonferroni instead of alpha spending".</p></div>
+  <div class="card"><h5>Replay</h5><p>Running the guard's decision code again on already-recorded measurements, in a random order, instead of measuring again. Lets us get thousands of verdicts from one measurement campaign.</p></div>
+  <div class="card"><h5>Seed</h5><p>A number that fixes a random generator's output, so "random" choices are reproducible. Every random step in the project takes an explicit seed, and the seed is saved with the result.</p></div>
+  <div class="card"><h5>Simulation / Monte Carlo</h5><p>Generating many artificial data sets with a computer to see how a method behaves on average. "Monte Carlo error" is the uncertainty that comes from using a finite number of simulated trials.</p></div>
+  <div class="card"><h5>Threats to validity</h5><p>The honest list of reasons the results might not hold elsewhere (one machine, partly generated data, …). Part H2.</p></div>
+  <div class="card"><h5>Domain</h5><p>The business setting the data comes from. Main domain: quick-commerce (Instacart orders). Case-study domain: agricultural market prices (Agmarknet).</p></div>
+</div>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part B · Background you need</h2>
+<h2 id="b1">B1 Databases from scratch</h2>
+<h3>Tables, rows, SQL</h3>
+<p>A <b>relational database</b> stores data in <b>tables</b>, like spreadsheets with strict column types. Each <b>row</b> is one record (one order, one customer). You talk to it in <b>SQL</b>:</p>
+<pre><span class="c">-- read (a "query")</span>
+SELECT store_id, count(*) FROM orders WHERE created_at &gt;= now() - interval '1 day' GROUP BY store_id;
+<span class="c">-- write</span>
+INSERT INTO orders (customer_id, store_id, status) VALUES (42, 7, 'placed');
+UPDATE orders SET status = 'packing' WHERE order_id = 1001;</pre>
+<p>A <b>transaction</b> is a group of statements that succeed or fail together (placing an order = insert the order + insert its items + reduce stock). A <b>primary key</b> is the unique id of each row (<code>order_id</code>); a <b>foreign key</b> points to another table's row (<code>orders.customer_id</code> → <code>customers</code>).</p>
+
+<h3>Reads versus writes: two kinds of workload</h3>
+<div class="grid">
+  <div class="card"><h5>OLTP (online transaction processing)</h5><p>Many small, fast reads and writes: place an order, update a status. Must be fast every single time. Our "protected transactions".</p></div>
+  <div class="card"><h5>Analytics / reports</h5><p>Fewer, bigger read-only queries that scan many rows: hourly sales, top products. Often slow. Our "report shapes", the things being tuned.</p></div>
+</div>
+
+<h3>Indexes</h3>
+<p>Without an index, finding "orders of customer 42" means reading the whole orders table (a <b>sequential scan</b>). An <b>index</b> is a separate sorted structure (PostgreSQL's default is a <b>B-tree</b>) that maps values to row locations, like the index at the back of a book. Kinds we allow:</p>
+<table>
+  <tr><th>Kind</th><th>Example</th><th>Meaning</th></tr>
+  <tr><td>Plain / multi-column</td><td><code>CREATE INDEX ON orders(customer_id, created_at)</code></td><td>Sorted by customer, then by time. Column order matters: it helps queries that filter by customer first.</td></tr>
+  <tr><td>Partial</td><td><code>... ON orders(customer_id) WHERE status IN ('placed','packing')</code></td><td>Only indexes rows that match the condition. Smaller, but rows move in and out of it when <code>status</code> changes.</td></tr>
+  <tr><td>Expression</td><td><code>... ON orders((created_at::date))</code></td><td>Indexes a computed value.</td></tr>
+  <tr><td>Covering (INCLUDE)</td><td><code>... ON order_items(order_id) INCLUDE (product_id, qty)</code></td><td>Stores extra columns in the index so the query never visits the table ("index-only scan").</td></tr>
+</table>
+<div class="box warn"><b class="lbl">The price of an index</b>
+Every <code>INSERT</code> must add an entry to every index on the table, and every <code>UPDATE</code> that changes an indexed column must update the index. More indexes → slower writes, more disk writes, more memory pressure. That trade-off is the centre of this project.
+</div>
+
+<h3>The query planner and EXPLAIN</h3>
+<p>SQL says <em>what</em> you want, not <em>how</em> to get it. The <b>planner</b> (optimizer) picks a <b>plan</b>: which indexes to use, in what order to join tables, whether to sort or hash. <code>EXPLAIN</code> shows the plan; <code>EXPLAIN ANALYZE</code> runs it and shows real times. The planner chooses using <b>estimated costs</b>, which can be wrong. That's why we measure rather than trust estimates.</p>
+
+<h3>Statistics: ANALYZE and CREATE STATISTICS</h3>
+<p>The planner estimates "how many rows will match?" from <b>statistics</b>: per-column summaries (common values, histograms, number of distinct values). <code>ANALYZE orders</code> refreshes them. <code>CREATE STATISTICS</code> adds statistics about combinations of columns (e.g. "customer_id and status are related"). Better statistics → better plans, with no index cost. That's why statistics are one of the allowed fix types.</p>
+
+<h3>Query rewrites</h3>
+<p>The same question can often be written in a faster form. We allow three classes:</p>
+<ol>
+  <li><b>Index-friendly predicates:</b> <code>WHERE delivered_at::date = '2026-12-15'</code> (a function on the column blocks index use) → <code>WHERE delivered_at &gt;= '2026-12-15' AND delivered_at &lt; '2026-12-16'</code>.</li>
+  <li><b>Correlated subquery → join:</b> a subquery re-run once per row becomes a single join.</li>
+  <li><b>Removing redundant work:</b> a <code>DISTINCT</code> on rows that are already unique, an <code>ORDER BY</code> nobody needs, a join that changes nothing.</li>
+</ol>
+<p>Danger: a rewrite can be subtly wrong, e.g. a day boundary that shifts with the session's time zone, or a join that duplicates rows. Hence the equivalence tests (D4).</p>
+
+<h2 id="b2">B2 PostgreSQL internals that matter here</h2>
+<p><b>PostgreSQL</b> ("Postgres") is the open-source database we use (version 16). These internals explain several of our results.</p>
+<h4>MVCC, dead tuples and VACUUM</h4>
+<p>Postgres never overwrites a row in place. An <code>UPDATE</code> writes a new version of the row (a new <b>tuple</b>) and marks the old one dead. This is <b>MVCC</b> (multi-version concurrency control): readers keep seeing the old version until the writer commits. Dead tuples pile up until <b>VACUUM</b> (usually automatic, "autovacuum") cleans them. This is why we never reuse a clone for many measurements: dead tuples and bloat would build up.</p>
+<h4>HOT updates</h4>
+<p>Because an update creates a new row version, normally every index would need a new entry pointing to it. <b>HOT (heap-only tuple)</b> updates avoid that: if no indexed column changed and there's room on the same page, Postgres links the new version from the old one and touches <em>no</em> index. Index a column that changes often (like <code>orders.status</code> or <code>store_stock.qty</code>) and every update to it loses the HOT shortcut and must update every index on the table.</p>
+<h4>Buffers, WAL and CHECKPOINT</h4>
+<p>Data is read into memory in 8 kB pages called <b>shared buffers</b> (a cache). Changes are first written to the <b>WAL</b> (write-ahead log) for crash safety and later flushed to the table files. <code>CHECKPOINT</code> forces all pending changes to disk now. We run a CHECKPOINT before each side of a measurement so one side doesn't leave the other a pile of pending disk writes.</p>
+<h4>Parallel query</h4>
+<p>For big scans Postgres can start helper processes (<b>parallel workers</b>) that each scan part of a table. Setting <code>max_parallel_workers_per_gather = 0</code> turns this off. It matters for one odd measurement effect we found (G1).</p>
+<h4>Template databases: cloning in a second</h4>
+<p><code>CREATE DATABASE x TEMPLATE y</code> makes a full copy of database y by copying its files. Our 399 MB Instacart database clones in about <b>1.15 s</b>. A rule: nobody may be connected to the template while it's copied, so our templates (<code>qc_golden</code>, <code>ic_golden</code>) are never connected to.</p>
+<h4>Extensions we use</h4>
+<div class="grid">
+  <div class="card"><h5>pg_stat_statements</h5><p>Records, per distinct SQL statement, how many times it ran, total time, buffer reads and WAL generated. We use it for monitoring after a change is applied and for the "work counters" of each measurement.</p></div>
+  <div class="card"><h5>HypoPG</h5><p>Creates <em>hypothetical</em> indexes that exist only for the planner. <code>EXPLAIN</code> then shows whether the planner <em>would</em> use the index, without spending time building it. Our cheap first filter.</p></div>
+</div>
+
+<h2 id="b3">B3 Measuring performance</h2>
+<div class="grid">
+  <div class="card"><h5>Latency</h5><p>Time for one operation, in milliseconds. We use the mean latency of each transaction type over a measurement side.</p></div>
+  <div class="card"><h5>Throughput (TPS)</h5><p>Transactions per second. Our normal profile is 41 TPS on this laptop; flash20 is about 820 TPS.</p></div>
+  <div class="card"><h5>Mean vs p95</h5><p>The mean is the average; p95 is the value 95% of operations are faster than (the slow tail). The guard decides on the mean; p95 is recorded.</p></div>
+  <div class="card"><h5>Noise</h5><p>Run the same thing twice, get different times. Sources: CPU frequency changes, heat, caches, the OS scheduler, background programs, disk activity. On this laptop one block's log ratio varies by about 4.5% (SD) from noise alone.</p></div>
+  <div class="card"><h5>Warm-up</h5><p>The first runs after start are slower (empty caches). We run warm-up queries on fresh clones before measuring.</p></div>
+  <div class="card"><h5>Open-loop load</h5><p>Operations arrive on a fixed schedule ("one every 24 ms") whether or not earlier ones finished, like real customers. A closed loop ("send the next when the last finishes") hides slowdowns, because a slower system automatically receives less load.</p></div>
+</div>
+<h4>The workload generator, concretely</h4>
+<p>For each measurement we generate a <b>schedule</b> from a seed: arrival times (open loop at the profile's rate), and for each arrival which transaction (by the mix weights), which customer, store and products. Products are chosen with a <b>Zipf</b> distribution (a few products are very popular; the "hot set"). In flash profiles a large share of orders goes to a small hot set (e.g. 70% of picks among 10 products at flash20), which creates contention on the same stock rows. Side A and side B replay the <b>identical</b> schedule, which is what makes the comparison fair ("common random numbers").</p>
+
+<h2 id="b4">B4 Statistics from scratch</h2>
+<p>You need about six ideas. Each is used later.</p>
+<h4>1. Distribution, mean, standard deviation</h4>
+<p>Measure something many times and the values spread out: that spread is a <b>distribution</b>. The <b>mean</b> is the centre; the <b>standard deviation (SD)</b> measures the typical distance from the mean. Many measurements look roughly like a bell curve (the <b>normal distribution</b>).</p>
+<h4>2. Standard error: how sure is the average?</h4>
+<p>Average <i>n</i> measurements and the average itself is uncertain, but less so than one measurement: its uncertainty is the <b>standard error</b> = SD / √n. Four times more measurements → half the uncertainty.</p>
+<h4>3. Confidence interval</h4>
+<p>A range computed from the data that contains the true value with a stated probability, usually 95%. "Slowdown = +2.6% (95% CI 0.9 to 4.3%)" means: our best guess is 2.6%, and the true value is very likely between 0.9% and 4.3%. More data → narrower interval. With few measurements we use the <b>Student t distribution</b> instead of the normal one; it has fatter tails to account for not knowing the true SD.</p>
+<h4>4. Hypothesis tests, p-values, two kinds of error</h4>
+<p>A test asks: is the data consistent with a "null" claim? Two possible mistakes:</p>
+<table>
+  <tr><th></th><th>Truth: change is harmful</th><th>Truth: change is harmless</th></tr>
+  <tr><td><b>We approve</b></td><td class="fail" style="background:var(--rose-bg)"><b>False apply</b> (the dangerous error)</td><td>correct</td></tr>
+  <tr><td><b>We reject</b></td><td>correct</td><td style="background:#ece6df"><b>False block</b> (the annoying error)</td></tr>
+</table>
+<p><b>α (alpha)</b> is the maximum chance of the dangerous error we accept; we use 5%. <b>Power</b> is the chance of correctly approving a harmless change. A <b>p-value</b> is the chance of seeing data this extreme if the null claim were true; small p → reject the null.</p>
+<h4>5. One-sided tests, superiority and non-inferiority</h4>
+<p>A <b>superiority</b> test asks "is B better than A?". A <b>non-inferiority</b> test asks "is B not worse than A by more than a margin δ?". The null claim is "B is worse by δ or more"; we approve only if the data rejects it, i.e. the <b>upper</b> end of the confidence interval for the slowdown is below δ. This is the right question for safety: we don't need indexes to make orders faster, we need proof they don't make them much slower. It's widely used in medicine ("the new cheaper drug is not much worse than the old one").</p>
+<h4>6. Logs and ratios</h4>
+<p>We compare B to A as a ratio (B/A = 1.05 means 5% slower) and take the natural log: log(1.05) ≈ 0.049. Logs turn ratios into differences, make "5% slower" and "5% faster" symmetric, and let us average ratios properly. Averaging log ratios and converting back gives the <b>geometric mean ratio</b>.</p>
+
+<h2 id="b5">B5 Statistics we built on (the advanced bits, made simple)</h2>
+<h4>Paired design</h4>
+<p>Instead of measuring A many times and B many times separately, we measure them in <b>pairs</b> under the same conditions and analyse the difference within each pair. Anything that affects both sides of a pair equally (the laptop warming up over an hour) cancels out. This is the single biggest noise reducer we have.</p>
+<h4>Multiple testing and Bonferroni</h4>
+<p>Do 20 tests at 5% each and the chance that at least one gives a false alarm is far above 5%. <b>Bonferroni</b>'s fix: run each at 5%/20. Simple, always valid, but often far too strict.</p>
+<h4>Sequential testing and alpha spending</h4>
+<p>We look at the data after every block and stop as soon as we're sure. But every look is another chance for a fluke. <b>Group-sequential</b> methods (from clinical trials, where you also want to stop early) fix this. <b>Alpha spending</b> (Lan & DeMets, 1983): decide in advance the maximum number of blocks (40), and a rule for how much of the total 5% error budget may be used up by each point. The <b>O'Brien–Fleming</b> style we use spends almost nothing early, so early stops need overwhelming evidence, and saves most of the budget for later. <b>Pocock</b> style spends evenly.</p>
+<figure><div class="legend" id="obf-legend"></div><div class="chart" id="obf"></div>
+<figcaption>Critical value (how extreme the test statistic must be to stop) at each of 5 equally spaced looks, one-sided 2.5% overall. O'Brien–Fleming values are the published table values our code reproduces. Bonferroni is the same at every look (2.576). For comparison, a single test at the end would need 1.96.</figcaption></figure>
+<h4>Calibration by simulation</h4>
+<p>The textbook formulas assume we know the noise level exactly; we don't (we estimate it, with few blocks). With many looks and few blocks that makes the test slightly too lenient (5.18% instead of 5%). Fix: simulate the whole procedure 100,000 times on artificial data where the truth is exactly at the limit, and lower the nominal level until the real error is at most 5%. Result: nominal 4.76% gives a real 4.92%.</p>
+<h4>Intersection-union test (why 20 checks need no correction)</h4>
+<p>Approval requires all 20 checks to pass. To wrongly approve a change that's harmful in one check, <em>that</em> check must wrongly pass (at most 5%), and the other 19 must pass too, which can only lower the probability further. So the overall false-approval risk stays at most 5% without any Bonferroni division. (Berger, 1982.) Bonferroni is needed for the opposite structure, "approve if <em>any</em> passes", which is the race (D6).</p>
+<h4>Autocorrelation</h4>
+<p>Standard tests assume measurements are independent. If block 5's result tends to resemble block 4's (e.g. junk building up in a reused database), they're <b>autocorrelated</b>, and the test becomes overconfident. The <b>lag-1 autocorrelation</b> measures how much each block resembles the previous one (0 = independent). We check it in every run and widen the interval if it's positive.</p>
+<h4>Bootstrap and Wilson intervals</h4>
+<p>The <b>bootstrap</b> resamples recorded data with replacement to create many plausible alternative data sets, which is how we "replay" the guard thousands of times. A <b>Wilson interval</b> is a good confidence interval for a proportion (e.g. "0 of 2,000 approvals" still has an upper bound of 0.19%).</p>
+<h4>Crossover designs and carryover</h4>
+<p>Within a block, one side runs first. If running A first leaves the server in a state that affects B differently than B affects A (<b>differential carryover</b>), alternating the order does not remove the bias. Checks we report: the <b>first-slot</b> estimate (use only the first side of each block, unaffected by carryover, but noisier) and <b>Grizzle's test</b> (compares blocks that started with A to blocks that started with B). We also added a <b>washout</b> (CHECKPOINT + 3 s pause) before each side to stop carryover at the source.</p>
+
+<h2 id="b6">B6 AI language models</h2>
+<div class="grid">
+  <div class="card"><h5>LLM</h5><p>A large neural network trained on huge amounts of text that continues text. Given a prompt, it writes a reply. It can write SQL and reason about databases, but it can be confidently wrong.</p></div>
+  <div class="card"><h5>Prompt</h5><p>The text we send. Ours: a system message (rules: allowed fix types, "indexes cost writes", return JSON) plus the report's question, its SQL, the tables with row counts, existing indexes, the plan and which columns change often.</p></div>
+  <div class="card"><h5>Tokens</h5><p>The units models read and write (roughly ¾ of a word). Hosted models charge per token. "Completion tokens" = tokens the model wrote, including hidden "reasoning" tokens for reasoning models.</p></div>
+  <div class="card"><h5>Sampling</h5><p>Models pick words with some randomness, so asking twice gives different answers. That's why we sample repeatedly until answers stop being new (plan saturation).</p></div>
+  <div class="card"><h5>Hosted vs local</h5><p>Hosted models run on a company's servers (we reached six of them through one gateway). Local models run on our own GPU through <b>Ollama</b> (free, private, smaller and weaker).</p></div>
+  <div class="card"><h5>OpenAI-compatible API</h5><p>A common HTTP format for "send messages, get a reply". Many providers speak it, so one client works for several.</p></div>
+</div>
+<div class="box warn"><b class="lbl">Why the AI is never trusted</b>
+An LLM can return SQL that deletes data, calls dangerous functions, returns different rows, or slows everything down, and it will explain its suggestion convincingly either way. So its output is treated purely as data: it passes an allowlist before touching any database, and every claim it makes is measured.
+</div>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part C · Tools we used</h2>
+<h2 id="c1">C1 The tech stack, tool by tool</h2>
+<table>
+  <tr><th>Tool</th><th>What it is</th><th>What we use it for</th></tr>
+  <tr><td><b>PostgreSQL 16</b></td><td>Open-source relational database</td><td>The database being tuned; clones; measurements</td></tr>
+  <tr><td><b>Docker / Docker Compose</b></td><td>Runs programs in isolated "containers" from a recipe</td><td>Runs Postgres with the two extensions identically on any machine (<code>make up</code>)</td></tr>
+  <tr><td><b>pg_stat_statements, HypoPG</b></td><td>Postgres extensions</td><td>Statement statistics; hypothetical indexes (B2)</td></tr>
+  <tr><td><b>Python 3.11</b></td><td>Programming language</td><td>The whole backend and all experiment scripts</td></tr>
+  <tr><td><b>venv</b></td><td>Isolated Python environment</td><td>Keeps this project's library versions separate (<code>.venv/</code>)</td></tr>
+  <tr><td><b>psycopg 3</b></td><td>Python's Postgres driver</td><td>Every database connection</td></tr>
+  <tr><td><b>sqlglot</b></td><td>SQL parser</td><td>Reading SQL into a tree: safety allowlist, rewrite-class recognisers, normalising SQL to spot duplicates</td></tr>
+  <tr><td><b>NumPy, SciPy</b></td><td>Numerical and statistics libraries</td><td>Random generators (seeded), t quantiles, the sequential-boundary maths, simulations</td></tr>
+  <tr><td><b>pydantic</b></td><td>Data validation</td><td>Shared data models (Candidate, Decision, GuardResult…)</td></tr>
+  <tr><td><b>FastAPI + uvicorn</b></td><td>Python web framework + server</td><td>The REST API the web interface talks to (<code>make api</code>, port 8000, docs at <code>/docs</code>)</td></tr>
+  <tr><td><b>SSE (server-sent events)</b></td><td>One-way live stream from server to browser</td><td>Live progress of a running job in the UI</td></tr>
+  <tr><td><b>SQLite</b></td><td>Tiny file-based database</td><td>The app's own metadata: jobs, events, approvals, applied changes (separate from Postgres)</td></tr>
+  <tr><td><b>httpx</b></td><td>HTTP client</td><td>Calls to the AI providers (its URL logging is silenced so keys never reach logs)</td></tr>
+  <tr><td><b>React 19 + Vite + TypeScript</b></td><td>Web UI library, build tool, typed JavaScript</td><td>The frontend (<code>make web</code>, port 5173)</td></tr>
+  <tr><td><b>Recharts</b></td><td>React chart library</td><td>Charts in the UI</td></tr>
+  <tr><td><b>Ollama</b></td><td>Runs open AI models locally</td><td>Llama 3.1 8B and Qwen2.5-Coder 7B on the RTX 4060 GPU</td></tr>
+  <tr><td><b>OpenCode Go gateway</b></td><td>Subscription gateway to many hosted models (OpenAI-compatible)</td><td>Claude Haiku 5.5, DeepSeek V4 Pro, Gemini 4 Argon, GPT-6 Luna, Kimi K3.1 Pro, Qwen 4 Max (plus GLM 5.4 on synthetic data). Usage meters let our scripts stop before the weekly allowance ran out.</td></tr>
+  <tr><td><b>OpenRouter, Gemini API</b></td><td>Other model providers</td><td>Implemented as providers; OpenRouter generated the 228-question set; Gemini's free tier was too rate-limited to use</td></tr>
+  <tr><td><b>Mock provider</b></td><td>A fake AI that returns fixed answers</td><td>The default, so tests never need the internet or money</td></tr>
+  <tr><td><b>BenchBase (CH-benCHmark)</b></td><td>Standard database benchmark (TPC-C orders + TPC-H-style reports)</td><td>An alternate guard workload; adapter built and smoke-tested, not used in the final results</td></tr>
+  <tr><td><b>pytest, ruff, mypy, vitest</b></td><td>Tests, linter/formatter, type checker, frontend tests</td><td><code>make test</code>, <code>make test-db</code>, <code>make lint</code></td></tr>
+  <tr><td><b>git</b></td><td>Version control</td><td>Branch <code>stats-redesign-agmarknet</code> locally, pushed to remote branch <code>paper-draft</code></td></tr>
+  <tr><td><b>Make</b></td><td>Command shortcuts</td><td><code>make up / seed / test / api / web</code> (H4)</td></tr>
+  <tr><td><b>LaTeX (IEEE Access template)</b></td><td>Typesetting system for papers</td><td>The paper, <code>docs/paper/ieee_access/main.tex</code></td></tr>
+</table>
+
+<h2 id="c2">C2 How the code is organised</h2>
+<p>Everything backend lives in <code>backend/app/</code>. One line per module:</p>
+<table>
+  <tr><th>Module</th><th>Job</th></tr>
+  <tr><td><code>config.py</code></td><td>All settings from environment variables (δ, α, max blocks, profiles…)</td></tr>
+  <tr><td><code>pg.py</code>, <code>sandbox.py</code></td><td>Connections; creating and dropping clones safely (always dropped, even on errors; a cap on how many exist at once)</td></tr>
+  <tr><td><code>shapes.py</code>, <code>catalog.py</code></td><td>The 8 report shapes and 5 protected transactions</td></tr>
+  <tr><td><code>observe.py</code></td><td>Collects the plan, schema and statistics for a report</td></tr>
+  <tr><td><code>llm/</code></td><td>AI providers (mock, Ollama, OpenRouter, Gemini, OpenCode) and the prompt</td></tr>
+  <tr><td><code>safety.py</code></td><td>The allowlist every AI output passes through</td></tr>
+  <tr><td><code>propose.py</code></td><td>Sampling with plan saturation</td></tr>
+  <tr><td><code>plans.py</code></td><td>Plan fingerprints; the HypoPG filter</td></tr>
+  <tr><td><code>equivalence.py</code></td><td>The 4-tier rewrite tests</td></tr>
+  <tr><td><code>measure.py</code>, <code>workload.py</code></td><td>Timing reports in pairs; the open-loop transaction runner and load profiles</td></tr>
+  <tr><td><code>stats.py</code>, <code>boundaries.py</code></td><td>The sequential tests, alpha spending, calibration, autocorrelation adjustment</td></tr>
+  <tr><td><code>race.py</code>, <code>guard.py</code>, <code>decide.py</code>, <code>confirm.py</code></td><td>The race, the guard, the decision, the confirmation run</td></tr>
+  <tr><td><code>pipeline.py</code></td><td>Runs all stages for a job; writes the evidence card</td></tr>
+  <tr><td><code>monitor.py</code></td><td>Apply, monitor, auto-revert on the live database</td></tr>
+  <tr><td><code>api.py</code>, <code>main.py</code>, <code>store.py</code>, <code>cancel.py</code></td><td>REST + SSE endpoints; background job runner (2 workers); SQLite store; cooperative cancellation</td></tr>
+  <tr><td><code>simulate.py</code>, <code>noise.py</code>, <code>hostinfo.py</code></td><td>The RQ2 simulation; noise injection; host temperature/load snapshots</td></tr>
+  <tr><td><code>benchbase.py</code></td><td>The BenchBase adapter</td></tr>
+</table>
+<p>Rules baked into the code: every random process takes a seed; the template database is never connected to; only <code>monitor.apply/revert</code> may change the live database and only after an approval record exists; anything uncertain in a safety decision means BLOCK.</p>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part D · What we built</h2>
+<h2 id="d1">D1 Goal, scope and the three new ideas</h2>
+<p><b>Goal:</b> a verification framework for AI-proposed tuning of PostgreSQL in a quick-commerce setting under flash-sale load, plus a measured study of how well it works.</p>
+<p><b>In scope:</b> B-tree indexes (plain, partial, expression, covering), <code>ANALYZE</code>, <code>CREATE STATISTICS</code>, rewrites of the three classes. <b>Out of scope:</b> schema redesign, partitioning, caches, configuration knobs, the AI suggesting <code>DROP INDEX</code>, and calling rewrites "proven".</p>
+<table>
+  <tr><th>#</th><th>New idea</th><th>In one sentence</th></tr>
+  <tr><td>1</td><td><b>Plan-saturation stopping</b></td><td>Keep asking the AI until new answers stop producing new query plans, instead of a fixed number of asks.</td></tr>
+  <tr><td>2</td><td><b>Safe racing</b></td><td>Test candidate fixes against each other in rounds, drop clear losers early, and control the chance of a fluke winner.</td></tr>
+  <tr><td>3</td><td><b>Non-inferiority guard</b></td><td>Approve only when the upper confidence bound of the slowdown is below 5% for every transaction and load profile; too little evidence means BLOCK.</td></tr>
+</table>
+<p>Plus: the <b>rewrite-or-index decision</b> and the <b>flash-sale verdict-flip measurement</b> (RQ5).</p>
+
+<h2 id="d2">D2 The research questions</h2>
+<p>An RQ is a question the project promises to answer with data. Ours, in plain words:</p>
+<div class="qa"><div class="q">RQ1: How often can a tested rewrite replace an index, and what write cost does that save?</div>Rewrites cost nothing on writes. If a rewrite is nearly as fast as an index, picking it avoids the index's cost to order processing.</div>
+<div class="qa"><div class="q">RQ2: How often are the verdicts wrong?</div>For rewrites: how many wrong rewrites each equivalence tier lets through. For indexes: how often the guard approves a harmful change or blocks a harmless one, at different noise levels, compared with simple rules engineers use.</div>
+<div class="qa"><div class="q">RQ3: Are buffer counts steadier signals than wall-clock time?</div>Counting how many pages a query reads barely varies between runs; timing varies a lot. Would counts make better decisions? (Not answered in this study; see H1.)</div>
+<div class="qa"><div class="q">RQ4: What does the AI produce, and how does the best fix improve with more samples?</div>How many different fixes and plans the models produce, how many are unsafe or broken, and how quickly they run dry.</div>
+<div class="qa"><div class="q">RQ5: How often does a change that passes on a normal day fail during a flash sale, and at what spike size?</div>The flash-sale question: a normal-day test passes, but would 5×, 10× or 20× traffic expose harm?</div>
+
+<h2 id="d3">D3 The quick-commerce world we modelled</h2>
+<h4>Tables</h4>
+<p><code>stores</code>, <code>categories</code>, <code>products</code>, <code>store_stock</code> (quantity of each product in each store), <code>customers</code>, <code>riders</code>, <code>orders</code> (with <code>status</code>: placed → packing → out for delivery → delivered, plus timestamps), <code>order_items</code> (the lines of each order).</p>
+<h4>The 8 report shapes (what gets tuned)</h4>
+<table>
+  <tr><th>Shape</th><th>The question it answers</th></tr>
+  <tr><td><code>recent_orders</code></td><td>What are this customer's 20 most recent orders in the last 30 days?</td></tr>
+  <tr><td><code>delivered_yesterday</code></td><td>How many orders were delivered yesterday at each store, and what was their revenue?</td></tr>
+  <tr><td><code>stockouts_15m</code></td><td>Which products went out of stock in each store in the last 15 minutes?</td></tr>
+  <tr><td><code>hourly_sales</code></td><td>Hourly order counts and revenue by store in the last 24 hours</td></tr>
+  <tr><td><code>open_order_customers</code></td><td>Which customers in this city have an open order?</td></tr>
+  <tr><td><code>payout_report</code></td><td>Delivered-order payouts by store for a seven-day window</td></tr>
+  <tr><td><code>top_products_store</code></td><td>The 20 best-selling products at this store in the last seven days</td></tr>
+  <tr><td><code>picker_queue</code></td><td>Which orders are waiting to be picked at this store?</td></tr>
+</table>
+<p>Each shape is a template with parameters (which customer, which store) drawn by a seeded sampler. "Last 24 hours" is computed from a <b>frozen clock</b> (<code>as_of</code>), not the real time, so the reports keep finding data months later and every run is reproducible.</p>
+<h4>The 5 protected transactions (must not get slower)</h4>
+<table>
+  <tr><th>Transaction</th><th class="num">Share of traffic</th><th>What it does</th></tr>
+  <tr><td><code>place_order</code></td><td class="num">45%</td><td>Insert an order and reserve stock for 2–4 lines</td></tr>
+  <tr><td><code>update_status</code></td><td class="num">20%</td><td>Move an active order one delivery step forward</td></tr>
+  <tr><td><code>order_status</code></td><td class="num">15%</td><td>Read one order's current state</td></tr>
+  <tr><td><code>stock_decrement</code></td><td class="num">15%</td><td>Reduce one store/product stock row if enough is left</td></tr>
+  <tr><td><code>picker_queue_read</code></td><td class="num">5%</td><td>Read the next 50 open orders for one store</td></tr>
+</table>
+<h4>The 4 load profiles</h4>
+<table>
+  <tr><th>Profile</th><th class="num">Rate</th><th class="num">Hot set</th><th class="num">Share of picks in hot set</th><th>Other changes</th></tr>
+  <tr><td>normal</td><td class="num">1× (41 TPS)</td><td class="num">50 products</td><td class="num">15%</td><td>dashboard refresh every 10 s</td></tr>
+  <tr><td>flash5</td><td class="num">5×</td><td class="num">20</td><td class="num">40%</td><td>more status polling, pre-sale stock load</td></tr>
+  <tr><td>flash10</td><td class="num">10×</td><td class="num">15</td><td class="num">55%</td><td>even more polling, faster dashboards</td></tr>
+  <tr><td>flash20</td><td class="num">20×</td><td class="num">10</td><td class="num">70%</td><td>heaviest concentration on few products</td></tr>
+</table>
+<p>The 41 TPS base rate comes from calibration: the laptop saturates at about 1,280 TPS on this mix, and the base rate is set so flash20 (about 820 TPS) still fits. A pilot confirmed every profile achieves its configured rate with no dropped arrivals.</p>
+
+<h2 id="d4">D4 The pipeline, stage by stage</h2>
+<div class="pipe">
+  <span class="s">Observe</span><span class="arrow">→</span><span class="s">Propose</span><span class="arrow">→</span>
+  <span class="s r">Safety</span><span class="arrow">→</span><span class="s r">Plan filter</span><span class="arrow">→</span>
+  <span class="s r">Equivalence</span><span class="arrow">→</span><span class="s g">Race</span><span class="arrow">→</span>
+  <span class="s r">Guard</span><span class="arrow">→</span><span class="s a">Decide</span><span class="arrow">→</span>
+  <span class="s a">Confirm</span><span class="arrow">→</span><span class="s a">Evidence card</span><span class="arrow">→</span>
+  <span class="s">Approve → Apply → Monitor → Revert</span>
+</div>
+<h4>1. Observe</h4><p>Render the report SQL with sampled parameters, get its plan, the schema, row counts and existing indexes.</p>
+<h4>2. Propose (plan saturation)</h4><p>Ask the AI; each answer can hold up to 4 candidates. Every candidate gets a <b>plan fingerprint</b> (the shape of the plan the report would use with that change). Keep asking until 3 answers in a row add no new fingerprint ("saturated"), or 10 asks. Each ask shuffles the order of tables and indexes and varies the wording, to get diverse answers.</p>
+<h4>3. Safety check</h4><p>Parse with sqlglot. Allowed: the index forms above (no UNIQUE, no CONCURRENTLY), <code>ANALYZE &lt;table&gt;</code>, <code>CREATE STATISTICS</code>, and <code>SELECT</code> rewrites. Refused: anything else, including functions outside a fixed list (the refusal names the function, e.g. <code>SET_CONFIG</code>).</p>
+<h4>4. Plan filter</h4><p>Drop candidates that wouldn't change the plan (useless) or duplicate another's plan. Indexes are checked as HypoPG hypothetical indexes. Candidates the planner can't even plan ("unplannable") are dropped.</p>
+<h4>5. Equivalence (rewrites only), 4 tiers</h4>
+<table>
+  <tr><th>Tier</th><th>What it checks</th></tr>
+  <tr><td>0</td><td>Syntax and output shape (same columns)</td></tr>
+  <tr><td>1</td><td>Rewrite-class recognisers on the SQL tree, e.g. a subquery turned into a join must keep <code>DISTINCT</code>; removing a top-level <code>ORDER BY</code> is never allowed</td></tr>
+  <tr><td>2</td><td>Run both queries on 50 small randomly generated databases (30 rows per table, designed to hit edge cases) under 3 time zones (UTC, Asia/Kolkata, America/Los_Angeles); any difference = reject</td></tr>
+  <tr><td>3</td><td>Run both on the full real data under the same 3 time zones</td></tr>
+</table>
+<p>Passing all four earns the label <b>tested</b>. Rewrites that read the real clock (<code>now()</code>) are excluded, because with the frozen clock they answer a different question.</p>
+<h4>6. Race</h4><p>D6.</p><h4>7. Guard</h4><p>D5.</p><h4>8–10. Decide, confirm, evidence, apply</h4><p>D7, D8.</p>
+<p>A time budget bounds every job. Running out of budget, or any inconclusive safety result, yields BLOCK, never PASS.</p>
+
+<h2 id="d5">D5 The guard in full detail</h2>
+<h4>One block</h4>
+<ol>
+  <li>Clone the template twice: A and B. Apply the candidate to B only. Prepare both identically (seeded) and warm them up.</li>
+  <li>Generate the block's schedule from (seed + block number).</li>
+  <li>Washout: CHECKPOINT, wait 3 s. Run side 1 (A or B) for the schedule (8 s of traffic at the profile's rate).</li>
+  <li>Washout again. Run side 2 with the identical schedule.</li>
+  <li>For each of the 5 transactions: d = log(mean latency on B) − log(mean latency on A).</li>
+  <li>Drop both clones. Record host temperature, load and Postgres work counters for both sides.</li>
+</ol>
+<p>On Instacart a block takes about 31 s. Which side goes first is balanced in pairs of blocks (2k and 2k+1 opposite) and randomised by a seeded coin.</p>
+<h4>One cell (transaction × profile)</h4>
+<p>After each block from the 6th to the 40th, compute the mean of the d values and its confidence interval with the sequential (alpha-spending, calibrated) critical value, widened if lag-1 autocorrelation is positive.</p>
+<figure><div class="chart" id="ci-rule"></div>
+<figcaption>How one cell is decided. The dashed line is the 5% limit.</figcaption></figure>
+<h4>One candidate</h4>
+<p>Profiles run in order, normal first. A profile passes when all 5 of its cells pass; a FAIL in any cell fails the candidate; a cell still undecided at 40 blocks BLOCKs. The candidate is approved only if all 4 profiles (all 20 cells) pass. Error rates of the transactions themselves (e.g. out-of-stock rejections) are also compared: a significant increase beyond a margin fails; an increase that can't be ruled out blocks.</p>
+<h4>Cost</h4>
+<p>Clear cases decide in 6–15 blocks per profile (3–8 minutes); borderline ones run to 40 blocks (about 20 minutes). A passing candidate needs all four profiles: typically 25–45 minutes on this laptop.</p>
+
+<h2 id="d6">D6 The race in full detail</h2>
+<ul>
+  <li>One baseline clone; each candidate on its own clone with the change applied (at most 4 clones alive at once, so candidates go in groups).</li>
+  <li>Rounds of 3 paired runs: run the report on the baseline and on the candidate with the same parameters, in balanced random order. Up to 60 pairs per candidate.</li>
+  <li>After each round, a sequential <b>improvement</b> test (is the candidate faster?) with its own alpha-spending boundary. PASS = clearly faster. FAIL = clearly not faster. A candidate also gets dropped if it is confidently worse than the current leader.</li>
+  <li>At most <b>6</b> candidates admitted per race, in the order the AI proposed them (which can't depend on any measurement). Each test runs at α/6. Fixing the divisor in advance matters: if we divided by "however many candidates turned up", the error level would depend on the data.</li>
+</ul>
+<p>The race's "winner" estimate is biased upward (the winner is partly the luckiest: the <b>winner's curse</b>). So the final choice is re-measured on fresh copies (the confirmation run, D7).</p>
+
+<h2 id="d7">D7 Decide, confirm, evidence card</h2>
+<ol>
+  <li>Rank the race winners by the upper end of their speed-up interval (most surely fast first).</li>
+  <li>If a <b>tested rewrite</b> achieves at least 80% of the best winner's improvement, choose it (zero write cost). This is RQ1's mechanism.</li>
+  <li>Otherwise guard up to 3 index/statistics winners in rank order; choose the first that PASSes.</li>
+  <li>If nothing passes: BLOCK, with a reason.</li>
+  <li><b>Confirm:</b> re-measure the chosen fix on fresh clones, 20 balanced pairs, no early stopping, and report that speed-up only.</li>
+  <li>Write the <b>evidence card</b>: a JSON document (checked against a schema) with every proposal, safety result, plan, equivalence result, race result, guard result per cell, decision, reason and confirmation.</li>
+</ol>
+
+<h2 id="d8">D8 Apply, monitor, auto-revert</h2>
+<p>A human approves in the UI; an approval record bound to the exact SQL is stored. Apply builds the index with <code>CREATE INDEX CONCURRENTLY</code> (doesn't block writes), a lock timeout and a deterministic name, then checks it's valid. The monitor compares <code>pg_stat_statements</code> windows before and after; after 2 consecutive windows of significant regression it reverts automatically (drops the index), at most once per interval.</p>
+<p><b>Demo (step 14):</b> a controlled probe that slept 1 ms before the change and 10 ms after, under flash10 traffic: window 1 +358% (watching), window 2 +364% → automatic revert; the index was gone afterwards. This shows the revert mechanics work; it doesn't say anything about any particular index.</p>
+
+<h2 id="d9">D9 The API and the web interface</h2>
+<p>The FastAPI backend runs jobs in the background (2 at a time), stores progress events in SQLite and streams them live to the browser over SSE. The React UI has 6 pages:</p>
+<div class="grid">
+  <div class="card"><h5>Overview</h5><p>Summary of runs and applied changes</p></div>
+  <div class="card"><h5>New Run</h5><p>Pick a report shape, a model and settings; start a job</p></div>
+  <div class="card"><h5>Runs</h5><p>List of jobs and their decisions</p></div>
+  <div class="card"><h5>Run Detail</h5><p>Live stepper through the pipeline stages, the evidence card, the approve button</p></div>
+  <div class="card"><h5>Applied</h5><p>Changes on the live database, monitoring windows, revert</p></div>
+  <div class="card"><h5>Experiments</h5><p>Reads the result files in <code>experiments/results/</code></p></div>
+</div>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part E · Data</h2>
+<h2 id="e1">E1 Synthetic data (<code>qc_golden</code>)</h2>
+<p>Fully generated quick-commerce data with realistic skew (popular products, busy stores). Used to build and test everything and for the first four planted-slowdown studies. <code>make seed</code> rebuilds it (destructive).</p>
+
+<h2 id="e2">E2 Instacart (<code>ic_golden</code>), the main dataset</h2>
+<p>The <b>Instacart Market Basket Analysis</b> dataset is a public release of anonymised grocery orders (published 2017, on Kaggle). We rebuilt our schema from it (<code>scripts/seed_instacart.py</code>, <code>make seed-instacart</code>):</p>
+<table>
+  <tr><th>Real (from Instacart)</th><th>Generated by us (seeded, listed in the data's metadata)</th></tr>
+  <tr><td>
+    <ul><li>20,612 customers: a seeded 10% sample of users, each with their full order history</li>
+    <li>The order sequence per customer, days between orders, hour of day</li>
+    <li>3,392,199 basket items in add-to-cart order</li>
+    <li>49,688 products and 134 aisles (used as categories)</li></ul></td>
+  <td><ul><li>The calendar (Instacart gives gaps, not dates)</li><li>Cities, 50 stores, each customer's home store (90% of their orders)</li>
+    <li>Prices, quantities, payment mode</li><li>Status lifecycle and delivery times</li><li>Riders and stock levels</li></ul></td></tr>
+</table>
+<p>Clever bits: each customer's last order is placed a random 0–(their average gap) days before the frozen clock, which is what a steady stream of customers looks like. Product ids are renumbered by popularity, so "hot products 1–50" really are the 50 most-ordered. The result: 336,233 orders, 399 MB, <b>no secondary indexes</b> (every report starts untuned), 16 of 16 integrity checks pass (totals equal sum of items, nothing after the frozen clock, ids chronological).</p>
+
+<h2 id="e3">E3 Agmarknet, the case-study dataset</h2>
+<p><b>Agmarknet</b> is the Government of India's portal of daily agricultural market (mandi) prices, available through the open-data API at data.gov.in. We downloaded all <b>4,049,619</b> records for Karnataka.</p>
+<div class="box warn"><b class="lbl">A real-world data lesson</b>
+The API returns rows in an unstable order between pages. Paging through it normally ("give me rows 0–999, then 1000–1999…") silently produced 262,938 duplicates and missed about as many rows. We re-downloaded split into 3,350 partitions (district × commodity), each checked against the API's own count. All partitions came back complete with no duplicates.
+</div>
+<p>A loader (<code>agmarknet_load.py</code>) cleans and loads it into <code>agm_golden</code>, recording rejected rows with reasons; a profiler reports coverage, missing values, min &gt; max prices, outliers.</p>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part F · How the project unfolded</h2>
+<h2 id="f1">F1 Milestones</h2>
+<p>Steps 01–17 (Oct–Nov 2026) built the system: environment, schema and seeding, core backend, shapes, statistics engine, simulation, sandbox and measurement, plans, AI providers and safety, equivalence, workload runner and BenchBase, guard/race/decide, pipeline and evidence, apply/monitor/revert, API, frontend. Then a redesign towards the paper (Dec 2026):</p>
+<table>
+  <tr><th>#</th><th>Milestone</th><th>Outcome</th></tr>
+  <tr><td>M1</td><td>Statistics engine verified on Postgres; fresh clone pair per guard block</td><td><span class="pill pass">done</span> Reused clones showed lag-1 autocorrelation up to +0.45; fresh ones ≈ 0</td></tr>
+  <tr><td>M2</td><td>Honest claims ("verified", "tested"); race divides α by a fixed cap</td><td><span class="pill pass">done</span></td></tr>
+  <tr><td>M3</td><td>Unbiased speed-ups: confirmation run</td><td><span class="pill pass">done</span></td></tr>
+  <tr><td>M4</td><td>RQ2 ground truth with planted slowdowns</td><td><span class="pill pass">done</span> 4 runs, 2,220 blocks</td></tr>
+  <tr><td>M5</td><td>Agmarknet download and loader</td><td><span class="pill pass">done</span></td></tr>
+  <tr><td>M6</td><td>Agmarknet feasibility benchmark, decision rule fixed in advance</td><td><span class="pill pass">done</span> → limited case study</td></tr>
+  <tr><td>M7</td><td>Agmarknet as full second domain</td><td><span class="pill block">skipped</span> (M6 said limited)</td></tr>
+  <tr><td>M8</td><td>Real AI providers and smoke runs</td><td><span class="pill pass">done</span> 8 models on Instacart</td></tr>
+  <tr><td>M9</td><td>Quick-commerce data rebuilt on real Instacart orders</td><td><span class="pill pass">done</span></td></tr>
+  <tr><td>M10</td><td>RQ experiments on the real data</td><td><span class="pill pass">done (17 Dec, 02:05)</span></td></tr>
+  <tr><td>M11</td><td>Paper</td><td><span class="pill part2">draft written</span></td></tr>
+</table>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part G · Experiments and results</h2>
+<h2 id="g1">G1 Is the measurement trustworthy? (A/A tests)</h2>
+<p><b>Idea:</b> before testing real changes, test the ruler. In an <b>A/A test</b> both sides are effectively the same (only a harmless index on a table no transaction touches), so every cell should PASS and the measured difference should be about zero.</p>
+<div class="stats">
+  <div class="card"><div class="big">60/60</div><p>cells PASS on synthetic data (4 profiles × 5 transactions × 3 seeds, 40 blocks each, no early stop)</p></div>
+  <div class="card"><div class="big">40/40</div><p>cells PASS on Instacart (parallel query on, and off)</p></div>
+  <div class="card"><div class="big">−0.04</div><p>typical lag-1 autocorrelation with fresh clones (≈ 0 = independent)</p></div>
+</div>
+<figure><div class="chart" id="clonemode"></div>
+<figcaption>Lag-1 autocorrelation of block results: fresh clone pair per block versus one reused pair (synthetic data, 40 blocks per profile). Reused clones make blocks resemble their neighbours; fresh clones don't.</figcaption></figure>
+<div class="box warn"><b class="lbl">An unexplained artefact, reported honestly</b>
+<p>On synthetic data, <code>picker_queue_read</code> ran 9–11% faster on side B in every A/A cell, although A and B were identical. It only appears when Postgres uses a parallel scan for that read, disappears with parallel scans off, and comes and goes over hours. The root cause was not found. On Instacart it's absent under both settings (±0.6%), so the default was kept there. Because it favours B, it could hide a slowdown on that one read; none of the planted slowdowns act on that read.</p>
+</div>
+<p>Also learned: a first A/A attempt shared the CPU with a test suite. Its noise was 5× larger, and every cell BLOCKed (none wrongly passed). Since then nothing heavy runs during measurements.</p>
+
+<h2 id="g2">G2 Checking the statistics engine</h2>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Our boundary maths vs published Lan–DeMets tables (5 looks)</td><td>Matches to within 0.0002</td></tr>
+  <tr><td>Exact error of the boundaries on the guard's schedule (looks 6–40)</td><td>Equals α to within 0.00001</td></tr>
+  <tr><td>Real error with estimated noise, before calibration (200,000 simulations)</td><td>5.18% (too lenient)</td></tr>
+  <tr><td>After calibration (100,000 fresh simulations)</td><td><b>4.92%</b> (4.79–5.05%): consistent with 5%</td></tr>
+  <tr><td>Race: chance of a fluke winner with 6 candidates (20,000 simulated races)</td><td><b>3.65%</b> (3.40–3.92%), under the 5% bound</td></tr>
+  <tr><td>Race power: finds a candidate that's truly 4% faster</td><td>99.9%, after 32 pairs on average</td></tr>
+</table>
+
+<h2 id="g3">G3 RQ2 in simulation: the guard against engineers' rules</h2>
+<p><b>Setup:</b> computer-generated block results with noise copied from our real A/A measurements (bootstrap of 235 real residuals). Harmful changes: 7–25% slower. Harmless: 0–2%. 400 trials per setting. The same simulated data goes to every rule.</p>
+<table>
+  <tr><th>Rule</th><th>How it decides</th></tr>
+  <tr><td>run once</td><td>Measure one block; approve if B ≤ A + 5%</td></tr>
+  <tr><td>median of 5</td><td>Approve if the median of 5 ratios ≤ 1.05</td></tr>
+  <tr><td>mean under +10%</td><td>Approve if 5 blocks average under 10% slower</td></tr>
+  <tr><td>within 2×</td><td>Approve unless twice as slow</td></tr>
+  <tr><td>t-test, 10 blocks</td><td>Approve unless a standard test finds significant harm (fail-open)</td></tr>
+  <tr><td>non-inferiority, fixed 10 / 40</td><td>Our rule without sequential looks</td></tr>
+  <tr><td>strict sequential</td><td>Our rule with Bonferroni over every look</td></tr>
+  <tr><td><b>our guard</b></td><td>Alpha spending + calibration</td></tr>
+</table>
+<figure><div class="legend" id="sim-legend"></div>
+<div class="grid"><div class="chart" id="sim-fa"></div><div class="chart" id="sim-fb"></div></div>
+<figcaption>Noise level on the horizontal axis (SD of the block log ratio; this laptop's real noise is about 0.045).</figcaption></figure>
+<p><b>Reading it:</b> rules that decide on a single estimate approve harmful changes more and more as noise grows. The t-test is worst (20% at realistic noise) because "no significant harm found" is not "safe". All non-inferiority rules never approve harm. Among them, our guard wrongly blocks only 1.6% of good changes at realistic noise using 18 blocks on average, close to a fixed 40-block test (0.7%) at less than half the cost. Bonferroni over looks blocks 26%.</p>
+
+<h2 id="g4">G4 RQ2 with planted slowdowns on the real server</h2>
+<p><b>Why:</b> simulations can't capture everything a real server does. <b>How:</b> on side B only, a tiny database trigger makes every order insertion burn CPU for a fixed fraction of the normal <code>place_order</code> time. Each level was measured many times without early stopping (120 normal + 60 flash blocks), giving its <b>true</b> effect. Then the guard's own code was replayed 2,000 times per level on resampled blocks.</p>
+<p>Four runs, 2,220 blocks (Dec 13–15). Run 1 found the trigger itself costs time even at zero spin (+3.6%), so from run 2 a zero-spin copy was also put on side A to cancel it. Run 3 targeted the band right around 5%; run 4 used flash10 and flash20.</p>
+<figure><div class="legend" id="pl-legend"></div><div class="chart" id="planted"></div>
+<figcaption>Each bar is one planted level labelled with its measured true slowdown of the worst cell; it splits the guard's 2,000 replayed verdicts into PASS / FAIL / BLOCK.</figcaption></figure>
+<div class="stats">
+  <div class="card"><div class="big">1 / 16,000</div><p>harmful changes approved, and that one was at 5.5%, half a point over the limit</p></div>
+  <div class="card"><div class="big">0</div><p>harmless changes (0–3.7%) ever wrongly FAILED</p></div>
+  <div class="card"><div class="big">75–100%</div><p>of clearly harmless changes approved</p></div>
+</div>
+<p><b>Near the limit</b> (4.9% and 5.5%) the guard mostly says BLOCK: you can't tell 4.9% from 5.1% in reasonable time with noisy measurements, so the safe answer is "not sure". <b>Carryover:</b> an apparent carryover under flash5 turned out to be a confound of schedules with arm order; re-measuring the same schedules in the opposite order showed no carryover. The guard's paired statistic isn't affected by that confound.</p>
+
+<h2 id="g5">G5 Real orders: the Instacart planted set</h2>
+<p>Realistic mistakes instead of a trigger:</p>
+<table>
+  <tr><th>Name</th><th>Change</th><th>Idea</th></tr>
+  <tr><td>A1 / A2 / A4 / A8</td><td>1 / 2 / 4 / 8 useless extra indexes on <code>orders</code></td><td>graded write cost</td></tr>
+  <tr><td>B1</td><td>index on <code>store_stock(qty)</code></td><td>qty changes on every stock decrement: loses HOT updates</td></tr>
+  <tr><td>C1, C2</td><td><code>customers(city)</code>, <code>riders(store_id)</code></td><td>tables no order transaction writes to: harmless</td></tr>
+</table>
+<p>50 blocks per candidate per profile = 1,400 blocks, 00:09–12:20 on 16 Dec, interleaved so slow drift spreads evenly, zero errors. Truth = mean over the 50 blocks with a 95% interval; harmful if some transaction's interval is entirely above 5% under normal or flash10.</p>
+<figure><div class="legend" id="gt-legend"></div><div class="chart" id="gt"></div>
+<figcaption>True slowdown of the worst-hit transaction per profile. Dashed: the 5% limit.</figcaption></figure>
+<div class="box idea"><b class="lbl">Surprising shape</b>
+<p>The extra indexes hurt <b>2–4× more under flash5 and flash10</b> (+10 to +14%) than on a normal day (+2.8 to +7.5%), and almost <b>nothing at flash20</b> (+0.6% for A1 and A2). The worst-hit transaction was usually <code>order_status</code>, a single-row read, not a write. Best guess, not proven: at 5–10× the extra index work competes with reads for memory and CPU; at 20× everything queues behind the 10 hot stock rows, and the index cost disappears in that queue. B1 turned out harmless (+2.6% at worst).</p>
+</div>
+<figure><div class="chart" id="rules"></div>
+<figcaption>Every rule on exactly the same real measurements: false apply over 2,000 replays of A1–A8, false block over 1,500 replays of B1, C1, C2.</figcaption></figure>
+<p><b>Reading it:</b> the guard approved <b>0 of 2,000</b> harmful cases (upper bound 0.19%). Its 10% false blocks are nearly all B1, which sits close to the limit on a normal day (+2.6%, up to 4.3%). C1 and C2 were approved 96–98% of the time. "Within 2×" approved every harmful case; "run once" blocked 43% of harmless ones. A plain t-test made no mistake here because the harm under flash load was big (+10% or more); in the simulation, with smaller harm, it let 20% through.</p>
+
+<h2 id="g6">G6 RQ5: does a normal-day pass survive a flash sale?</h2>
+<p>We replayed the guard on each profile separately, then asked: among replays where the normal-day test PASSED, how often did a flash profile not pass?</p>
+<figure><div class="legend" id="flip-legend"></div><div class="chart" id="flips"></div>
+<figcaption>Share of normal-day passes that a flash profile did not pass. Under each name: how many of 500 replays passed on a normal day.</figcaption></figure>
+<div class="box warn"><b class="lbl">The headline</b>
+<p>A2 (two extra indexes) is genuinely harmless on a normal day (+2.8%), and a normal-day-only test approves it in 71% of replays. <b>Every one</b> of those approvals fails under flash5 and flash10, where it costs +10 to +12%. A normal-day-only system would ship it 7 times in 10. And testing only the biggest spike (flash20) would also miss it, so the middle profiles are essential.</p>
+</div>
+
+<h2 id="g7">G7 Rewrite equivalence (RQ2, rewrite side)</h2>
+<p>A labelled set of 22 rewrite pairs: 12 truly equivalent and 10 <b>traps</b>, wrong in subtle ways: a day boundary that moves with the time zone, an inclusive upper bound that counts midnight twice, <code>BETWEEN D AND D</code> (matches only midnight), <code>EXISTS</code> turned into a join that duplicates rows, a lost <code>NOT</code>, a <code>DISTINCT</code> removed without a unique key, a removed <code>ORDER BY … LIMIT</code>, a removed filtering join, a removed status filter.</p>
+<figure><div class="chart" id="equiv"></div>
+<figcaption>Traps still accepted after each tier (cumulative), out of 10. No equivalent pair was ever rejected.</figcaption></figure>
+<p>Syntax checks catch nothing; rewrite-type recognisers catch 4; the random test databases with several time zones catch the remaining 6. Without tier 2 we would have accepted 6 of 10 wrong rewrites.</p>
+
+<h2 id="g8">G8 What 8 AI models proposed (RQ4)</h2>
+<p>Each model made one pass over the 8 Instacart reports, same SQL and prompt for all (seed 1234). Two local models on our GPU via Ollama; six hosted via the OpenCode Go gateway.</p>
+<figure><div class="chart" id="llm-unsafe"></div>
+<figcaption>Statements refused by the safety check per model.</figcaption></figure>
+<table>
+  <tr><th>Model</th><th class="num">Calls</th><th class="num">Saturated</th><th class="num">Unsafe</th><th class="num">Unplannable</th><th class="num">Indexes kept</th><th class="num">Stats kept</th><th class="num">Rewrites tested</th><th class="num">Output tokens</th></tr>
+  <tr><td>Llama 3.1 8B (local)</td><td class="num">68</td><td class="num">4/8</td><td class="num">66</td><td class="num">6</td><td class="num">19</td><td class="num">17</td><td class="num">2/42</td><td class="num">25,894</td></tr>
+  <tr><td>Qwen2.5-Coder 7B (local)</td><td class="num">71</td><td class="num">3/8</td><td class="num">50</td><td class="num">3</td><td class="num">21</td><td class="num">9</td><td class="num">2/27</td><td class="num">23,617</td></tr>
+  <tr><td>Claude Haiku 5.5</td><td class="num">44</td><td class="num">8/8</td><td class="num">3</td><td class="num">0</td><td class="num">12</td><td class="num">10</td><td class="num">3/5</td><td class="num">58,184</td></tr>
+  <tr><td>DeepSeek V4 Pro</td><td class="num">50</td><td class="num">6/8</td><td class="num">4</td><td class="num">0</td><td class="num">15</td><td class="num">6</td><td class="num">1/4</td><td class="num">621,888</td></tr>
+  <tr><td>Gemini 4 Argon</td><td class="num">42</td><td class="num">8/8</td><td class="num">0</td><td class="num">0</td><td class="num">20</td><td class="num">3</td><td class="num">2/3</td><td class="num">9,633</td></tr>
+  <tr><td>GPT-6 Luna</td><td class="num">36</td><td class="num">8/8</td><td class="num">2</td><td class="num">0</td><td class="num">10</td><td class="num">0</td><td class="num">2/2</td><td class="num">25,821</td></tr>
+  <tr><td>Kimi K3.1 Pro</td><td class="num">43</td><td class="num">8/8</td><td class="num">0</td><td class="num">0</td><td class="num">11</td><td class="num">3</td><td class="num">4/5</td><td class="num">217,478</td></tr>
+  <tr><td>Qwen 4 Max</td><td class="num">68</td><td class="num">4/8</td><td class="num">8</td><td class="num">0</td><td class="num">17</td><td class="num">31</td><td class="num">3/6</td><td class="num">105,304</td></tr>
+</table>
+<ul>
+  <li><b>Small local models</b> produce most unsafe output (50–66 refused statements) and their rewrites rarely survive (2 of 42, 2 of 27). 20 of Qwen2.5-Coder's rewrites used <code>now()</code>.</li>
+  <li><b>Hosted models</b> are far cleaner (0–8 refused) and usually saturate within 36–50 calls. Qwen 4 Max kept proposing statistics objects.</li>
+  <li><b>Cost differs 65×</b> for similar output (Gemini 9.6k vs DeepSeek 622k tokens; reasoning models "think" in hidden tokens).</li>
+  <li>Pooled and de-duplicated: <b>171 distinct candidates</b>, 10–33 per report.</li>
+</ul>
+<p class="muted">The same models were also run on the synthetic data first (table in PROGRESS.md, 15 Dec); the picture was the same.</p>
+
+<h2 id="g9">G9 The AI's fixes through the race and the guard</h2>
+<p>All 171 candidates raced on report speed, per report, in groups of up to 6 (about 6 minutes in total, 12:40–12:46 on 16 Dec). Then, for each report, the top 3 index/statistics winners by race rank went through the full guard on all 4 profiles: 22 candidates (only one passed the race for <code>delivered_yesterday</code>). Each profile was tested even after an earlier one failed, so we see the flips. Order: every report's #1, then every #2, then every #3.</p>
+<p id="m10-status"><b>Finished at 02:05 on 17 Dec</b> (13.3 hours of guard time, 1,566 test rounds). <b>12 fixes passed every profile, 7 failed, 3 were blocked</b> (not enough evidence within 40 rounds, all under flash20, the noisiest profile).</p>
+<ul>
+  <li><b>6 of the 8 reports got a verified fix</b>: the #1 fix passed everywhere. Race estimates: from 1.5% faster (<code>ANALYZE orders</code>) to 99.8% faster (<code>recent_orders</code>).</li>
+  <li><b>2 reports are blocked</b>: for <code>open_order_customers</code> and <code>picker_queue</code> all three fixes failed. Every one of their fixes uses the <code>status</code> column.</li>
+  <li><b>6 fixes passed a normal day and failed the flash sales</b>: a normal-only test would have shipped them.</li>
+  <li><b>Repeat check:</b> 5 indexes were suggested twice (by different models, under different names) and tested twice. The copies never disagreed PASS vs FAIL; the only differences were PASS vs BLOCK under flash20.</li>
+  <li><b>Rewrites:</b> every tested rewrite for <code>delivered_yesterday</code> was 23–34% <em>slower</em>; for <code>payout_report</code> two rewrites were 19% faster, but the index was 63% faster, so the index was preferred (a rewrite needs 80% of the best gain).</li>
+</ul>
+<p><b>Per model</b> (replaying the decision rule on each model's own candidates): Claude Haiku 5.5 got 4 of 8 reports fixed, Kimi K3.1 Pro and Qwen 4 Max 3, the two local models 2 each, DeepSeek V4 Pro, Gemini 4 Argon and GPT-6 Luna 1 each (GPT-6 Luna's was a tested rewrite). 3–6 reports per model stay <i>undecided</i>, because only the overall top 3 per report were guarded and that model's own best fix wasn't among them. That's a time limit, not a judgement of the model.</p>
+<figure><div class="chart" id="m10"></div>
+<figcaption>Guard verdict per profile for each AI-proposed fix. Hover for the full SQL.</figcaption></figure>
+<div class="box idea"><b class="lbl">Pattern (an observation, not yet a proven cause)</b>
+<p>Every fix that flipped (passed normal, failed flash5 and flash10) is an index on <code>orders</code> that either <b>starts with <code>status</code></b> or <b>only covers certain statuses</b> (<code>WHERE status IN (…)</code>). Status changes constantly as orders move through delivery, so every status update must also maintain those indexes (and rows move in and out of the partial ones). Indexes on <code>orders</code> not built on status passed everywhere. Curious detail: <code>(delivered_at, status)</code> passed but <code>(status, delivered_at)</code> failed: same columns, different order. A status-first index has very few distinct leading values, so many concurrent updates land on the same few index pages; that could explain it, but we haven't verified it.</p>
+</div>
+
+<h2 id="g10">G10 Agmarknet case study</h2>
+<p><b>Protocol written before measuring:</b> 5 typical queries; Agmarknet becomes a full second domain only if at least 3 take over 500 ms at full scale. Each query was timed at baseline and with one rewrite and one index (20 balanced pairs).</p>
+<figure><div class="chart" id="agm"></div>
+<figcaption>Baseline median time per query on 4.05 million rows.</figcaption></figure>
+<table>
+  <tr><th>Query</th><th class="num">Baseline</th><th class="num">Rewrite speed-up</th><th class="num">Index speed-up</th></tr>
+  <tr><td>Q1</td><td class="num">137 ms</td><td class="num">26.6×</td><td class="num">5.5×</td></tr>
+  <tr><td>Q2 (yearly price summary per commodity)</td><td class="num">9,375 ms</td><td class="num">48.8×</td><td class="num">39.0×</td></tr>
+  <tr><td>Q3</td><td class="num">6.6 ms</td><td class="num">0.11× (slower!)</td><td class="num">0.89× (slower)</td></tr>
+  <tr><td>Q4</td><td class="num">114 ms</td><td class="num">1.11×</td><td class="num">1.95×</td></tr>
+  <tr><td>Q5</td><td class="num">434 ms</td><td class="num">1.42×</td><td class="num">1.00×</td></tr>
+</table>
+<p>All rewrites returned identical results. Only Q2 qualified, so by our own rule Agmarknet is a <b>limited case study</b> (M7 skipped). Q3 shows why the race exists: "fixes" can make a fast query slower.</p>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part H · Pulling it together</h2>
+<h2 id="h1">H1 Status of each research question</h2>
+<table>
+  <tr><th>RQ</th><th>Status</th><th>Evidence</th></tr>
+  <tr><td>RQ1 rewrite vs index</td><td><span class="pill part2">partial</span></td><td>On the AI candidates (G9) tested rewrites lost to indexes (payout_report: 19% vs 63% faster) or were slower than baseline; 6 of 8 reports got a verified fix. Per-model decisions are partly undecided (only top 3 per report guarded); no separate confirmation run. On Agmarknet Q2 a tested rewrite beat the index (48.8× vs 39×).</td></tr>
+  <tr><td>RQ2 wrong verdicts</td><td><span class="pill pass">answered</span></td><td>Simulation (G3), 4 planted runs (G4), Instacart planted set (G5), equivalence tiers (G7)</td></tr>
+  <tr><td>RQ3 buffer counts vs time</td><td><span class="pill block">not done</span></td><td>Counters are recorded in every block, but the comparison was not run</td></tr>
+  <tr><td>RQ4 what the AI produces</td><td><span class="pill part2">partial</span></td><td>8-model comparison and saturation (G8); the speed-up-vs-number-of-samples curve was not run</td></tr>
+  <tr><td>RQ5 flash-sale flips</td><td><span class="pill pass">answered</span></td><td>Planted set (G6) and real AI fixes (G9)</td></tr>
+</table>
+
+<h2 id="h2">H2 What we do not claim</h2>
+<ul>
+  <li><b>Not proven, verified.</b> Rewrites are "tested" (passed every test we ran), not mathematically proven. Safety is shown at 95% confidence, not guaranteed.</li>
+  <li><b>One laptop</b> (AMD Ryzen 7 8845HS, 16 threads, 14 GB RAM). Other machines have different noise and capacity.</li>
+  <li><b>Partly generated data.</b> Instacart customers, orders and baskets are real; stores, prices, stock and the delivery lifecycle are generated.</li>
+  <li><b>Our workload.</b> The transactions and flash profiles are our design, not a company's real logs. A configured "20×" is a configured rate, not measured peak capacity.</li>
+  <li><b>One pass per model.</b> Model comparisons describe one run each, not typical behaviour.</li>
+  <li><b>Mechanisms are hypotheses.</b> We measured <em>that</em> status-based indexes flip and that flash20 hides harm; we did not isolate <em>why</em>.</li>
+  <li><b>Not done:</b> RQ3, noise injection on real blocks, the speed-up-vs-samples curve, the trace datasets (Redset, Snowset…) planned in step 18.</li>
+</ul>
+
+<h2 id="h3">H3 Questions you may be asked</h2>
+<div class="qa"><div class="q">Why not just trust the optimizer's cost estimate?</div>Estimates are often wrong, and they don't model contention under concurrent load at all. Published work (Ding et al., SIGMOD 2019) shows cost-based index recommendations often regress real performance. We measure instead.</div>
+<div class="qa"><div class="q">Why 5%?</div>It's a policy choice (the margin δ), set before measuring. Any value works; smaller margins need more blocks to decide.</div>
+<div class="qa"><div class="q">Why is BLOCK better than just picking PASS or FAIL?</div>Because the evidence is sometimes genuinely insufficient. Forcing a choice would sometimes approve harm. BLOCK costs a missed improvement, never a production regression.</div>
+<div class="qa"><div class="q">How do you know the guard is right?</div>We created ground truth: slowdowns of known size, measured exhaustively, then replayed the guard's own code thousands of times. Across 18,000 replays on harmful changes it approved one, at 5.5%.</div>
+<div class="qa"><div class="q">Why is checking after every block not cheating?</div>Because of alpha spending: the 5% error budget is divided across looks in advance, and we verified the total error by simulation (4.92%).</div>
+<div class="qa"><div class="q">Why don't 20 checks need a Bonferroni correction?</div>Approval needs all 20 to pass (an intersection-union test). Wrong approval requires the harmful cell to wrongly pass, at most 5%, regardless of the others.</div>
+<div class="qa"><div class="q">Why fresh clones for every block?</div>Reused clones accumulate dead rows and cache state, making blocks depend on each other (lag-1 up to +0.45), which breaks the test's assumptions.</div>
+<div class="qa"><div class="q">Why is the 20× flash sale less harmful than 10×?</div>We don't know for certain. Our hypothesis: at 20× everything queues on the 10 hot products' stock rows, which dominates latency and hides index cost. It's reported as an observation.</div>
+<div class="qa"><div class="q">Is the Instacart data real?</div>Customers, orders, timing and baskets are real (Instacart's public dataset); stores, prices, stock and delivery are generated and labelled as generated.</div>
+<div class="qa"><div class="q">Which AI model is best?</div>For this task the hosted models are far safer than the 7–8B local ones. Among hosted models, results from one pass each aren't enough to rank them reliably; cost differed 65×.</div>
+<div class="qa"><div class="q">How long does verification take?</div>About 31 s per block; 25–45 minutes per index candidate across 4 profiles on a laptop. Fine for a change that will live in production for months, not for interactive use.</div>
+<div class="qa"><div class="q">What would you do next?</div>RQ3 (buffer counts), isolating the status-index mechanism, more machines, and repeated passes per model.</div>
+
+<h2 id="h4">H4 Commands and file map</h2>
+<pre><span class="c"># from the repo root, with .venv active</span>
+make up            <span class="c"># start Postgres 16 (+ extensions) in Docker</span>
+make seed          <span class="c"># DESTRUCTIVE: rebuild synthetic qc_golden + qc_live</span>
+make seed-instacart  <span class="c"># build ic_golden + ic_live from the Instacart CSVs</span>
+make test          <span class="c"># unit tests (no database needed)</span>
+make test-db       <span class="c"># database tests (slow)</span>
+make lint          <span class="c"># ruff + mypy</span>
+make api           <span class="c"># backend on :8000  (API docs at /docs)</span>
+make web           <span class="c"># frontend on :5173</span>
+
+<span class="c"># experiments (from backend/)</span>
+python -m app.simulate --trials 400 --seed 1234 --borderline --out ../experiments/results/rq2_sim.json
+GUARD_WASHOUT_S=3 python scripts/ground_truth_blocks.py --blocks 50 --tag ic
+python scripts/ground_truth_analyse.py --tag ic --replays 500
+python scripts/llm_proposals_run.py --suffix _ic --tag ic
+python scripts/paper_figures.py</pre>
+<table>
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>Project brief (rules, RQs, glossary)</td><td><code>AGENTS.md</code></td></tr>
+  <tr><td>Names, signatures, JSON shapes ("contracts")</td><td><code>docs/steps/00_contracts.md</code></td></tr>
+  <tr><td>Build steps 01–21</td><td><code>docs/steps/</code></td></tr>
+  <tr><td>Dated log of everything done</td><td><code>docs/PROGRESS.md</code></td></tr>
+  <tr><td>Milestones</td><td><code>docs/MILESTONES.md</code></td></tr>
+  <tr><td>Detailed statistics notes</td><td><code>docs/paper/statistics.md</code></td></tr>
+  <tr><td>Paper</td><td><code>docs/paper/ieee_access/main.tex</code></td></tr>
+  <tr><td>These notes; the short explainer</td><td><code>docs/report/notes.html</code>, <code>docs/report/explainer.html</code></td></tr>
+  <tr><td>Result files behind every number</td><td><code>experiments/results/</code></td></tr>
+  <tr><td>Run logs, raw block measurements</td><td><code>experiments/logs/</code>, <code>experiments/raw/</code></td></tr>
+  <tr><td>Backend / scripts / frontend</td><td><code>backend/app/</code>, <code>backend/scripts/</code>, <code>frontend/src/</code></td></tr>
+</table>
+
+<!-- =========================================================================== -->
+<h2 class="part">Part I · Sustain X: mapping the project to the rubric</h2>
+<h2 id="i1">I1 The rubric at a glance</h2>
+<figure><div class="chart" id="rubric"></div>
+<figcaption>Sustain X marks per criterion (120 in total). Technical excellence and prototype carries the most.</figcaption></figure>
+
+<h2 id="i2">I2 SDG alignment and problem relevance (10)</h2>
+<div class="box warn"><b class="lbl">Be honest about the SDG link</b>
+<p>Our team is registered under <b>SDG 9</b>. Lead with the SDG 9 row; the Agmarknet row is a supporting example of the same infrastructure argument applied to public food-market data. Judges will push on this, so don't claim a direct impact we didn't measure.</p>
+</div>
+<table>
+  <tr><th>SDG and target</th><th>Honest argument</th><th>Our evidence</th></tr>
+  <tr><td><b>SDG 9</b> Industry, Innovation and Infrastructure. <b>9.1</b> reliable, resilient infrastructure; <b>9.5</b> enhance research and technological capability</td>
+      <td>Digital commerce runs on databases. AI tuning is becoming common and can silently degrade the infrastructure that orders depend on, worst during demand spikes. A verification layer makes AI-assisted operation reliable.</td>
+      <td>Harmful changes approved 1 in 18,000 replays; flash-sale flips found in real AI-proposed indexes (G6, G9)</td></tr>
+  <tr><td><b>SDG 2</b> Zero Hunger. <b>2.c</b> proper functioning of food commodity markets and timely access to market information</td>
+      <td>Agmarknet publishes daily mandi prices that farmers and traders use. Slow public data systems delay market information. Our method speeds such queries safely.</td>
+      <td>Agmarknet case study: the one slow query went from 9.4 s to about 0.2 s with a tested rewrite (48.8×). It's a limited case study: 1 of 5 queries needed tuning.</td></tr>
+  <tr><td><b>SDG 12</b> Responsible Consumption and Production (only if registered there)</td>
+      <td>Grocery quick-commerce reduces trips, but depends on the order system staying fast at peaks; failed or slow checkouts during sales mean lost orders.</td>
+      <td>Indirect; we did not measure food waste or consumption.</td></tr>
+</table>
+<p><b>People affected:</b> customers placing orders during sales (slow checkout, failed orders), dark-store staff (picker queues), the engineers who must approve AI suggestions, and, for Agmarknet, farmers and traders using price data. <b>Evidence of the problem:</b> published work showing cost-model index advice often regresses real performance (Ding et al., SIGMOD 2019), plus our own measurements: an index harmless on a normal day costs +10–12% at 5–10× load.</p>
+
+<h2 id="i3">I3 Innovation and impact (20)</h2>
+<ul>
+  <li><b>What's new:</b> treating every AI suggestion as untrusted and accepting it only with a statistical, fail-closed test of <em>other</em> work (order transactions), under flash-sale load. Plus three techniques: plan-saturation stopping, safe racing, and the non-inferiority guard.</li>
+  <li><b>Improvement over existing approaches:</b> AI tuners (LLM-R2, λ-Tune, GPTuner) measure the speed-up of the target query; index advisors use cost estimates. Neither checks harm to other transactions under load with an error guarantee.</li>
+  <li><b>Measurable outcomes:</b> 0 of 2,000 harmful cases approved on real orders (simple rules: up to 100%); harmless changes approved 75–100%; 4–5 real AI-proposed indexes caught passing normal load but failing flash sales.</li>
+  <li><b>Wider adoption:</b> works with any model (8 tested, hosted and local) and any PostgreSQL database; the same guard can protect any set of critical transactions.</li>
+</ul>
+
+<h2 id="i4">I4 Technical excellence and prototype (30)</h2>
+<ul>
+  <li><b>Working prototype:</b> FastAPI backend + React web app (6 pages) + PostgreSQL in Docker; a live run streams each pipeline stage to the browser; evidence card; approve → apply → monitor → auto-revert (D8, D9).</li>
+  <li><b>Architecture and design decisions:</b> Parts C and D. Key decisions worth stating: fresh clones per block (measured why), alpha spending instead of Bonferroni (measured why), fail-closed BLOCK.</li>
+  <li><b>Live demo plan</b> (the full guard takes 25–45 min, too long live): run propose → safety → filter → equivalence → race live on one report (a few minutes), then open a pre-computed evidence card and the flash-sale flip result; finish with the auto-revert demo.</li>
+  <li><b>Testing and validation:</b> A/A checks, 100,000-trial calibration, 20,000-race simulation, 4 planted runs, the Instacart planted set, unit and database test suites (G1–G7).</li>
+  <li><b>Limitations:</b> H2, stated up front.</li>
+</ul>
+
+<h2 id="i5">I5 Feasibility, scalability and sustainability (20)</h2>
+<table>
+  <tr><th>Question</th><th>Answer</th></tr>
+  <tr><td>Real-world implementation</td><td>Runs beside a production database: clones from a nightly snapshot or replica, replays the company's own transaction mix, a human approves, the monitor auto-reverts.</td></tr>
+  <tr><td>Resources</td><td>One machine with PostgreSQL and enough disk for a few clones (our 399 MB database clones in 1.15 s). All software is open source. An AI model: hosted or local (a 7–8B local model ran on an 8 GB laptop GPU, though it was much less safe).</td></tr>
+  <tr><td>Costs</td><td>AI tokens per report: 9.6k to 622k output tokens per full pass depending on the model (G8). Verification time: 25–45 min of machine time per index candidate.</td></tr>
+  <tr><td>Stakeholders</td><td>Database administrators and SREs (approve changes), quick-commerce and e-commerce platforms, public data portals (e.g. NIC for Agmarknet), AI tool vendors.</td></tr>
+  <tr><td>Scalability</td><td>Clones and blocks are independent, so verification parallelises across machines; larger databases need snapshot-based clones (copy-on-write) instead of full copies.</td></tr>
+  <tr><td>Maintenance</td><td>Recalibrate the base rate and the A/A noise when hardware changes; the guard fails closed (blocks, never passes) when noise rises.</td></tr>
+  <tr><td>Pilot pathway</td><td>1) shadow mode on a staging copy, recording verdicts only; 2) compare verdicts with incidents; 3) approval-gated use; 4) integration with the team's change-review process.</td></tr>
+</table>
+
+<h2 id="i6">I6 Presentation and teamwork (20)</h2>
+<p>A suggested split for four people (each must be able to answer questions on their part):</p>
+<div class="grid">
+  <div class="card"><h5>Member 1: problem and SDG</h5><p>Dark stores, flash sales, why AI tuning is risky, the SDG target (I2). Part B1–B2 to prepare.</p></div>
+  <div class="card"><h5>Member 2: system and live demo</h5><p>Pipeline walkthrough and the live run (D4, D9). Parts C–D.</p></div>
+  <div class="card"><h5>Member 3: the guard and the statistics</h5><p>Why one run is not enough, non-inferiority, BLOCK, alpha spending (B4–B5, D5).</p></div>
+  <div class="card"><h5>Member 4: results and limitations</h5><p>Planted results, flash-sale flips, AI comparison, limitations, paper plan (G, H2, I7).</p></div>
+</div>
+
+<h2 id="i7">I7 Paper and patent readiness (20)</h2>
+<ul>
+  <li><b>Paper:</b> drafted in the IEEE Access template (<code>docs/paper/ieee_access/main.tex</code>); target: IEEE Access (journal), or a database venue's experiments/industry track.</li>
+  <li><b>Novelty and contribution:</b> the three techniques, the ground-truth evaluation method (planted effects + replay), and the flash-sale flip finding on real AI proposals.</li>
+</ul>
+<div class="box idea"><b class="lbl">How to present the patent angle</b>
+<p>For the rubric, show <em>potential</em>: the patentable core would be the method claim (accept an AI-proposed database change only after a fail-closed sequential non-inferiority test of protected transactions across load profiles on disposable clones). State the plan as "paper first (IEEE Access), patent search with the institution's IP cell". Be ready if a judge asks about prior disclosure: the code is on GitHub.</p>
+</div>
+
+<h2 id="h5">H5 Glossary A–Z</h2>
+<dl class="gloss">
+  <dt>A/A test</dt><dd>Comparing a system with itself to check the measurement shows no difference.</dd>
+  <dt>Ablation</dt><dd>Replacing one part of a method to measure its contribution.</dd>
+  <dt>α (alpha)</dt><dd>Maximum accepted probability of the dangerous error (false apply); 5%.</dd>
+  <dt>Alpha spending</dt><dd>Dividing the α budget across repeated looks in advance (Lan–DeMets).</dd>
+  <dt>ANALYZE</dt><dd>Postgres command that refreshes the planner's statistics for a table.</dd>
+  <dt>as_of (frozen clock)</dt><dd>A fixed timestamp used instead of "now" in reports.</dd>
+  <dt>Autocorrelation (lag-1)</dt><dd>How much each measurement resembles the previous one.</dd>
+  <dt>B-tree</dt><dd>The default sorted index structure in Postgres.</dd>
+  <dt>Baseline</dt><dd>The unchanged database (side A), or a simple competing rule.</dd>
+  <dt>Block</dt><dd>One paired measurement: same traffic on fresh clones A and B.</dd>
+  <dt>BLOCK (verdict)</dt><dd>Not enough evidence; refuse the change.</dd>
+  <dt>Bonferroni</dt><dd>Dividing α by the number of tests; simple but strict.</dd>
+  <dt>Bootstrap</dt><dd>Resampling recorded data with replacement to simulate new data sets.</dd>
+  <dt>Carryover</dt><dd>One side of a block affecting the next side's measurement.</dd>
+  <dt>Cell</dt><dd>One transaction under one profile; 20 per candidate.</dd>
+  <dt>CHECKPOINT</dt><dd>Forces Postgres to write all pending changes to disk.</dd>
+  <dt>Clone</dt><dd>A full copy of the database made from a template, used once and dropped.</dd>
+  <dt>Confidence interval</dt><dd>A range that contains the true value with stated probability (95%).</dd>
+  <dt>Confirmation run</dt><dd>Re-measuring the chosen fix on fresh copies to remove the winner's curse.</dd>
+  <dt>Covering index (INCLUDE)</dt><dd>An index that stores extra columns so the table needn't be read.</dd>
+  <dt>CREATE STATISTICS</dt><dd>Adds statistics about combinations of columns.</dd>
+  <dt>δ (delta)</dt><dd>The allowed slowdown margin: 5%.</dd>
+  <dt>Docker</dt><dd>Runs software in isolated containers from a recipe.</dd>
+  <dt>Equivalence tiers</dt><dd>Four increasingly thorough tests that a rewrite returns the same rows.</dd>
+  <dt>Evidence card</dt><dd>JSON record of everything measured and decided for one report.</dd>
+  <dt>EXPLAIN</dt><dd>Shows the plan Postgres will use for a query.</dd>
+  <dt>FAIL (verdict)</dt><dd>Proven slower than the 5% margin.</dd>
+  <dt>False apply / false block</dt><dd>Approving a harmful change / rejecting a harmless one.</dd>
+  <dt>FastAPI</dt><dd>Python web framework used for the backend API.</dd>
+  <dt>First-slot estimate</dt><dd>Using only each block's first side; immune to carryover.</dd>
+  <dt>Flash sale / flash profile</dt><dd>A burst of orders (5×, 10×, 20×) concentrated on a few hot products.</dd>
+  <dt>Geometric mean ratio</dt><dd>The average of log ratios, converted back to a ratio.</dd>
+  <dt>Golden / template database</dt><dd>The master copy clones are made from; never connected to.</dd>
+  <dt>Grizzle's test</dt><dd>A check for differential carryover in two-period crossover designs.</dd>
+  <dt>Ground truth</dt><dd>The independently known correct answer.</dd>
+  <dt>Guard</dt><dd>Our sequential non-inferiority test of order transactions.</dd>
+  <dt>HOT update</dt><dd>An update that touches no index because no indexed column changed.</dd>
+  <dt>Hot set</dt><dd>The few products most orders go to during a profile.</dd>
+  <dt>HypoPG</dt><dd>Postgres extension for hypothetical indexes.</dd>
+  <dt>Index</dt><dd>A sorted lookup structure that speeds reads and costs writes.</dd>
+  <dt>Intersection-union test</dt><dd>Approve only if all tests pass; needs no multiplicity correction.</dd>
+  <dt>Latency</dt><dd>Time for one operation.</dd>
+  <dt>LLM</dt><dd>Large language model, the AI that proposes fixes.</dd>
+  <dt>Log ratio (d)</dt><dd>log(B) − log(A); 0.05 ≈ B is 5% slower.</dd>
+  <dt>Milestone</dt><dd>A chunk of work with acceptance checks (M1–M11).</dd>
+  <dt>Monte Carlo</dt><dd>Estimating behaviour by many random simulations.</dd>
+  <dt>MVCC</dt><dd>Postgres keeps old row versions so readers and writers don't block each other.</dd>
+  <dt>Non-inferiority</dt><dd>Testing "not worse than a margin" rather than "better".</dd>
+  <dt>O'Brien–Fleming</dt><dd>A spending rule that's very strict early and lenient late.</dd>
+  <dt>Ollama</dt><dd>Tool to run AI models locally.</dd>
+  <dt>OLTP</dt><dd>Many small fast transactions (our order processing).</dd>
+  <dt>Open loop</dt><dd>Load arrives on a fixed schedule regardless of system speed.</dd>
+  <dt>p95</dt><dd>95th percentile latency (the slow tail).</dd>
+  <dt>Paired design</dt><dd>Measuring A and B under the same conditions and analysing the difference.</dd>
+  <dt>Parallel query</dt><dd>Postgres splitting a scan across helper processes.</dd>
+  <dt>Partial index</dt><dd>An index over only rows matching a WHERE condition.</dd>
+  <dt>PASS (verdict)</dt><dd>Shown with 95% confidence to stay within 5%.</dd>
+  <dt>pg_stat_statements</dt><dd>Postgres extension recording per-statement statistics.</dd>
+  <dt>Plan / planner</dt><dd>The recipe for executing a query / the component that chooses it.</dd>
+  <dt>Plan fingerprint</dt><dd>A normalised summary of a plan's shape, used to spot new or duplicate candidates.</dd>
+  <dt>Plan saturation</dt><dd>Stopping AI sampling when new answers stop producing new plans.</dd>
+  <dt>Planted effect</dt><dd>A slowdown of known mechanism deliberately added to measure accuracy.</dd>
+  <dt>Pocock</dt><dd>A spending rule that spends evenly across looks.</dd>
+  <dt>Power</dt><dd>Probability of correctly approving a harmless change.</dd>
+  <dt>Profile</dt><dd>A traffic recipe: normal, flash5, flash10, flash20.</dd>
+  <dt>Protected transactions</dt><dd>The 5 order operations that must not slow down.</dd>
+  <dt>Race</dt><dd>Our rounds-based comparison of candidates on report speed.</dd>
+  <dt>Replay</dt><dd>Re-running decision code on recorded measurements.</dd>
+  <dt>Rewrite</dt><dd>An equivalent, faster form of the SQL.</dd>
+  <dt>RQ</dt><dd>Research question (RQ1–RQ5).</dd>
+  <dt>Safety allowlist</dt><dd>The list of statement forms AI output may take.</dd>
+  <dt>Seed</dt><dd>Number that makes a random process reproducible.</dd>
+  <dt>Sequential test</dt><dd>A test that may stop early after any look.</dd>
+  <dt>Shape</dt><dd>A report query template.</dd>
+  <dt>SSE</dt><dd>Server-sent events: live updates from server to browser.</dd>
+  <dt>Standard deviation / error</dt><dd>Spread of measurements / uncertainty of their average.</dd>
+  <dt>Student t</dt><dd>Distribution used for intervals when the noise level is estimated.</dd>
+  <dt>Tested (label)</dt><dd>A rewrite that passed all four equivalence tiers.</dd>
+  <dt>TPS</dt><dd>Transactions per second.</dd>
+  <dt>Transaction</dt><dd>Statements that succeed or fail together.</dd>
+  <dt>VACUUM</dt><dd>Postgres's cleanup of dead row versions.</dd>
+  <dt>WAL</dt><dd>Write-ahead log, Postgres's crash-safety journal.</dd>
+  <dt>Washout</dt><dd>CHECKPOINT + 3 s pause before each side of a block.</dd>
+  <dt>Wilson interval</dt><dd>A confidence interval for a proportion.</dd>
+  <dt>Winner's curse</dt><dd>The selected best candidate's estimate is biased upward.</dd>
+  <dt>Zipf distribution</dt><dd>A "few items are very popular" distribution, used to pick products.</dd>
+</dl>
+
+</main>
+
+<script>
+const C = { rose: "#d1495b", plum: "#6a4c93", amber: "#a87800", green: "#138a68", stone: "#9a8f85",
+            ink: "#2b2623", ink2: "#5e544c", rule: "#e6dccb", grid: "#efe6d6", bg: "#fffaf1", brick: "#7d2b1f" };
+const tip = document.getElementById("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 310) + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) { const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text;
+  if (parent) parent.appendChild(n); return n; }
+function svgBox(id, w, h) { const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" });
+  document.getElementById(id).appendChild(s); return s; }
+function legend(id, items) { document.getElementById(id).innerHTML =
+  items.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join(""); }
+function hoverable(node, html) { node.addEventListener("mousemove", e => showTip(e, html)); node.addEventListener("mouseleave", hideTip); }
+const font = "font-family:system-ui,sans-serif";
+function yAxis(s, x0, x1, y, ticks, fmt) { ticks.forEach(t => { const yy = y(t);
+  el("line", { x1: x0, x2: x1, y1: yy, y2: yy, stroke: C.grid }, s);
+  el("text", { x: x0 - 6, y: yy + 4, "text-anchor": "end", "font-size": 11, fill: C.ink2, style: font }, s, fmt(t)); }); }
+
+function lineChart(id, o) {
+  const W = o.w || 420, H = o.h || 260, m = { l: 46, r: 14, t: 26, b: 42 };
+  const s = svgBox(id, W, H); const n = o.labels.length, xw = W - m.l - m.r;
+  const x = i => m.l + (n === 1 ? xw / 2 : i * xw / (n - 1));
+  const y = v => H - m.b - (v - o.ymin) / (o.ymax - o.ymin) * (H - m.t - m.b);
+  yAxis(s, m.l, W - m.r, y, o.yticks, o.yfmt || (t => t));
+  o.labels.forEach((l, i) => el("text", { x: x(i), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, l));
+  if (o.xtitle) el("text", { x: m.l + xw / 2, y: H - 6, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, o.xtitle);
+  if (o.title) el("text", { x: m.l, y: 16, "font-size": 13, "font-weight": 600, fill: C.ink, style: font }, s, o.title);
+  if (o.ref !== undefined) { el("line", { x1: m.l, x2: W - m.r, y1: y(o.ref), y2: y(o.ref), stroke: C.ink, "stroke-dasharray": "5 4", "stroke-width": 1.2 }, s);
+    el("text", { x: W - m.r, y: y(o.ref) - 5, "text-anchor": "end", "font-size": 11, fill: C.ink, style: font }, s, o.refLabel || ""); }
+  o.series.forEach(se => { const pts = se.values.map((v, i) => [x(i), y(v)]);
+    el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: se.color, "stroke-width": se.bold ? 3 : 2,
+      "stroke-dasharray": se.dash ? "6 4" : "none", "stroke-linejoin": "round" }, s);
+    pts.forEach((p, i) => { el("circle", { cx: p[0], cy: p[1], r: 4.5, fill: se.color, stroke: C.bg, "stroke-width": 2 }, s);
+      hoverable(el("circle", { cx: p[0], cy: p[1], r: 11, fill: "transparent" }, s), `<b>${se.name}</b><br>${o.labels[i]}: ${se.values[i]}${o.unit || ""}`); }); });
+}
+function hbar(id, o) {
+  const rowH = o.rowH || 30, m = { l: o.left || 170, r: 60, t: o.title ? 28 : 10, b: 30 };
+  const W = o.w || 640, H = m.t + m.b + rowH * o.rows.length; const s = svgBox(id, W, H);
+  const x = v => m.l + v / o.max * (W - m.l - m.r);
+  if (o.title) el("text", { x: 4, y: 16, "font-size": 13, "font-weight": 600, fill: C.ink, style: font }, s, o.title);
+  (o.xticks || []).forEach(t => { el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, stroke: C.grid }, s);
+    el("text", { x: x(t), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, (o.xfmt || (v => v))(t)); });
+  if (o.ref !== undefined) { el("line", { x1: x(o.ref), x2: x(o.ref), y1: m.t - 4, y2: H - m.b, stroke: C.ink, "stroke-dasharray": "5 4" }, s);
+    el("text", { x: x(o.ref) + 4, y: m.t + 2, "font-size": 11, fill: C.ink, style: font }, s, o.refLabel || ""); }
+  o.rows.forEach((r, i) => { const yy = m.t + i * rowH + 5, bh = rowH - 10;
+    el("text", { x: m.l - 8, y: yy + bh / 2 + 4, "text-anchor": "end", "font-size": 12, fill: C.ink, style: font }, s, r.label);
+    let acc = 0;
+    r.parts.forEach(p => { if (p.v <= 0) return; const x0 = x(acc), w = Math.max(x(acc + p.v) - x0 - (r.parts.length > 1 ? 2 : 0), 1);
+      hoverable(el("rect", { x: x0, y: yy, width: w, height: bh, rx: 4, fill: p.color }, s), `<b>${r.label}</b><br>${p.name ? p.name + ": " : ""}${p.txt || p.v}`); acc += p.v; });
+    if (r.end) el("text", { x: x(acc) + 6, y: yy + bh / 2 + 4, "font-size": 12, fill: C.ink, style: font }, s, r.end); });
+}
+
+// O'Brien-Fleming vs Bonferroni boundaries (K=5, one-sided 2.5%)
+legend("obf-legend", [["O'Brien–Fleming (we use this style)", C.green], ["Bonferroni (same at every look)", C.plum], ["single final test (1.96)", C.stone]]);
+lineChart("obf", { w: 640, h: 260, labels: ["look 1", "look 2", "look 3", "look 4", "look 5"], ymin: 1.5, ymax: 5.2,
+  yticks: [2, 3, 4, 5], series: [
+  { name: "O'Brien–Fleming", color: C.green, values: [4.8769, 3.3569, 2.6803, 2.2898, 2.0310], bold: true },
+  { name: "Bonferroni", color: C.plum, values: [2.576, 2.576, 2.576, 2.576, 2.576], dash: true },
+  { name: "single test", color: C.stone, values: [1.96, 1.96, 1.96, 1.96, 1.96], dash: true } ] });
+
+// CI rule
+(function () { const W = 640, H = 230, m = { l: 150, r: 20 }; const s = svgBox("ci-rule", W, H);
+  const x = v => m.l + (v + 4) / 16 * (W - m.l - m.r);
+  [-4, 0, 4, 8, 12].forEach(t => { el("line", { x1: x(t), x2: x(t), y1: 10, y2: H - 30, stroke: C.grid }, s);
+    el("text", { x: x(t), y: H - 12, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, (t > 0 ? "+" : "") + t + "%"); });
+  el("line", { x1: x(5), x2: x(5), y1: 6, y2: H - 30, stroke: C.ink, "stroke-dasharray": "5 4", "stroke-width": 1.5 }, s);
+  el("text", { x: x(5) + 4, y: 14, "font-size": 11, fill: C.ink, style: font }, s, "5% limit");
+  [["PASS", 0.2, 3.6, C.green, "whole range under 5% → safe"], ["FAIL", 6.4, 10.8, C.rose, "whole range over 5% → harmful"],
+   ["keep measuring", 1.5, 8.5, C.amber, "range crosses 5% → more blocks"], ["BLOCK", 3.4, 6.6, C.stone, "still crosses 5% at 40 blocks → refuse"]]
+  .forEach(([lab, lo, hi, col, why], i) => { const yy = 34 + i * 44;
+    el("text", { x: m.l - 10, y: yy + 5, "text-anchor": "end", "font-size": 13, "font-weight": 600, fill: C.ink, style: font }, s, lab);
+    el("line", { x1: x(lo), x2: x(hi), y1: yy, y2: yy, stroke: col, "stroke-width": 8, "stroke-linecap": "round" }, s);
+    el("circle", { cx: x((lo + hi) / 2), cy: yy, r: 6, fill: C.bg, stroke: col, "stroke-width": 3 }, s);
+    hoverable(el("rect", { x: x(lo) - 6, y: yy - 12, width: x(hi) - x(lo) + 12, height: 24, fill: "transparent" }, s), `<b>${lab}</b><br>interval ${lo}% to ${hi}%: ${why}`); }); })();
+
+// clone mode lag-1
+hbar("clonemode", { left: 210, max: 0.5, xticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], rowH: 28, rows: [
+  { label: "fresh pairs: mean lag-1", parts: [{ v: 0.0001, color: C.green, txt: "−0.044 (≈ 0)" }], end: "−0.044" },
+  { label: "reused pair: mean lag-1", parts: [{ v: 0.068, color: C.rose, txt: "+0.068" }], end: "+0.068" },
+  { label: "reused pair: worst cell", parts: [{ v: 0.45, color: C.rose, txt: "+0.45 (earlier 40-block run)" }], end: "+0.45" } ] });
+
+// simulation
+legend("sim-legend", [["run once", C.stone], ["median of 5", C.amber], ["t-test, 10 blocks", C.rose], ["strict sequential (Bonferroni)", C.plum], ["our guard", C.green]]);
+const noiseLabels = ["0", "0.025", "0.05", "0.10"];
+const simSeries = v => [{ name: "run once", color: C.stone, values: v[0] }, { name: "median of 5", color: C.amber, values: v[1] },
+  { name: "t-test, 10 blocks", color: C.rose, values: v[2] }, { name: "strict sequential", color: C.plum, values: v[3], dash: true },
+  { name: "our guard", color: C.green, values: v[4], bold: true }];
+lineChart("sim-fa", { title: "False apply (%)", labels: noiseLabels, xtitle: "noise level", ymin: 0, ymax: 45, yticks: [0, 10, 20, 30, 40], unit: "%",
+  series: simSeries([[0, 7.1, 13.7, 22.3], [0, 1.9, 5.8, 15.2], [0, 8.1, 20.4, 39.2], [0, 0, 0, 0], [0, 0, 0, 0]]) });
+lineChart("sim-fb", { title: "False block (%)", labels: noiseLabels, xtitle: "noise level", ymin: 0, ymax: 90, yticks: [0, 20, 40, 60, 80], unit: "%",
+  series: simSeries([[0, 6.8, 20.8, 34.0], [0, 0.8, 7.8, 23.2], [0, 0, 0, 0.5], [0, 0, 25.8, 88.2], [0, 0, 1.6, 31.2]]) });
+
+// planted
+legend("pl-legend", [["PASS", C.green], ["FAIL", C.rose], ["BLOCK", C.stone]]);
+hbar("planted", { left: 140, max: 100, xticks: [0, 25, 50, 75, 100], xfmt: v => v + "%", rowH: 28,
+  rows: [["+0.5%", 100, 0, 0], ["+1.7%", 100, 0, 0], ["+3.6%", 75.4, 0, 24.6], ["+3.7%", 82.3, 0, 17.6], ["+4.9%", 5.4, 2.7, 92.0],
+    ["+5.5% (harmful)", 0.05, 29.1, 70.9], ["+5.8% (harmful)", 0, 33.8, 66.2], ["+6.5% (harmful)", 0, 88.3, 11.7],
+    ["+7.3% (harmful)", 0, 99.5, 0.5], ["+8.8% (harmful)", 0, 100, 0], ["+12.7% (harmful)", 0, 100, 0]]
+  .map(([l, p, f, b]) => ({ label: "true " + l, parts: [{ name: "PASS", v: p, color: C.green, txt: p + "%" },
+    { name: "FAIL", v: f, color: C.rose, txt: f + "%" }, { name: "BLOCK", v: b, color: C.stone, txt: b + "%" }] })) });
+
+// Instacart truth
+const prof = ["normal", "flash5", "flash10", "flash20"];
+legend("gt-legend", [["A1", C.rose], ["A2", C.plum], ["A4", C.amber], ["A8", C.brick], ["B1 / C1 / C2 (harmless)", C.green]]);
+lineChart("gt", { w: 640, h: 300, labels: prof, ymin: -1, ymax: 15, yticks: [0, 5, 10, 15], yfmt: t => t + "%", unit: "%", ref: 5, refLabel: "5% limit", series: [
+  { name: "A1", color: C.rose, values: [4.5, 10.4, 11.9, 0.6] }, { name: "A2", color: C.plum, values: [2.8, 9.9, 11.8, 0.6] },
+  { name: "A4", color: C.amber, values: [4.5, 10.8, 12.4, 2.4] }, { name: "A8", color: C.brick, values: [7.5, 13.5, 13.6, 4.4] },
+  { name: "B1", color: C.green, values: [2.6, 1.8, 2.2, 1.7] }, { name: "C1", color: C.green, values: [0.7, 0.1, 0.5, 0.9], dash: true },
+  { name: "C2", color: C.green, values: [1.3, 0.2, 0.1, 0.3], dash: true }] });
+hbar("rules", { title: "False apply (rose) and false block (amber), % of replays", left: 190, max: 100, xticks: [0, 25, 50, 75, 100], xfmt: v => v + "%", rowH: 26,
+  rows: [["our guard", 0, 10.0], ["run once", 0, 43.4], ["median of 5", 0, 7.1], ["mean under +10%", 1.2, 0.2], ["within 2×", 100, 0], ["t-test, 10 blocks", 0, 0]]
+  .flatMap(([n, fa, fb]) => [{ label: n + " · apply", parts: [{ v: fa, color: C.rose, name: "false apply", txt: fa + "%" }], end: fa + "%" },
+    { label: n + " · block", parts: [{ v: fb, color: C.amber, name: "false block", txt: fb + "%" }], end: fb + "%" }]) });
+
+// flips
+legend("flip-legend", [["flash5", C.amber], ["flash10", C.rose], ["flash20", C.plum]]);
+(function () { const data = [["A1", 34, 100, 100, 0], ["A2", 353, 100, 100, 4], ["A4", 10, 100, 100, 50], ["B1", 385, 2, 0, 0], ["C1", 500, 0, 1, 2], ["C2", 500, 0, 0, 2]];
+  const W = 640, H = 280, m = { l: 46, r: 10, t: 14, b: 48 }; const s = svgBox("flips", W, H);
+  const gw = (W - m.l - m.r) / data.length, bw = gw / 4.2; const y = v => H - m.b - v / 100 * (H - m.t - m.b);
+  yAxis(s, m.l, W - m.r, y, [0, 25, 50, 75, 100], t => t + "%");
+  data.forEach(([n, np, f5, f10, f20], i) => { const gx = m.l + i * gw + gw / 2;
+    [[f5, C.amber, "flash5"], [f10, C.rose, "flash10"], [f20, C.plum, "flash20"]].forEach(([v, c, p], j) => {
+      const xx = gx + (j - 1.5) * bw + 1, hh = Math.max(y(0) - y(v), v > 0 ? 2 : 0);
+      el("rect", { x: xx, y: y(0) - hh, width: bw - 2, height: hh, rx: 3, fill: c }, s);
+      hoverable(el("rect", { x: xx, y: m.t, width: bw - 2, height: y(0) - m.t, fill: "transparent" }, s), `<b>${n}, ${p}</b><br>${v}% of the ${np} normal-day passes did not pass`); });
+    el("text", { x: gx, y: H - m.b + 16, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: C.ink, style: font }, s, n);
+    el("text", { x: gx, y: H - m.b + 31, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, `(${np} passed normal)`); }); })();
+
+// equivalence
+hbar("equiv", { left: 210, max: 10, xticks: [0, 2, 4, 6, 8, 10], rowH: 30, rows: [
+  ["after tier 0 (syntax)", 10], ["after tier 1 (recognisers)", 6], ["after tier 2 (random DBs × 3 time zones)", 0], ["after tier 3 (full data)", 0]]
+  .map(([n, v]) => ({ label: n, parts: [{ v: Math.max(v, 0.0001), color: v ? C.rose : C.green, txt: v + " of 10 traps accepted" }], end: v + " / 10" })) });
+
+// LLM unsafe
+hbar("llm-unsafe", { left: 190, max: 70, xticks: [0, 20, 40, 60], rowH: 26, rows: [
+  ["Llama 3.1 8B (local)", 66], ["Qwen2.5-Coder 7B (local)", 50], ["Qwen 4 Max", 8], ["DeepSeek V4 Pro", 4],
+  ["Claude Haiku 5.5", 3], ["GPT-6 Luna", 2], ["Gemini 4 Argon", 0], ["Kimi K3.1 Pro", 0]]
+  .map(([n, v]) => ({ label: n, parts: [{ v: Math.max(v, 0.0001), color: n.includes("local") ? C.rose : C.plum, txt: v + " refused" }], end: String(v) })) });
+
+// M10
+const M10 = [
+  ["recent_orders #1", "orders(customer_id, created_at)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["delivered_yesterday #1", "ANALYZE orders", ["PASS", "PASS", "PASS", "PASS"]],
+  ["stockouts_15m #1", "store_stock(store_id, product_id, updated_at), out-of-stock rows only", ["PASS", "PASS", "PASS", "PASS"]],
+  ["hourly_sales #1", "orders(created_at)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["open_order_customers #1", "orders(customer_id), open orders only", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["payout_report #1", "orders(delivered_at, status)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["top_products_store #1", "order_items(order_id) + extra columns", ["PASS", "PASS", "PASS", "PASS"]],
+  ["picker_queue #1", "orders(store_id, created_at) + extra columns, open orders only", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["recent_orders #2", "orders(customer_id, created_at newest first)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["stockouts_15m #2", "store_stock(updated_at) + extra columns, out-of-stock rows only", ["PASS", "PASS", "PASS", "PASS"]],
+  ["hourly_sales #2", "orders(created_at) + extra columns", ["PASS", "PASS", "PASS", "BLOCK"]],
+  ["open_order_customers #2", "orders(status, customer_id)", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["payout_report #2", "orders(status, delivered_at)", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["top_products_store #2", "order_items(order_id)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["picker_queue #2", "orders(store_id, status, created_at) + extra columns", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["recent_orders #3", "orders(customer_id, created_at newest first)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["stockouts_15m #3", "store_stock(updated_at) + extra columns, out-of-stock rows only", ["PASS", "PASS", "PASS", "BLOCK"]],
+  ["hourly_sales #3", "orders(created_at) + extra columns", ["PASS", "PASS", "PASS", "PASS"]],
+  ["open_order_customers #3", "orders(customer_id), open orders only", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["payout_report #3", "orders(delivered_at) + extra columns", ["PASS", "PASS", "PASS", "PASS"]],
+  ["top_products_store #3", "order_items(order_id) + extra columns", ["PASS", "PASS", "PASS", "BLOCK"]],
+  ["picker_queue #3", "orders(store_id, status)", ["BLOCK", "FAIL", "FAIL", "BLOCK"]],
+];
+(function () { const W = 680, rowH = 30, m = { l: 300, t: 30, r: 10 }, H = m.t + rowH * M10.length + 10; const s = svgBox("m10", W, H);
+  const cw = (W - m.l - m.r) / 4, col = { PASS: C.green, FAIL: C.rose, BLOCK: C.stone };
+  prof.forEach((p, j) => el("text", { x: m.l + j * cw + cw / 2, y: 18, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: C.ink, style: font }, s, p));
+  M10.forEach(([name, sql, v], i) => { const yy = m.t + i * rowH;
+    el("text", { x: m.l - 10, y: yy + rowH / 2, "text-anchor": "end", "font-size": 12, fill: C.ink, style: font }, s, name);
+    el("text", { x: m.l - 10, y: yy + rowH / 2 + 11, "text-anchor": "end", "font-size": 9.5, fill: C.ink2, style: font }, s, sql.length > 52 ? sql.slice(0, 50) + "…" : sql);
+    v.forEach((st, j) => { const r = el("rect", { x: m.l + j * cw + 2, y: yy + 3, width: cw - 4, height: rowH - 6, rx: 5, fill: col[st] }, s);
+      el("text", { x: m.l + j * cw + cw / 2, y: yy + rowH / 2 + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: "#fffaf1", style: font + ";pointer-events:none" }, s, st);
+      hoverable(r, `<b>${name}</b><br>${sql}<br>${prof[j]}: ${st}`); }); }); })();
+
+// Agmarknet
+hbar("agm", { left: 70, max: 10000, xticks: [0, 2500, 5000, 7500, 10000], xfmt: v => (v / 1000) + " s", rowH: 30, ref: 500, refLabel: "500 ms bar",
+  rows: [["Q1", 137], ["Q2", 9375], ["Q3", 6.6], ["Q4", 114], ["Q5", 434]].map(([n, v]) => ({ label: n, parts: [{ v, color: v > 500 ? C.rose : C.amber, txt: v + " ms" }], end: v + " ms" })) });
+// rubric
+hbar("rubric", { left: 290, max: 30, xticks: [0, 10, 20, 30], rowH: 28, rows: [
+  ["Technical excellence & prototype", 30], ["Innovation & impact", 20], ["Feasibility, scalability & sustainability", 20],
+  ["Presentation, teamwork & demo day", 20], ["Paper drafting & submission/patent", 20], ["SDG alignment & problem relevance", 10]]
+  .map(([n, v]) => ({ label: n, parts: [{ v, color: v === 30 ? C.rose : C.plum, txt: v + " marks" }], end: v + " marks" })) });
+</script>
+</body>
+</html>

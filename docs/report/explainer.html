@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DB Performance Advisor: what we built, explained</title>
+<style>
+  :root {
+    --bg: #fbf6ec; --card: #fffaf1; --ink: #2b2623; --ink2: #5e544c; --rule: #e6dccb;
+    --rose: #d1495b; --plum: #6a4c93; --amber: #a87800; --green: #138a68; --stone: #9a8f85;
+    --rose-bg: #fbe5e2; --plum-bg: #eee6f5; --amber-bg: #f8ecc9; --green-bg: #dcefe6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.6 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 22px 80px; }
+  h1 { font-size: 2.1em; line-height: 1.2; margin: 0.2em 0 0.3em; color: var(--plum); }
+  h2 { font-size: 1.5em; margin: 2.2em 0 0.5em; padding-bottom: 6px; border-bottom: 3px solid var(--amber); color: var(--ink); }
+  h3 { font-size: 1.15em; margin: 1.6em 0 0.4em; color: var(--rose); }
+  p, li { color: var(--ink); }
+  .sub { color: var(--ink2); font-size: 1.02em; }
+  code { font: 0.86em/1.4 ui-monospace, Menlo, Consolas, monospace; background: #f1e8d8; padding: 1px 5px; border-radius: 4px; color: #5a3a1e; }
+  .box { border-radius: 12px; padding: 14px 18px; margin: 16px 0; border-left: 6px solid; }
+  .box.tldr { background: var(--amber-bg); border-color: var(--amber); }
+  .box.idea { background: var(--green-bg); border-color: var(--green); }
+  .box.warn { background: var(--rose-bg); border-color: var(--rose); }
+  .box.term { background: var(--plum-bg); border-color: var(--plum); }
+  .box b.lbl { display: block; font-family: system-ui, sans-serif; font-size: 0.8em; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; }
+  .card h4 { margin: 0 0 4px; font-size: 1em; color: var(--plum); font-family: system-ui, sans-serif; }
+  .card p { margin: 0; font-size: 0.95em; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92em; font-family: system-ui, sans-serif; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f3ead9; color: var(--ink); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 0.82em; font-weight: 600; font-family: system-ui, sans-serif; }
+  .pass { background: var(--green-bg); color: #0b5e46; } .fail { background: var(--rose-bg); color: #9b2234; }
+  .block { background: #ece6df; color: #5e544c; }
+  .pipe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0; font-family: system-ui, sans-serif; font-size: 0.86em; }
+  .pipe span.s { background: var(--card); border: 2px solid var(--plum); border-radius: 8px; padding: 4px 9px; }
+  .pipe span.s.g { border-color: var(--green); } .pipe span.s.r { border-color: var(--rose); } .pipe span.s.a { border-color: var(--amber); }
+  .pipe span.arrow { color: var(--stone); font-weight: bold; }
+  figure { margin: 18px 0; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; }
+  figcaption { font-size: 0.92em; color: var(--ink2); margin-top: 8px; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font: 0.85em system-ui, sans-serif; color: var(--ink); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #tip { position: fixed; pointer-events: none; background: #2b2623; color: #fbf6ec; font: 13px/1.4 system-ui, sans-serif;
+         padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; max-width: 280px; z-index: 9; }
+  nav.toc { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 18px; font-family: system-ui, sans-serif; font-size: 0.92em; }
+  nav.toc a { color: var(--plum); text-decoration: none; } nav.toc a:hover { text-decoration: underline; }
+  nav.toc ol { margin: 6px 0; padding-left: 20px; columns: 2; }
+  .muted { color: var(--ink2); font-size: 0.9em; }
+  .big { font-size: 2.2em; font-weight: bold; font-family: system-ui, sans-serif; color: var(--plum); line-height: 1; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+  .stats .card { text-align: center; } .stats .card p { font-size: 0.85em; color: var(--ink2); }
+  @media (max-width: 640px) { nav.toc ol { columns: 1; } body { font-size: 16px; } }
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+
+<p class="muted">Project notes · DB Performance Advisor · branch <code>stats-redesign-agmarknet</code> · written 16 Dec 2026</p>
+<h1>What we built, explained from the start</h1>
+<p class="sub">A plain-language guide to the project: the problem, the system, the statistics, the data and every result so far. No prior statistics or database-internals knowledge assumed; every new word is explained when it first appears.</p>
+
+<div class="box tldr"><b class="lbl">The whole project in five sentences</b>
+AI chatbots (LLMs) can suggest ways to make a slow database report faster, such as adding an index. But some of those suggestions quietly make <em>other</em> important work slower, like placing orders, and that damage is worst during a flash sale. We built a system that never trusts the AI. It tests every suggestion on throw-away copies of the database, using careful statistics, and only lets a change through if order processing stays within 5% of its normal speed under normal days <em>and</em> flash sales. If the evidence is unclear, it says "block", never "pass".
+</div>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#problem">The problem</a></li>
+  <li><a href="#words">Words you need first</a></li>
+  <li><a href="#system">What the system does, step by step</a></li>
+  <li><a href="#guard">The guard: the statistics, slowly</a></li>
+  <li><a href="#race">The race</a></li>
+  <li><a href="#data">The data we used</a></li>
+  <li><a href="#aa">Result 1: is our ruler straight? (A/A)</a></li>
+  <li><a href="#sim">Result 2: the guard against simple rules (simulation)</a></li>
+  <li><a href="#planted">Result 3: planted slowdowns on a real server</a></li>
+  <li><a href="#instacart">Result 4: real orders (Instacart)</a></li>
+  <li><a href="#flash">Result 5: does a normal-day pass survive a flash sale?</a></li>
+  <li><a href="#llms">Result 6: what the 8 AI models proposed</a></li>
+  <li><a href="#m10">Result 7: the AI's fixes through the guard</a></li>
+  <li><a href="#agm">Result 8: second dataset (Agmarknet)</a></li>
+  <li><a href="#limits">What we do not claim</a></li>
+  <li><a href="#pitch">The one-minute explanation</a></li>
+  <li><a href="#where">Where everything is</a></li>
+</ol></nav>
+
+<!-- ===================================================================== -->
+<h2 id="problem">1. The problem</h2>
+<p>Think of a quick-commerce company (Blinkit, Zepto, Instamart style). Groceries are delivered from small warehouses called <b>dark stores</b> within minutes. Behind it is one database that does two very different kinds of work at the same time:</p>
+<div class="grid">
+  <div class="card"><h4>Order work (must never be slow)</h4><p>Place an order, reserve stock, update the delivery status, check an order's status, show pickers their queue. Thousands of tiny, fast operations every minute.</p></div>
+  <div class="card"><h4>Reports (often slow)</h4><p>"Sales per hour", "what went out of stock in the last 15 minutes", "top products in this store". Big read-only queries that scan a lot of data. These are what people want to speed up.</p></div>
+</div>
+<p>The obvious fix for a slow report is to ask an AI. It will usually say "add an index" or "rewrite the query". The catch:</p>
+<div class="box warn"><b class="lbl">The catch</b>
+An index speeds up <em>reading</em> but every <em>write</em> to that table now has to update the index too. So an index that makes a report 10× faster can make placing an order 10% slower. On a quiet day nobody notices. During a <b>flash sale</b> (say 10× the usual orders, all on a few hot products), that extra cost is paid thousands of times a minute, exactly when it hurts most.
+</div>
+<p>So the question we answer is: <b>how do you safely accept or reject an AI's tuning suggestion?</b> Not "is the report faster?" (easy to check), but "is it safe for everything else, including during a flash sale?" (hard to check, and that's the project).</p>
+
+<!-- ===================================================================== -->
+<h2 id="words">2. Words you need first</h2>
+<div class="grid">
+  <div class="card"><h4>Index</h4><p>Like the index at the back of a book: lets the database jump to rows instead of reading the whole table. Costs extra work on every insert and update.</p></div>
+  <div class="card"><h4>Query plan</h4><p>The database's step-by-step recipe for answering a query (which index, which join order). <code>EXPLAIN</code> shows it.</p></div>
+  <div class="card"><h4>Statistics (ANALYZE)</h4><p>Summaries the database keeps about its data (how many rows, common values) to choose good plans. Refreshing them can change plans.</p></div>
+  <div class="card"><h4>Query rewrite</h4><p>Writing the same question in a different SQL form that runs faster. Danger: it might return different rows.</p></div>
+  <div class="card"><h4>HOT update</h4><p>"Heap-only tuple": PostgreSQL's shortcut that skips index work when an update doesn't touch any indexed column. Index a column that changes often, and you lose the shortcut.</p></div>
+  <div class="card"><h4>Latency</h4><p>How long one operation takes, in milliseconds (ms). Lower is better.</p></div>
+  <div class="card"><h4>Clone / sandbox</h4><p>A full throw-away copy of the database. PostgreSQL can copy our 399 MB database in about 1.15 seconds from a template. We test on clones, never on the real one.</p></div>
+  <div class="card"><h4>LLM</h4><p>Large language model: ChatGPT/Claude/Gemini-style AI. Here, the thing that proposes fixes. We treat its output as untrusted.</p></div>
+  <div class="card"><h4>Load profile</h4><p>A recipe for traffic: <b>normal</b> (1×), <b>flash5</b> (5×), <b>flash10</b> (10×), <b>flash20</b> (20× the normal order rate, concentrated on fewer hot products).</p></div>
+  <div class="card"><h4>δ (delta) = 5%</h4><p>The allowed slowdown. A change may make an order transaction at most 5% slower. More than that counts as harmful.</p></div>
+  <div class="card"><h4>PASS / FAIL / BLOCK</h4><p>PASS: proven within 5%. FAIL: proven worse than 5%. BLOCK: not enough evidence either way, so we refuse (safe default).</p></div>
+  <div class="card"><h4>Shape</h4><p>A report query template (e.g. <code>hourly_sales</code>) that runs with different parameter values. We have 8 shapes.</p></div>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="system">3. What the system does, step by step</h2>
+<p>For each slow report, the system runs this pipeline. Green steps are about speed, rose steps are safety checks, amber is the final decision.</p>
+<div class="pipe">
+  <span class="s">1 Observe</span><span class="arrow">→</span>
+  <span class="s">2 Propose (AI)</span><span class="arrow">→</span>
+  <span class="s r">3 Safety check</span><span class="arrow">→</span>
+  <span class="s r">4 Plan filter</span><span class="arrow">→</span>
+  <span class="s r">5 Equivalence (rewrites)</span><span class="arrow">→</span>
+  <span class="s g">6 Race (report speed)</span><span class="arrow">→</span>
+  <span class="s r">7 Guard (order safety)</span><span class="arrow">→</span>
+  <span class="s a">8 Decide</span><span class="arrow">→</span>
+  <span class="s a">9 Evidence card</span><span class="arrow">→</span>
+  <span class="s">10 Human approves → apply → monitor → auto-undo</span>
+</div>
+<ol>
+  <li><b>Observe.</b> Find the slow report, get its SQL and its current plan.</li>
+  <li><b>Propose.</b> Ask the AI for fixes. It sees the SQL, the tables, the existing indexes, the plan and a warning that indexes cost writes. It may return up to 4 fixes per answer. <em>Plan saturation</em> (one of our three new ideas): instead of asking a fixed number of times, we keep asking until 3 answers in a row produce no new query plan (max 10 asks). Asking more after that is wasted money.</li>
+  <li><b>Safety check.</b> An allowlist: only <code>CREATE INDEX</code>, <code>ANALYZE</code>, <code>CREATE STATISTICS</code> and <code>SELECT</code> rewrites of an expected form get through. No <code>DROP</code>, no data changes, no strange functions. Small local AIs fail this a lot (Result 6).</li>
+  <li><b>Plan filter.</b> If a suggested index wouldn't even change the query plan, it can't help, so we drop it. We check this with <em>hypothetical indexes</em> (HypoPG), which costs nothing.</li>
+  <li><b>Equivalence (rewrites only).</b> A rewritten query must return exactly the same rows. We test in 4 tiers: syntax → recognising the rewrite type → 50 small random test databases × 3 time zones → the full real data × 3 time zones. Passing all four earns the label <b>"tested"</b> (never "proven").</li>
+  <li><b>Race.</b> Which fixes actually make the report faster? Section 5.</li>
+  <li><b>Guard.</b> For indexes and statistics: do they slow down order processing? Section 4. This is the heart of the project.</li>
+  <li><b>Decide.</b> If a tested rewrite is nearly as good as the best fix (at least 80% of its improvement), pick it, because rewrites cost no extra writes. Otherwise test up to 3 index fixes with the guard, best first, and pick the first that passes. If none passes: BLOCK.</li>
+  <li><b>Evidence card.</b> A JSON record of everything proposed, measured and decided, and why.</li>
+  <li><b>Apply and monitor.</b> A human approves; the change goes live; if order transactions get slower afterwards, it is automatically undone.</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h2 id="guard">4. The guard: the statistics, slowly</h2>
+<h3>Why not just "run it once and compare"?</h3>
+<p>Because timings are noisy. Run the exact same thing twice and you can get timings 5–10% apart, just from the CPU, caches, the operating system and background programs. If the allowed slowdown is 5% and the noise is 5–10%, a single run is a coin toss. (Result 2 shows how badly that goes.)</p>
+
+<h3>Step 1: a fair comparison (a "block")</h3>
+<p>One <b>block</b> = make two fresh clones, <b>A</b> (without the change) and <b>B</b> (with it). Replay the exact same seeded traffic (same orders, same products, same timing) on A and on B, one after the other, and record each order transaction's average latency on each side. About 31 seconds per block.</p>
+<ul>
+  <li><b>Fresh clones every block</b>, because reusing one pair lets junk build up (dead rows, caches) and makes blocks depend on each other.</li>
+  <li><b>Alternating order</b> (sometimes A first, sometimes B first, balanced and randomised), so "whatever runs second is slower" doesn't favour one side.</li>
+  <li><b>Washout</b>: before each side, flush pending writes to disk (<code>CHECKPOINT</code>) and wait 3 seconds, so B doesn't inherit A's mess.</li>
+</ul>
+
+<h3>Step 2: one number per block</h3>
+<p>For each transaction we compute <code>d = log(B's latency) − log(A's latency)</code>. Why the log? Because it turns a ratio into a difference: <code>d = 0.05</code> means "B is about 5% slower". And if the laptop gets a bit slower for a minute, both A and B get slower together, so their ratio (and <code>d</code>) barely moves. That cancellation is the whole point of pairing.</p>
+
+<h3>Step 3: a confidence interval, and the decision rule</h3>
+<p>After several blocks we have several <code>d</code> values. Their average is our best guess of the slowdown; the <b>confidence interval</b> is the range the true slowdown probably lies in (95% sure). More blocks → narrower range. The rule is <b>non-inferiority</b>: we don't try to prove the change is <em>better</em>, only that it is <em>not worse than 5%</em>.</p>
+<figure><div class="chart" id="ci-rule"></div>
+<figcaption>How the guard reads one confidence interval (one transaction under one profile). The dashed line is the 5% limit.</figcaption></figure>
+<div class="box idea"><b class="lbl">Why "BLOCK" is the clever part</b>
+Most simple rules treat "we didn't see a problem" as "there is no problem". That's how harmful changes get through. Our guard needs <em>positive evidence of safety</em> (the whole interval below 5%). Not enough evidence → BLOCK. The cost of a wrong BLOCK is a missed speed-up; the cost of a wrong PASS is slower orders in production. We choose the cheap mistake.
+</div>
+
+<h3>Step 4: checking after every block, without cheating</h3>
+<p>We look at the interval after every block (from 6 up to a maximum of 40) and stop as soon as it's clearly PASS or FAIL. Clear cases finish in ~6–15 blocks; borderline ones run to 40.</p>
+<p>But looking many times is a trap: each look is another chance to get lucky, so a "95% sure" test checked 35 times is much less than 95% sure overall. The fix is <b>alpha spending</b> (Lan–DeMets): give the test a total "error budget" of 5% and spend only tiny bits of it on the early looks and more on later ones. Early stopping then needs overwhelming evidence; late stopping needs normal evidence. We then <b>calibrated</b> the thresholds with 100,000 computer simulations: the real error rate came out at 4.92% (range 4.79–5.05%), consistent with the promised 5%.</p>
+
+<h3>Step 5: all 20 checks must pass</h3>
+<p>5 order transactions × 4 load profiles = 20 checks ("cells"). A change is approved only if <b>all 20</b> pass. You might think 20 checks means 20 chances for a mistake and needs a correction. It doesn't: to wrongly approve a harmful change, the harmful cell itself must wrongly pass, and that alone has at most a 5% chance. Requiring the other 19 to pass too can only make approval harder. (Statisticians call this an <em>intersection-union test</em>.) An older version of our code divided the error budget by 20 anyway; that made the guard no safer and blocked far more good changes.</p>
+
+<div class="box term"><b class="lbl">The guard in one line</b>
+Fresh clone pairs → one log-ratio per transaction per block → a confidence interval checked after each block with spent-and-calibrated thresholds → PASS only when every one of 20 intervals is fully under 5%, FAIL when one is fully over, BLOCK at 40 blocks if still unsure.
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="race">5. The race</h2>
+<p>Before the slow guard, we need to know which fixes actually speed up the report. The <b>race</b> (our second new idea, "safe racing") does that cheaply:</p>
+<ul>
+  <li>Put each candidate fix on its own clone and keep one baseline clone.</li>
+  <li>Time the report on the candidate and on the baseline, in pairs, 3 pairs at a time, up to 60 pairs.</li>
+  <li>After each round, drop fixes that clearly don't help, or that are clearly worse than the current leader. Spend the remaining time on the survivors.</li>
+  <li>At most 6 candidates race at once, taken in the order the AI proposed them. Each gets 1/6 of the error budget, fixed in advance, so racing many fixes can't produce a lucky "winner" by chance. In 20,000 simulated races the chance of a false winner was 3.65%, below the 5% promised.</li>
+</ul>
+<p>The race's speed-up number is a bit optimistic (the winner is partly the luckiest). So the chosen fix is measured once more on fresh copies with 20 pairs, and only that <b>confirmation</b> number is reported.</p>
+
+<!-- ===================================================================== -->
+<h2 id="data">6. The data we used</h2>
+<div class="grid">
+  <div class="card"><h4>Synthetic database</h4><p>Fully generated quick-commerce data. Used to build and test everything, and for the first planted-slowdown studies.</p></div>
+  <div class="card"><h4>Instacart (main)</h4><p>Real grocery orders from the public Instacart dataset, turned into our quick-commerce schema. 336,233 orders, 3.4 million basket items, 399 MB.</p></div>
+  <div class="card"><h4>Agmarknet (case study)</h4><p>4,049,619 real daily crop-price records for Karnataka from the Government of India's open data API.</p></div>
+</div>
+<table>
+  <tr><th>Instacart: real</th><th>Instacart: generated (seeded, labelled)</th></tr>
+  <tr><td>20,612 real customers (a 10% sample) with their full order history; the order sequence; days between orders; hour of day; 3,392,199 basket items in cart order; 49,688 products; 134 aisles</td>
+      <td>Calendar dates, cities, 50 stores, prices, quantities, payment mode, delivery status lifecycle, delivery times, riders, stock levels (Instacart doesn't publish these)</td></tr>
+</table>
+<p class="muted">Agmarknet lesson: the API returns rows in an unstable order between pages, so the normal page-by-page download silently lost about 263,000 rows. We re-downloaded in small partitions (district × commodity) and checked each against its total.</p>
+
+<!-- ===================================================================== -->
+<h2 id="aa">7. Result 1: is our ruler straight? (A/A)</h2>
+<p>Before measuring anything real, test the measuring tool. In an <b>A/A test</b> both sides are effectively identical (only a harmless change), so every check should PASS and the measured difference should be about 0.</p>
+<div class="stats">
+  <div class="card"><div class="big">60/60</div><p>checks passed, synthetic data (4 profiles × 5 transactions × 3 seeds, 40 blocks each)</p></div>
+  <div class="card"><div class="big">40/40</div><p>checks passed, Instacart data (two settings × 20)</p></div>
+  <div class="card"><div class="big">≤ 1.3%</div><p>largest average difference on Instacart, where the true difference is 0</p></div>
+</div>
+<div class="box warn"><b class="lbl">One strange thing we found and reported honestly</b>
+On the synthetic data, one read (<code>picker_queue_read</code>) was 9–11% faster on side B even though A and B were identical. It only happens when PostgreSQL uses a <em>parallel</em> scan for that read, and it vanishes when parallel scans are turned off. We never found the root cause. On the Instacart data it doesn't appear at all (±0.6%). We report it as an open measurement artefact. Because it makes B look <em>better</em>, it could hide a real slowdown on that one read, which is why we flagged it. None of our planted slowdowns act on that read.
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="sim">8. Result 2: the guard against simple rules (simulation)</h2>
+<p>How do "normal" engineers decide? We compared the guard with rules people actually use, on identical computer-simulated measurements. The noise was copied from our real A/A measurements. Harmful changes were 7–25% slower; harmless ones 0–2%. 400 trials per setting.</p>
+<ul>
+  <li><b>False apply</b> = a harmful change was approved (the dangerous mistake).</li>
+  <li><b>False block</b> = a harmless change was rejected (the annoying mistake).</li>
+</ul>
+<figure><div class="legend" id="sim-legend"></div>
+<div class="grid"><div class="chart" id="sim-fa"></div><div class="chart" id="sim-fb"></div></div>
+<figcaption>Noise on the horizontal axis (0.05 means block-to-block jitter of about 5%; our laptop's real noise is about 0.045). Hover a point for its value.</figcaption></figure>
+<p><b>Reading it:</b> "run once and compare" approves 14% of harmful changes at realistic noise, and also wrongly rejects 21% of good ones. A standard t-test approves 20% of harmful changes, because it treats "no significant harm" as "safe". The guard approved <b>zero</b> harmful changes at every noise level, and at our real noise level it wrongly blocked only 1.6% of good ones, using 18 blocks on average. A stricter textbook method (Bonferroni over every look) is also safe but blocks 26% of good changes.</p>
+
+<!-- ===================================================================== -->
+<h2 id="planted">9. Result 3: planted slowdowns on a real server</h2>
+<p>Simulations are not reality. So we <b>planted</b> slowdowns of known size on the real database: a tiny trigger that makes every order insertion waste a fixed amount of CPU time, only on side B. We measured each level many times (no early stopping) to learn its <b>true</b> effect, then replayed the guard's own decision code 2,000 times per level on those real measurements.</p>
+<figure><div class="legend" id="pl-legend"></div><div class="chart" id="planted"></div>
+<figcaption>Each bar is one planted level, labelled with its measured true slowdown; the bar shows how the guard's 2,000 replayed decisions split into PASS / FAIL / BLOCK. Left of the line: harmless (under 5%). Right: harmful.</figcaption></figure>
+<div class="stats">
+  <div class="card"><div class="big">1 in 16,000</div><p>harmful changes approved across all planted runs, and that one was 5.5% (half a point over the limit)</p></div>
+  <div class="card"><div class="big">0</div><p>harmless changes (0–3.7%) ever wrongly FAILED</p></div>
+  <div class="card"><div class="big">75–100%</div><p>of clearly harmless changes approved</p></div>
+</div>
+<p>Right at the limit (4.9% or 5.5%) the guard mostly says BLOCK. That is intended: you cannot tell 4.9% from 5.1% with noisy measurements in a reasonable time, so the safe answer is "not sure".</p>
+
+<!-- ===================================================================== -->
+<h2 id="instacart">10. Result 4: real orders (Instacart), realistic bad indexes</h2>
+<p>On the Instacart database we planted <em>realistic</em> mistakes instead of a trigger:</p>
+<table>
+  <tr><th>Name</th><th>What it is</th><th>Expected</th></tr>
+  <tr><td>A1, A2, A4, A8</td><td>1, 2, 4, 8 useless extra indexes on the <code>orders</code> table</td><td>harmful, more so with more indexes</td></tr>
+  <tr><td>B1</td><td>index on <code>store_stock(qty)</code>, a column every stock decrement changes (kills HOT updates)</td><td>maybe harmful</td></tr>
+  <tr><td>C1, C2</td><td>indexes on tables no order transaction writes to</td><td>harmless</td></tr>
+</table>
+<p>Each was measured 50 times under each of the 4 load profiles: 1,400 blocks, about 12 hours.</p>
+<figure><div class="legend" id="gt-legend"></div><div class="chart" id="gt"></div>
+<figcaption>The true slowdown of the worst-hit order transaction, per load profile. Dashed line: the 5% limit.</figcaption></figure>
+<div class="box idea"><b class="lbl">The surprising part</b>
+The extra indexes hurt <b>2–4× more under flash5 and flash10</b> (+10 to +14%) than on a normal day (+2.8 to +7.5%), and then almost <b>nothing at flash20</b> (+0.6% for A1/A2). The worst-hit operation was mostly <code>order_status</code>, a simple read, not a write. Our best guess (not proven): at 5–10× the extra index work competes with reads for memory and CPU, while at 20× everything is stuck waiting on the 10 hot products' stock rows anyway, so the index cost disappears in that queue. B1 turned out harmless (+2.6% at worst).
+</div>
+<figure><div class="chart" id="rules"></div>
+<figcaption>Every decision rule on exactly the same real measurements. Harmful: 2,000 replays on A1–A8. Harmless: 1,500 replays on B1, C1, C2.</figcaption></figure>
+<p><b>Reading it:</b> the guard approved <b>0 of 2,000</b> harmful cases. Its 10% false blocks are almost all B1, which is a borderline case (+2.6%, possibly up to 4.3%). The "within 2×" rule approved every harmful change; "run once" rejected 43% of good ones. On this particular set a simple t-test with 10 blocks also got everything right, because the harm under flash load was large (+10% and more); in the simulation, with smaller harm, it let 20% through.</p>
+
+<!-- ===================================================================== -->
+<h2 id="flash">11. Result 5: does a normal-day pass survive a flash sale?</h2>
+<p>This is research question RQ5, the flash-sale question. We replayed the guard on each profile separately and asked: when the normal-day test says PASS, how often does a flash-sale test disagree?</p>
+<figure><div class="legend" id="flip-legend"></div><div class="chart" id="flips"></div>
+<figcaption>Out of the replays where the normal-day test PASSED, the share that did not pass under each flash profile. The number under each name is how many of 500 replays passed on a normal day.</figcaption></figure>
+<div class="box warn"><b class="lbl">The headline</b>
+A2 (two extra indexes) is genuinely harmless on a normal day (+2.8%), and a normal-day-only test approves it 71% of the time. <b>Every single one</b> of those approvals fails under flash5 and flash10, where it costs +10 to +12%. A system that only tested normal traffic would ship it 7 times out of 10. And testing only the biggest spike (flash20) would also miss it. You need the middle profiles.
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="llms">12. Result 6: what the 8 AI models proposed</h2>
+<p>Eight models each made one pass over the 8 reports on the Instacart data: 2 small local models (run on our own GPU) and 6 big hosted models. All saw exactly the same SQL and instructions.</p>
+<figure><div class="chart" id="llm-unsafe"></div>
+<figcaption>Statements refused by the safety check, per model (one pass over 8 reports).</figcaption></figure>
+<table>
+  <tr><th>Model</th><th class="num">AI calls</th><th class="num">Reports where answers ran dry</th><th class="num">Unsafe</th><th class="num">Indexes kept</th><th class="num">Stats kept</th><th class="num">Rewrites that passed testing</th><th class="num">Output tokens</th></tr>
+  <tr><td>Llama 3.1 8B (local)</td><td class="num">68</td><td class="num">4/8</td><td class="num">66</td><td class="num">19</td><td class="num">17</td><td class="num">2 of 42</td><td class="num">25,894</td></tr>
+  <tr><td>Qwen2.5-Coder 7B (local)</td><td class="num">71</td><td class="num">3/8</td><td class="num">50</td><td class="num">21</td><td class="num">9</td><td class="num">2 of 27</td><td class="num">23,617</td></tr>
+  <tr><td>Claude Haiku 5.5</td><td class="num">44</td><td class="num">8/8</td><td class="num">3</td><td class="num">12</td><td class="num">10</td><td class="num">3 of 5</td><td class="num">58,184</td></tr>
+  <tr><td>DeepSeek V4 Pro</td><td class="num">50</td><td class="num">6/8</td><td class="num">4</td><td class="num">15</td><td class="num">6</td><td class="num">1 of 4</td><td class="num">621,888</td></tr>
+  <tr><td>Gemini 4 Argon</td><td class="num">42</td><td class="num">8/8</td><td class="num">0</td><td class="num">20</td><td class="num">3</td><td class="num">2 of 3</td><td class="num">9,633</td></tr>
+  <tr><td>GPT-6 Luna</td><td class="num">36</td><td class="num">8/8</td><td class="num">2</td><td class="num">10</td><td class="num">0</td><td class="num">2 of 2</td><td class="num">25,821</td></tr>
+  <tr><td>Kimi K3.1 Pro</td><td class="num">43</td><td class="num">8/8</td><td class="num">0</td><td class="num">11</td><td class="num">3</td><td class="num">4 of 5</td><td class="num">217,478</td></tr>
+  <tr><td>Qwen 4 Max</td><td class="num">68</td><td class="num">4/8</td><td class="num">8</td><td class="num">17</td><td class="num">31</td><td class="num">3 of 6</td><td class="num">105,304</td></tr>
+</table>
+<ul>
+  <li>The small local models produce most of the unsafe output (50–66 refused statements each) and almost none of their rewrites survive testing. 20 of Qwen2.5-Coder's 27 rewrites used the current time (<code>now()</code>), which answers a different question.</li>
+  <li>Big models are much cleaner (0–8 refused) and usually "ran dry" (stopped finding new plans) within 36–50 calls.</li>
+  <li>Cost varies wildly: DeepSeek used 65× more output tokens than Gemini for similar results.</li>
+  <li>After removing duplicates across all models: <b>171 distinct fixes</b> survived the checks. Those go to the race and guard (next section).</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="m10">13. Result 7: the AI's fixes through the race and the guard</h2>
+<p>The 171 fixes raced on report speed (about 6 minutes in total). Then, for each report, the top 3 passing index/statistics fixes went through the full guard on all four profiles: 22 fixes, about 35 minutes each, from 12:57 on 16 Dec to 02:05 on 17 Dec.</p>
+<p id="m10-status"><b>Finished at 02:05 on 17 Dec</b> (13.3 hours of guard time, 1,566 test rounds). <b>12 fixes passed every profile, 7 failed, 3 were blocked</b> (not enough evidence within 40 rounds, all under flash20, the noisiest profile).</p>
+<ul>
+  <li><b>6 of the 8 reports got a verified fix</b>: the #1 fix passed everywhere. Race estimates: from 1.5% faster (<code>ANALYZE orders</code>) to 99.8% faster (<code>recent_orders</code>).</li>
+  <li><b>2 reports are blocked</b>: for <code>open_order_customers</code> and <code>picker_queue</code> all three fixes failed. Every one of their fixes uses the <code>status</code> column.</li>
+  <li><b>6 fixes passed a normal day and failed the flash sales</b>: a normal-only test would have shipped them.</li>
+  <li><b>Repeat check:</b> 5 indexes were suggested twice (by different models, under different names) and tested twice. The copies never disagreed PASS vs FAIL; the only differences were PASS vs BLOCK under flash20.</li>
+  <li><b>Rewrites:</b> every tested rewrite for <code>delivered_yesterday</code> was 23–34% <em>slower</em>; for <code>payout_report</code> two rewrites were 19% faster, but the index was 63% faster, so the index was preferred (a rewrite needs 80% of the best gain).</li>
+</ul>
+<figure><div class="chart" id="m10"></div>
+<figcaption>Guard verdict per load profile for all 22 AI-proposed fixes.</figcaption></figure>
+<div class="box idea"><b class="lbl">Pattern (an observation, not yet a proven cause)</b>
+Every fix that flipped (passed on a normal day, failed under flash5/flash10) is an index on <code>orders</code> that either <b>starts with the <code>status</code> column</b> or <b>only covers orders with certain statuses</b> (<code>WHERE status IN (...)</code>). Status changes constantly as orders move through delivery, so every status update must also update these indexes. Indexes on <code>orders</code> that don't depend on status passed everywhere. Interesting detail: <code>(delivered_at, status)</code> passed but <code>(status, delivered_at)</code> failed. Same columns, different order.
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="agm">14. Result 8: second dataset (Agmarknet)</h2>
+<p>Does the idea transfer to a completely different real dataset? Before measuring, we wrote down a rule: Agmarknet becomes a full second domain only if at least 3 of 5 typical queries are slow (over 500 ms). Otherwise it's a "limited case study".</p>
+<figure><div class="chart" id="agm"></div>
+<figcaption>Baseline time of each of the 5 Agmarknet queries on 4.05 million rows (median, milliseconds). Only Q2 crosses the 500 ms bar.</figcaption></figure>
+<p>Only Q2 (a per-commodity yearly price summary, 9.4 seconds) qualified. A tested rewrite made it <b>48.8× faster</b> and an index <b>39×</b>. On Q3 both "fixes" made it slower (0.11× and 0.89×), which is exactly what the race exists to catch. By our own pre-written rule, Agmarknet is a <b>limited case study</b>.</p>
+
+<!-- ===================================================================== -->
+<h2 id="limits">15. What we do not claim</h2>
+<ul>
+  <li><b>Not "proven".</b> Rewrites are "tested" on many databases, not mathematically proven. Safety is "verified at 95% confidence", not guaranteed.</li>
+  <li><b>One laptop.</b> All timings come from one machine (Ryzen 7 8845HS, 16 threads). Another machine has different noise; the guard still works, but numbers change.</li>
+  <li><b>Partly generated data.</b> Instacart orders and baskets are real; stores, prices, stock and delivery are generated by us.</li>
+  <li><b>Our workload.</b> The order transactions and flash-sale profiles are our design, not a real company's logs.</li>
+  <li><b>One pass per AI model.</b> Model comparisons describe what happened once, not each model's average behaviour.</li>
+  <li><b>Not done:</b> the "are buffer counts better than timings?" question (RQ3), and noise injection on the real blocks.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="pitch">16. The one-minute explanation (for the professor)</h2>
+<div class="box tldr">
+"AI can suggest database indexes, but an index that speeds up a report can slow down order processing, and that damage is worst during flash sales. We built a system that tests every AI suggestion on throw-away database copies with a sequential non-inferiority test, under normal and flash-sale traffic, and only approves a change when it's shown to cost order processing less than 5%. On real Instacart orders, it approved none of 2,000 harmful cases, while simple rules either approved them all or rejected nearly half of the good ones. We also found that some indexes are harmless on a normal day but cost 10–12% during 5–10× flash sales, which a normal-day test would ship 7 times out of 10. We ran 171 fixes from 8 AI models through it, and several real AI-proposed indexes show exactly that flip."
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="where">17. Where everything is</h2>
+<table>
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>Paper draft (IEEE Access template)</td><td><code>docs/paper/ieee_access/main.tex</code></td></tr>
+  <tr><td>Statistics notes (detailed)</td><td><code>docs/paper/statistics.md</code></td></tr>
+  <tr><td>Day-by-day log of what was done</td><td><code>docs/PROGRESS.md</code></td></tr>
+  <tr><td>All result files (numbers behind every chart)</td><td><code>experiments/results/</code></td></tr>
+  <tr><td>Guard, race, statistics code</td><td><code>backend/app/guard.py</code>, <code>race.py</code>, <code>stats.py</code>, <code>decide.py</code></td></tr>
+  <tr><td>Experiment scripts</td><td><code>backend/scripts/</code> (ground_truth_blocks, ground_truth_analyse, llm_proposals_run, planted_effects, paper_figures)</td></tr>
+  <tr><td>Run logs and raw measurements</td><td><code>experiments/logs/</code>, <code>experiments/raw/</code> (added after the last run)</td></tr>
+</table>
+
+</main>
+
+<script>
+// ---------- tiny SVG chart helpers (no libraries) ----------
+const C = { rose: "#d1495b", plum: "#6a4c93", amber: "#a87800", green: "#138a68", stone: "#9a8f85",
+            ink: "#2b2623", ink2: "#5e544c", rule: "#e6dccb", grid: "#efe6d6", bg: "#fffaf1" };
+const tip = document.getElementById("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 290) + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) { const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text;
+  if (parent) parent.appendChild(n); return n; }
+function svgBox(id, w, h) { const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" });
+  document.getElementById(id).appendChild(s); return s; }
+function legend(id, items) { const d = document.getElementById(id);
+  d.innerHTML = items.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join(""); }
+function hoverable(node, html) { node.style.cursor = "default";
+  node.addEventListener("mousemove", e => showTip(e, html)); node.addEventListener("mouseleave", hideTip); }
+const font = "font-family:system-ui,sans-serif";
+
+function yAxis(s, x0, x1, y, ticks, fmt) {
+  ticks.forEach(t => { const yy = y(t);
+    el("line", { x1: x0, x2: x1, y1: yy, y2: yy, stroke: C.grid, "stroke-width": 1 }, s);
+    el("text", { x: x0 - 6, y: yy + 4, "text-anchor": "end", "font-size": 11, fill: C.ink2, style: font }, s, fmt(t)); });
+}
+
+// Line chart: xs numeric or categorical labels
+function lineChart(id, o) {
+  const W = o.w || 420, H = o.h || 260, m = { l: 46, r: 14, t: 26, b: 42 };
+  const s = svgBox(id, W, H);
+  const n = o.labels.length, xw = (W - m.l - m.r);
+  const x = i => m.l + (n === 1 ? xw / 2 : i * xw / (n - 1));
+  const y = v => H - m.b - (v - o.ymin) / (o.ymax - o.ymin) * (H - m.t - m.b);
+  yAxis(s, m.l, W - m.r, y, o.yticks, o.yfmt || (t => t));
+  o.labels.forEach((l, i) => el("text", { x: x(i), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, l));
+  if (o.xtitle) el("text", { x: m.l + xw / 2, y: H - 6, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, o.xtitle);
+  if (o.title) el("text", { x: m.l, y: 16, "font-size": 13, "font-weight": 600, fill: C.ink, style: font }, s, o.title);
+  if (o.ref !== undefined) { el("line", { x1: m.l, x2: W - m.r, y1: y(o.ref), y2: y(o.ref), stroke: C.ink, "stroke-dasharray": "5 4", "stroke-width": 1.2 }, s);
+    el("text", { x: W - m.r, y: y(o.ref) - 5, "text-anchor": "end", "font-size": 11, fill: C.ink, style: font }, s, o.refLabel || ""); }
+  o.series.forEach(se => {
+    const pts = se.values.map((v, i) => [x(i), y(v)]);
+    el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: se.color,
+      "stroke-width": se.bold ? 3 : 2, "stroke-dasharray": se.dash ? "6 4" : "none", "stroke-linejoin": "round" }, s);
+    pts.forEach((p, i) => { el("circle", { cx: p[0], cy: p[1], r: 4.5, fill: se.color, stroke: C.bg, "stroke-width": 2 }, s);
+      const hit = el("circle", { cx: p[0], cy: p[1], r: 11, fill: "transparent" }, s);
+      hoverable(hit, `<b>${se.name}</b><br>${o.labels[i]}: ${se.values[i]}${o.unit || ""}`); });
+    if (se.endLabel) el("text", { x: pts[pts.length - 1][0] + 6, y: pts[pts.length - 1][1] + 4, "font-size": 11, fill: C.ink, style: font }, s, se.name);
+  });
+}
+
+// Horizontal bar chart (single series or stacked)
+function hbar(id, o) {
+  const rowH = o.rowH || 30, m = { l: o.left || 170, r: 60, t: o.title ? 28 : 10, b: 30 };
+  const W = o.w || 640, H = m.t + m.b + rowH * o.rows.length;
+  const s = svgBox(id, W, H);
+  const x = v => m.l + v / o.max * (W - m.l - m.r);
+  if (o.title) el("text", { x: 4, y: 16, "font-size": 13, "font-weight": 600, fill: C.ink, style: font }, s, o.title);
+  (o.xticks || []).forEach(t => { el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, stroke: C.grid }, s);
+    el("text", { x: x(t), y: H - m.b + 16, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, (o.xfmt || (v => v))(t)); });
+  if (o.ref !== undefined) { el("line", { x1: x(o.ref), x2: x(o.ref), y1: m.t - 4, y2: H - m.b, stroke: C.ink, "stroke-dasharray": "5 4" }, s);
+    el("text", { x: x(o.ref) + 4, y: m.t + 2, "font-size": 11, fill: C.ink, style: font }, s, o.refLabel || ""); }
+  o.rows.forEach((r, i) => {
+    const yy = m.t + i * rowH + 5, bh = rowH - 10;
+    el("text", { x: m.l - 8, y: yy + bh / 2 + 4, "text-anchor": "end", "font-size": 12, fill: C.ink, style: font }, s, r.label);
+    let acc = 0;
+    r.parts.forEach(p => { if (p.v <= 0) return; const x0 = x(acc), w = Math.max(x(acc + p.v) - x0 - (r.parts.length > 1 ? 2 : 0), 1);
+      const rect = el("rect", { x: x0, y: yy, width: w, height: bh, rx: 4, fill: p.color }, s);
+      hoverable(rect, `<b>${r.label}</b><br>${p.name ? p.name + ": " : ""}${p.txt || p.v}`); acc += p.v; });
+    if (r.end) el("text", { x: x(acc) + 6, y: yy + bh / 2 + 4, "font-size": 12, fill: C.ink, style: font }, s, r.end);
+  });
+}
+
+// ---------- 1. confidence-interval rule illustration ----------
+(function () {
+  const W = 640, H = 230, m = { l: 150, r: 20 };
+  const s = svgBox("ci-rule", W, H);
+  const x = v => m.l + (v + 4) / 16 * (W - m.l - m.r);   // -4% .. 12%
+  [-4, 0, 4, 8, 12].forEach(t => { el("line", { x1: x(t), x2: x(t), y1: 10, y2: H - 30, stroke: C.grid }, s);
+    el("text", { x: x(t), y: H - 12, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, (t > 0 ? "+" : "") + t + "%"); });
+  el("line", { x1: x(5), x2: x(5), y1: 6, y2: H - 30, stroke: C.ink, "stroke-dasharray": "5 4", "stroke-width": 1.5 }, s);
+  el("text", { x: x(5) + 4, y: 14, "font-size": 11, fill: C.ink, style: font }, s, "5% limit");
+  const rows = [
+    ["PASS", 0.2, 3.6, C.green, "whole range under 5% → safe"],
+    ["FAIL", 6.4, 10.8, C.rose, "whole range over 5% → harmful"],
+    ["keep measuring", 1.5, 8.5, C.amber, "range crosses 5% → need more blocks"],
+    ["BLOCK", 3.4, 6.6, C.stone, "still crosses 5% after 40 blocks → refuse"],
+  ];
+  rows.forEach(([lab, lo, hi, col, why], i) => { const yy = 34 + i * 44;
+    el("text", { x: m.l - 10, y: yy + 5, "text-anchor": "end", "font-size": 13, "font-weight": 600, fill: C.ink, style: font }, s, lab);
+    el("line", { x1: x(lo), x2: x(hi), y1: yy, y2: yy, stroke: col, "stroke-width": 8, "stroke-linecap": "round" }, s);
+    el("circle", { cx: x((lo + hi) / 2), cy: yy, r: 6, fill: C.bg, stroke: col, "stroke-width": 3 }, s);
+    const hit = el("rect", { x: x(lo) - 6, y: yy - 12, width: x(hi) - x(lo) + 12, height: 24, fill: "transparent" }, s);
+    hoverable(hit, `<b>${lab}</b><br>range ${lo}% to ${hi}%: ${why}`); });
+})();
+
+// ---------- 2. simulation ----------
+legend("sim-legend", [["run once", C.stone], ["median of 5", C.amber], ["t-test, 10 blocks", C.rose], ["strict sequential (Bonferroni)", C.plum], ["our guard", C.green]]);
+const noiseLabels = ["0", "0.025", "0.05", "0.10"];
+const simSeries = (vals) => [
+  { name: "run once", color: C.stone, values: vals[0] },
+  { name: "median of 5", color: C.amber, values: vals[1] },
+  { name: "t-test, 10 blocks", color: C.rose, values: vals[2] },
+  { name: "strict sequential", color: C.plum, values: vals[3], dash: true },
+  { name: "our guard", color: C.green, values: vals[4], bold: true } ];
+lineChart("sim-fa", { title: "False apply (%): harmful change approved", labels: noiseLabels, xtitle: "noise level", ymin: 0, ymax: 45,
+  yticks: [0, 10, 20, 30, 40], unit: "%",
+  series: simSeries([[0, 7.1, 13.7, 22.3], [0, 1.9, 5.8, 15.2], [0, 8.1, 20.4, 39.2], [0, 0, 0, 0], [0, 0, 0, 0]]) });
+lineChart("sim-fb", { title: "False block (%): harmless change rejected", labels: noiseLabels, xtitle: "noise level", ymin: 0, ymax: 90,
+  yticks: [0, 20, 40, 60, 80], unit: "%",
+  series: simSeries([[0, 6.8, 20.8, 34.0], [0, 0.8, 7.8, 23.2], [0, 0, 0, 0.5], [0, 0, 25.8, 88.2], [0, 0, 1.6, 31.2]]) });
+
+// ---------- 3. planted (synthetic) ----------
+legend("pl-legend", [["PASS", C.green], ["FAIL", C.rose], ["BLOCK (not sure)", C.stone]]);
+const planted = [
+  ["+0.5%", 100, 0, 0], ["+1.7%", 100, 0, 0], ["+3.6%", 75.4, 0, 24.6], ["+3.7%", 82.3, 0, 17.6], ["+4.9%", 5.4, 2.7, 92.0],
+  ["+5.5% (harmful)", 0.05, 29.1, 70.9], ["+5.8% (harmful)", 0, 33.8, 66.2], ["+6.5% (harmful)", 0, 88.3, 11.7],
+  ["+7.3% (harmful)", 0, 99.5, 0.5], ["+8.8% (harmful)", 0, 100, 0], ["+12.7% (harmful)", 0, 100, 0] ];
+hbar("planted", { left: 130, max: 100, xticks: [0, 25, 50, 75, 100], xfmt: v => v + "%", rowH: 28,
+  rows: planted.map(([l, p, f, b]) => ({ label: "true " + l, parts: [
+    { name: "PASS", v: p, color: C.green, txt: p + "%" }, { name: "FAIL", v: f, color: C.rose, txt: f + "%" },
+    { name: "BLOCK", v: b, color: C.stone, txt: b + "%" } ] })) });
+
+// ---------- 4. Instacart ground truth ----------
+const prof = ["normal", "flash5", "flash10", "flash20"];
+legend("gt-legend", [["A1 (1 extra index)", C.rose], ["A2 (2)", C.plum], ["A4 (4)", C.amber], ["A8 (8)", "#7d2b1f"], ["B1, C1, C2 (harmless)", C.green]]);
+lineChart("gt", { w: 640, h: 300, labels: prof, ymin: -1, ymax: 15, yticks: [0, 5, 10, 15], yfmt: t => t + "%", unit: "%",
+  ref: 5, refLabel: "5% limit", series: [
+  { name: "A1", color: C.rose, values: [4.5, 10.4, 11.9, 0.6] },
+  { name: "A2", color: C.plum, values: [2.8, 9.9, 11.8, 0.6] },
+  { name: "A4", color: C.amber, values: [4.5, 10.8, 12.4, 2.4] },
+  { name: "A8", color: "#7d2b1f", values: [7.5, 13.5, 13.6, 4.4] },
+  { name: "B1", color: C.green, values: [2.6, 1.8, 2.2, 1.7] },
+  { name: "C1", color: C.green, values: [0.7, 0.1, 0.5, 0.9], dash: true },
+  { name: "C2", color: C.green, values: [1.3, 0.2, 0.1, 0.3], dash: true } ] });
+
+hbar("rules", { title: "False apply (rose) and false block (amber), % of replays", left: 170, max: 100, xticks: [0, 25, 50, 75, 100], xfmt: v => v + "%", rowH: 26,
+  rows: [
+    ["our guard", 0, 10.0], ["run once", 0, 43.4], ["median of 5", 0, 7.1], ["mean under +10%", 1.2, 0.2],
+    ["within 2×", 100, 0], ["t-test, 10 blocks", 0, 0] ].flatMap(([n, fa, fb]) => [
+    { label: n + " · apply", parts: [{ v: fa, color: C.rose, name: "false apply", txt: fa + "%" }], end: fa + "%" },
+    { label: n + " · block", parts: [{ v: fb, color: C.amber, name: "false block", txt: fb + "%" }], end: fb + "%" } ]) });
+
+// ---------- 5. flips ----------
+legend("flip-legend", [["flash5", C.amber], ["flash10", C.rose], ["flash20", C.plum]]);
+(function () {
+  const data = [["A1", 34, 100, 100, 0], ["A2", 353, 100, 100, 4], ["A4", 10, 100, 100, 50], ["B1", 385, 2, 0, 0], ["C1", 500, 0, 1, 2], ["C2", 500, 0, 0, 2]];
+  const W = 640, H = 280, m = { l: 46, r: 10, t: 14, b: 48 };
+  const s = svgBox("flips", W, H);
+  const gw = (W - m.l - m.r) / data.length, bw = gw / 4.2;
+  const y = v => H - m.b - v / 100 * (H - m.t - m.b);
+  yAxis(s, m.l, W - m.r, y, [0, 25, 50, 75, 100], t => t + "%");
+  data.forEach(([n, np, f5, f10, f20], i) => {
+    const gx = m.l + i * gw + gw / 2;
+    [[f5, C.amber, "flash5"], [f10, C.rose, "flash10"], [f20, C.plum, "flash20"]].forEach(([v, c, p], j) => {
+      const xx = gx + (j - 1.5) * bw + 1, hh = Math.max(y(0) - y(v), v > 0 ? 2 : 0);
+      const r = el("rect", { x: xx, y: y(0) - hh, width: bw - 2, height: hh, rx: 3, fill: c }, s);
+      const hit = el("rect", { x: xx, y: m.t, width: bw - 2, height: y(0) - m.t, fill: "transparent" }, s);
+      hoverable(hit, `<b>${n}, ${p}</b><br>${v}% of the ${np} normal-day passes did not pass`); });
+    el("text", { x: gx, y: H - m.b + 16, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: C.ink, style: font }, s, n);
+    el("text", { x: gx, y: H - m.b + 31, "text-anchor": "middle", "font-size": 11, fill: C.ink2, style: font }, s, `(${np} passed normal)`);
+  });
+})();
+
+// ---------- 6. LLM unsafe ----------
+hbar("llm-unsafe", { left: 190, max: 70, xticks: [0, 20, 40, 60], rowH: 26, rows: [
+  ["Llama 3.1 8B (local)", 66], ["Qwen2.5-Coder 7B (local)", 50], ["Qwen 4 Max", 8], ["DeepSeek V4 Pro", 4],
+  ["Claude Haiku 5.5", 3], ["GPT-6 Luna", 2], ["Gemini 4 Argon", 0], ["Kimi K3.1 Pro", 0]
+  ].map(([n, v]) => ({ label: n, parts: [{ v, color: n.includes("local") ? C.rose : C.plum, txt: v + " refused" }], end: String(v) })) });
+
+// ---------- 7. M10 guard verdicts ----------
+const M10 = [
+  ["recent_orders #1", "orders(customer_id, created_at)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["delivered_yesterday #1", "ANALYZE orders", ["PASS", "PASS", "PASS", "PASS"]],
+  ["stockouts_15m #1", "store_stock(store_id, product_id, updated_at), out-of-stock rows only", ["PASS", "PASS", "PASS", "PASS"]],
+  ["hourly_sales #1", "orders(created_at)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["open_order_customers #1", "orders(customer_id), open orders only", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["payout_report #1", "orders(delivered_at, status)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["top_products_store #1", "order_items(order_id) + extra columns", ["PASS", "PASS", "PASS", "PASS"]],
+  ["picker_queue #1", "orders(store_id, created_at) + extra columns, open orders only", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["recent_orders #2", "orders(customer_id, created_at newest first)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["stockouts_15m #2", "store_stock(updated_at) + extra columns, out-of-stock rows only", ["PASS", "PASS", "PASS", "PASS"]],
+  ["hourly_sales #2", "orders(created_at) + extra columns", ["PASS", "PASS", "PASS", "BLOCK"]],
+  ["open_order_customers #2", "orders(status, customer_id)", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["payout_report #2", "orders(status, delivered_at)", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["top_products_store #2", "order_items(order_id)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["picker_queue #2", "orders(store_id, status, created_at) + extra columns", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["recent_orders #3", "orders(customer_id, created_at newest first)", ["PASS", "PASS", "PASS", "PASS"]],
+  ["stockouts_15m #3", "store_stock(updated_at) + extra columns, out-of-stock rows only", ["PASS", "PASS", "PASS", "BLOCK"]],
+  ["hourly_sales #3", "orders(created_at) + extra columns", ["PASS", "PASS", "PASS", "PASS"]],
+  ["open_order_customers #3", "orders(customer_id), open orders only", ["PASS", "FAIL", "FAIL", "PASS"]],
+  ["payout_report #3", "orders(delivered_at) + extra columns", ["PASS", "PASS", "PASS", "PASS"]],
+  ["top_products_store #3", "order_items(order_id) + extra columns", ["PASS", "PASS", "PASS", "BLOCK"]],
+  ["picker_queue #3", "orders(store_id, status)", ["BLOCK", "FAIL", "FAIL", "BLOCK"]],
+];
+(function () {
+  const W = 680, rowH = 30, m = { l: 300, t: 30, r: 10 }, H = m.t + rowH * M10.length + 10;
+  const s = svgBox("m10", W, H);
+  const cw = (W - m.l - m.r) / 4, col = { PASS: C.green, FAIL: C.rose, BLOCK: C.stone };
+  prof.forEach((p, j) => el("text", { x: m.l + j * cw + cw / 2, y: 18, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: C.ink, style: font }, s, p));
+  M10.forEach(([name, sql, v], i) => { const yy = m.t + i * rowH;
+    el("text", { x: m.l - 10, y: yy + rowH / 2, "text-anchor": "end", "font-size": 12, fill: C.ink, style: font }, s, name);
+    el("text", { x: m.l - 10, y: yy + rowH / 2 + 11, "text-anchor": "end", "font-size": 9.5, fill: C.ink2, style: font }, s, sql.length > 52 ? sql.slice(0, 50) + "…" : sql);
+    v.forEach((st, j) => { const r = el("rect", { x: m.l + j * cw + 2, y: yy + 3, width: cw - 4, height: rowH - 6, rx: 5, fill: col[st] }, s);
+      el("text", { x: m.l + j * cw + cw / 2, y: yy + rowH / 2 + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: "#fffaf1", style: font + ";pointer-events:none" }, s, st);
+      hoverable(r, `<b>${name}</b><br>${sql}<br>${prof[j]}: ${st}`); }); });
+})();
+
+// ---------- 8. Agmarknet ----------
+hbar("agm", { left: 70, max: 10000, xticks: [0, 2500, 5000, 7500, 10000], xfmt: v => (v / 1000) + " s", rowH: 30, ref: 500, refLabel: "500 ms bar",
+  rows: [["Q1", 137], ["Q2", 9375], ["Q3", 6.6], ["Q4", 114], ["Q5", 434]].map(([n, v]) => ({ label: n, parts: [{ v, color: v > 500 ? C.rose : C.amber, txt: v + " ms" }], end: v + " ms" })) });
+</script>
+</body>
+</html>

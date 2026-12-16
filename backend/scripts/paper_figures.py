@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -106,6 +107,17 @@ def rq5_flips(out: Path) -> None:
     save(fig, out, "rq5_flips")
 
 
+def short_sql(sql: str) -> str:
+    """Compact label for a candidate: table(columns) plus INCLUDE/WHERE, or the statement."""
+    m = re.search(r"ON\s+(?:public\.)?(\w+)(?:\s+USING\s+btree)?\s*(\(.*)", sql, re.I | re.S)
+    text = f"{m.group(1)}{m.group(2)}" if m else sql
+    text = re.sub(r"\s+", " ", text).strip().rstrip(";")
+    text = re.sub(r"\s+INCLUDE\s*\([^)]*\)", " + extra cols", text)
+    text = re.sub(r"\s+WHERE status IN \([^)]*\)", ", open orders only", text)
+    text = re.sub(r"\s+WHERE qty = 0", ", zero-stock rows only", text)
+    return text.replace(" DESC", "")
+
+
 def llm_guard(out: Path, tag: str) -> None:
     path = RES / f"llm_proposals_{tag}.json"
     if not path.exists():
@@ -116,25 +128,33 @@ def llm_guard(out: Path, tag: str) -> None:
         for item in items:
             guard = item.get("guard")
             if guard:
-                cid = item["id"].split(":")[-1]
-                rows.append((shape, cid, [guard.get(p, {}) for p in PROFILES]))
+                label = f"{shape}: {short_sql(item['sql'])}"
+                rows.append((label, [guard.get(p, {}).get("state") for p in PROFILES]))
     if not rows:
         return
-    colors = {"PASS": "tab:green", "FAIL": "tab:red", "BLOCK": "tab:gray"}
-    fig, ax = plt.subplots(figsize=(3.5, 0.18 * len(rows) + 0.8))
-    for r, (_shape, _cid, verdicts) in enumerate(rows):
-        for c, v in enumerate(verdicts):
-            state = v.get("state") if isinstance(v, dict) else v
-            ax.add_patch(plt.Rectangle((c, r), 0.95, 0.9, color=colors.get(state, "white"), lw=0))
+    colors = {"PASS": "#138a68", "FAIL": "#d1495b", "BLOCK": "#9a8f85"}
+    fig, ax = plt.subplots(figsize=(7.0, 0.2 * len(rows) + 0.8))
+    for r, (_label, verdicts) in enumerate(rows):
+        for c, state in enumerate(verdicts):
+            ax.add_patch(plt.Rectangle((c, r), 0.95, 0.88, color=colors.get(state, "white"), lw=0))
+            if state:
+                ax.text(
+                    c + 0.475,
+                    r + 0.47,
+                    state,
+                    ha="center",
+                    va="center",
+                    fontsize=6,
+                    color="white",
+                    fontweight="bold",
+                )
     ax.set_xlim(0, len(PROFILES))
     ax.set_ylim(len(rows), 0)
     ax.set_xticks([i + 0.47 for i in range(len(PROFILES))])
-    ax.set_xticklabels(PROFILES)
+    ax.set_xticklabels(PROFILES, fontsize=8)
+    ax.xaxis.tick_top()
     ax.set_yticks([r + 0.45 for r in range(len(rows))])
-    ax.set_yticklabels([f"{s} {c[:6]}" for s, c, _ in rows], fontsize=6)
-    for name, color in colors.items():
-        ax.bar(0, 0, color=color, label=name)
-    ax.legend(frameon=False, fontsize=7, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.04))
+    ax.set_yticklabels([label for label, _ in rows], fontsize=6.5)
     ax.tick_params(length=0)
     for spine in ax.spines.values():
         spine.set_visible(False)

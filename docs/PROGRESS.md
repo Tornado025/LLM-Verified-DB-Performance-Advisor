@@ -2052,3 +2052,29 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
 - Paper draft (M11): `docs/paper/ieee_access/main.tex` on the official IEEE Access
   LaTeX template (ACCESS_latex_template_20240429), four placeholder authors. Values
   still pending from the LLM-candidate guard run are marked `\TBD{}`.
+
+## 2026-12-17 M10 — LLM candidates through race and guard on Instacart (RQ1, RQ5); paper results filled
+
+- `backend/scripts/llm_proposals_run.py`, seed 20261216, checkpoint `llm_proposals_ic.jsonl`
+  (gzipped copy in `experiments/raw/`), summary `experiments/results/llm_proposals_ic.json`.
+- Race (2026-12-16 12:40–12:46): 171 pooled candidates in 32 groups of ≤6, 2,505 paired report
+  runs; 90 faster than baseline with confidence, 81 dropped as confidently worse than the leader.
+  All `delivered_yesterday` rewrites were 23–34% slower; on `payout_report` two tested rewrites
+  were ~19% faster but the best index 63%, so the index was preferred (PREFER_RATIO 0.8).
+- Guard (12:57 → 02:05): top 3 index/stats race winners per shape (1 for delivered_yesterday),
+  22 candidates × 4 profiles, each profile independent; 1,566 blocks, 13.3 h. 12 PASS on every
+  profile, 7 FAIL, 3 BLOCK (all BLOCKs at flash20 after 40 blocks, plus one at normal).
+- Pooled decision: 6/8 shapes get a verified fix (rank 1 passed); open_order_customers and
+  picker_queue BLOCK (all 3 failed). No separate confirmation run; speed-ups are race estimates.
+- RQ5 on real proposals: 21 passed normal; 6 of them FAIL at flash5 and flash10, 3 BLOCK at
+  flash20. All 7 FAILs are orders indexes involving `status` (leading/second key or partial
+  predicate); `(delivered_at, status)` passed while `(status, delivered_at)` failed. Observation
+  only; mechanism not isolated.
+- Duplicate definitions (5 pairs, guarded twice): agree on every FAIL; 3 of 20 profile verdicts
+  differ, all PASS vs BLOCK at flash20.
+- Per-model replay: 1–4 approved shapes per model; 3–6 per model pending because only the
+  pooled top 3 were guarded.
+- Paper: `docs/paper/ieee_access/main.tex` RQ1/RQ5/conclusion filled, figures now matplotlib
+  (`backend/scripts/paper_figures.py` → `figures/`), pgfplots removed. Not compiled here.
+- Logs copied to `experiments/logs/`, raw block records to `experiments/raw/`; reports in
+  `docs/report/` (explainer.html, notes.html).
