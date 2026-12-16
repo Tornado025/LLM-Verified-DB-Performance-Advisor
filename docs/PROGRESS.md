@@ -2022,3 +2022,33 @@ duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
 - Pooled across models and deduplicated on normalised SQL, the screened survivors
   are 171 distinct candidates. They are the input of the M10 race and guard
   (`scripts/llm_proposals_run.py`).
+
+## 2026-12-16 M10 — Instacart A/A, planted ground truth, RQ2 real and RQ5; paper draft (M11)
+
+- A/A on ic (flash profiles and normal, 40 blocks per profile, washout 3 s, seed as in
+  guard_aa_check): parallel query on 20/20 PASS (max |mean log| 0.0128, lag-1 -0.074,
+  4,924 s); off 20/20 PASS (0.0110, -0.054, 4,969 s). Default (on) kept. The
+  picker_queue_read artefact of the synthetic data is absent on ic under both settings
+  (-0.6% to +0.6%). Results: `experiments/results/guard_aa_ic_parallel_{on,off}.json`.
+- `scripts/ground_truth_blocks.py --blocks 50 --tag ic`: planted set A1/A2/A4/A8, B1, C1,
+  C2 on all four profiles, 1,400 fresh-pair blocks, 2026-12-16 00:09-12:20 IST, 0 errors.
+- `scripts/ground_truth_analyse.py --tag ic --replays 500` (seed 20261216): ground truth
+  per cell (mean log ratio, 95% t interval; label from normal and flash10), the guard
+  pipeline and five practitioner rules replayed on the same blocks, and per-profile
+  verdicts for RQ5. Only noise 0 was run. Results: `ground_truth_ic.{json,md}`,
+  `rq2_real_ic.json`, `rq5_planted_ic.json`.
+  - A1-A8 harmful, B1/C1/C2 harmless. The harm sits on order_status and update_status,
+    is +10 to +14% under flash5/flash10, +2.8 to +7.5% under normal and nearly gone
+    under flash20 (+0.6% for A1/A2). Mechanism not isolated.
+  - Guard: false apply 0/2,000 (Wilson upper 0.19%), false block 150/1,500 (10.0%,
+    nearly all B1, normal truth +2.6%, CI to 4.3%), 47 blocks on average.
+    single_run false block 43.4%; median5 7.1%; threshold10 false apply 1.2%;
+    threshold2x false apply 100%; fail-open t-test 0/0 on this set.
+  - RQ5: A2 passes normal in 353/500 replays (truth +2.8%), and all 353 fail under
+    flash5 and flash10.
+- `scripts/llm_proposals_run.py`: race and guard of the 171 pooled LLM candidates
+  (running; results follow in the next entry). `scripts/paper_figures.py` draws the
+  paper figures from the result files.
+- Paper draft (M11): `docs/paper/ieee_access/main.tex` on the official IEEE Access
+  LaTeX template (ACCESS_latex_template_20240429), four placeholder authors. Values
+  still pending from the LLM-candidate guard run are marked `\TBD{}`.
