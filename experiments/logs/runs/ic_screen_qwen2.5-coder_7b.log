@@ -1,0 +1,17 @@
+2026-12-15 10:18:18,379 INFO Created clone qc_sbx_a6503266 in 0.827 seconds (399170583 template bytes)
+2026-12-15 10:18:18,657 INFO recent_orders: {'outcomes': {'index:kept': 2, 'stats:kept': 1, 'rewrite:rejected': 6}, 'rewrites_tested': 0, 'rewrites_wall_clock': 5, 'wall_clock_tested': 0}
+2026-12-15 10:18:19,677 INFO Created clone qc_sbx_9638c995 in 1.020 seconds (399170583 template bytes)
+2026-12-15 10:18:19,919 INFO delivered_yesterday: {'outcomes': {'index:skipped_noplan': 1, 'rewrite:rejected': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 1, 'wall_clock_tested': 0}
+2026-12-15 10:18:20,978 INFO Created clone qc_sbx_db6f8056 in 1.059 seconds (399170583 template bytes)
+2026-12-15 10:18:21,331 INFO stockouts_15m: {'outcomes': {'index:kept': 4, 'rewrite:rejected': 6, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 6, 'wall_clock_tested': 0}
+2026-12-15 10:18:22,471 INFO Created clone qc_sbx_755f0f57 in 1.139 seconds (399170583 template bytes)
+2026-12-15 10:18:22,816 INFO hourly_sales: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 2, 'rewrite:rejected': 6, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 6, 'wall_clock_tested': 0}
+2026-12-15 10:18:23,956 INFO Created clone qc_sbx_43e34633 in 1.140 seconds (399170583 template bytes)
+2026-12-15 10:18:24,184 INFO open_order_customers: {'outcomes': {'index:kept': 3, 'rewrite:rejected': 1, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:18:25,331 INFO Created clone qc_sbx_e41c8d16 in 1.147 seconds (399170583 template bytes)
+2026-12-15 10:18:29,216 INFO payout_report: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 2, 'rewrite:tested': 2, 'stats:kept': 2}, 'rewrites_tested': 2, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:18:30,375 INFO Created clone qc_sbx_52334a7a in 1.158 seconds (399170583 template bytes)
+2026-12-15 10:18:30,704 INFO top_products_store: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 4, 'stats:kept': 1, 'rewrite:rejected': 3}, 'rewrites_tested': 0, 'rewrites_wall_clock': 2, 'wall_clock_tested': 0}
+2026-12-15 10:18:31,836 INFO Created clone qc_sbx_eb235133 in 1.132 seconds (399170583 template bytes)
+2026-12-15 10:18:32,091 INFO picker_queue: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 4, 'stats:kept': 2, 'rewrite:rejected': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:18:32,095 INFO screen written into ../experiments/results/llm_smoke_ollama_qwen2.5-coder_7b_ic.json

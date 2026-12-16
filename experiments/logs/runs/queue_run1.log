@@ -1,0 +1,153 @@
+2026-12-14 19:11:27 start glm-5.4  (weekly 20%)
+2026-12-14 19:11:27 start kimi-k3.1-pro  (weekly 20%)
+2026-12-14 19:11:27 start qwen4-max  (weekly 20%)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:28 end kimi-k3.1-pro  rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:33 end qwen4-max  rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:44 end glm-5.4  rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+/tmp/runs/llm_queue.sh: line 27: [: : integer expected
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:45 start mimo-v2.6-pro  (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:47 end mimo-v2.6-pro  rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+/tmp/runs/llm_queue.sh: line 27: [: : integer expected
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:48 start gpt-6-luna rep2 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:50 end gpt-6-luna rep2 rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+/tmp/runs/llm_queue.sh: line 27: [: : integer expected
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:51 start claude-haiku-5-5 rep2 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:53 end claude-haiku-5-5 rep2 rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+/tmp/runs/llm_queue.sh: line 27: [: : integer expected
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:54 start mimo-v2.6-pro rep2 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:56 end mimo-v2.6-pro rep2 rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+/tmp/runs/llm_queue.sh: line 27: [: : integer expected
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:58 start gpt-6-luna rep3 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:37:59 end gpt-6-luna rep3 rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+/tmp/runs/llm_queue.sh: line 27: [: : integer expected
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:38:01 start claude-haiku-5-5 rep3 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:38:02 end claude-haiku-5-5 rep3 rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+/tmp/runs/llm_queue.sh: line 27: [: : integer expected
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:38:04 start mimo-v2.6-pro rep3 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:38:05 end mimo-v2.6-pro rep3 rc=0 (weekly %)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable
+2026-12-14 20:38:06 queue finished (weekly %)

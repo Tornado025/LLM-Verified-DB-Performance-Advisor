@@ -1,0 +1,17 @@
+2026-12-15 10:14:24,524 INFO Created clone qc_sbx_0d299be7 in 0.848 seconds (399170583 template bytes)
+2026-12-15 10:14:24,647 INFO recent_orders: {'outcomes': {'index:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:25,605 INFO Created clone qc_sbx_4b339a9f in 0.958 seconds (399170583 template bytes)
+2026-12-15 10:14:27,656 INFO delivered_yesterday: {'outcomes': {'index:skipped_noplan': 1, 'rewrite:tested': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:28,576 INFO Created clone qc_sbx_130349e7 in 0.919 seconds (399170583 template bytes)
+2026-12-15 10:14:28,721 INFO stockouts_15m: {'outcomes': {'index:kept': 5, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:29,626 INFO Created clone qc_sbx_fb54a206 in 0.905 seconds (399170583 template bytes)
+2026-12-15 10:14:29,750 INFO hourly_sales: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:30,595 INFO Created clone qc_sbx_e5d84072 in 0.845 seconds (399170583 template bytes)
+2026-12-15 10:14:30,761 INFO open_order_customers: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 4, 'rewrite:rejected': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:31,600 INFO Created clone qc_sbx_07229994 in 0.839 seconds (399170583 template bytes)
+2026-12-15 10:14:33,165 INFO payout_report: {'outcomes': {'rewrite:tested': 1, 'index:kept': 3}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:34,185 INFO Created clone qc_sbx_36306838 in 1.021 seconds (399170583 template bytes)
+2026-12-15 10:14:34,316 INFO top_products_store: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:35,246 INFO Created clone qc_sbx_8fbe3801 in 0.930 seconds (399170583 template bytes)
+2026-12-15 10:14:35,459 INFO picker_queue: {'outcomes': {'index:kept': 3, 'stats:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:35,461 INFO screen written into ../experiments/results/llm_smoke_opencode_gemini-4-argon_ic.json

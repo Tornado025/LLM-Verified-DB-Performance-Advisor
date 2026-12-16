@@ -1,0 +1,30 @@
+2026-12-15 01:37:12,578 INFO Created clone qc_sbx_07a955f7 in 0.615 seconds (783735831 template bytes)
+2026-12-15 01:37:13,059 INFO parameters: {'Q1': {'commodity': 'Raddish', 'year': 2022}, 'Q2': {'commodity': 'Ridgeguard(Tori)'}, 'Q3': {'commodity': 'Tomato', 'start': '2026-09-07', 'end': '2026-12-06'}, 'Q4': {'start': '2026-10-07', 'end': '2026-12-05'}, 'Q5': {'month_from': '2026-06', 'month_to': '2026-11'}}
+2026-12-15 01:37:13,370 INFO Created clone qc_sbx_671b664f in 0.297 seconds (170859543 template bytes)
+2026-12-15 01:37:14,196 INFO agm_1m Q1: median 41.0 ms
+2026-12-15 01:38:51,355 INFO agm_1m Q2: median 5345.0 ms
+2026-12-15 01:38:51,499 INFO agm_1m Q3: median 4.3 ms
+2026-12-15 01:38:52,653 INFO agm_1m Q4: median 60.8 ms
+2026-12-15 01:38:55,983 INFO agm_1m Q5: median 180.8 ms
+2026-12-15 01:38:56,317 INFO Created clone qc_sbx_61fb0946 in 0.295 seconds (170859543 template bytes)
+Traceback (most recent call last):
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/agmarknet_feasibility.py", line 668, in <module>
+    main()
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/agmarknet_feasibility.py", line 664, in main
+    run(args.seed, args.out, only)
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/agmarknet_feasibility.py", line 619, in run
+    scale["candidates"] = _candidates(template, params, only, scale["queries"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/agmarknet_feasibility.py", line 556, in _candidates
+    entry["paired"] = _paired(conn_a, base_sql, conn_b, cand_sql, pairs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/agmarknet_feasibility.py", line 332, in _paired
+    _time(conn_b, sql_b)
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/agmarknet_feasibility.py", line 323, in _time
+    return run_once(conn, query, "time")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/measure.py", line 78, in run_once
+    _select_only(sql)
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/measure.py", line 56, in _select_only
+    raise BadRequest("Unrecognized function in measurement SELECT")
+app.errors.BadRequest: Unrecognized function in measurement SELECT

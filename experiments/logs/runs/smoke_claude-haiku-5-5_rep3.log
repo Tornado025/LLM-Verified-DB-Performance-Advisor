@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/llm_smoke.py", line 317, in <module>
+    main()
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/llm_smoke.py", line 284, in main
+    report["meta"]["meters_before"] = check()
+                                      ^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/llm_smoke.py", line 75, in check
+    meters = usage_meters(settings)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/llm/opencode.py", line 34, in usage_meters
+    raise LLMError("OpenCode usage meters unavailable") from None
+app.errors.LLMError: OpenCode usage meters unavailable

@@ -1,0 +1,73 @@
+2026-12-15 02:00:03,916 INFO Created clone qc_sbx_767c9415 in 0.584 seconds (783735831 template bytes)
+2026-12-15 02:00:04,404 INFO parameters: {'Q1': {'commodity': 'Raddish', 'year': 2022}, 'Q2': {'commodity': 'Ridgeguard(Tori)'}, 'Q3': {'commodity': 'Tomato', 'start': '2026-09-07', 'end': '2026-12-06'}, 'Q4': {'start': '2026-10-07', 'end': '2026-12-05'}, 'Q5': {'month_from': '2026-06', 'month_to': '2026-11'}}
+2026-12-15 02:00:04,763 INFO Created clone qc_sbx_fd0ee9b9 in 0.347 seconds (170859543 template bytes)
+2026-12-15 02:00:05,599 INFO agm_1m Q1: median 41.4 ms
+2026-12-15 02:01:22,675 INFO agm_1m Q2: median 4226.3 ms
+2026-12-15 02:01:22,831 INFO agm_1m Q3: median 4.3 ms
+2026-12-15 02:01:23,983 INFO agm_1m Q4: median 60.8 ms
+2026-12-15 02:01:27,299 INFO agm_1m Q5: median 180.6 ms
+2026-12-15 02:01:27,639 INFO Created clone qc_sbx_64c657f8 in 0.303 seconds (170859543 template bytes)
+2026-12-15 02:01:28,898 INFO agm_1m Q1-rewrite-range: speedup 9.80x
+2026-12-15 02:01:29,200 INFO Created clone qc_sbx_7be2dbff in 0.301 seconds (170859543 template bytes)
+2026-12-15 02:01:29,503 INFO Created clone qc_sbx_e058d6cb in 0.303 seconds (170859543 template bytes)
+2026-12-15 02:01:31,233 INFO agm_1m Q1-index-commodity-date: speedup 3.62x
+2026-12-15 02:01:31,531 INFO Created clone qc_sbx_e7f90734 in 0.297 seconds (170859543 template bytes)
+2026-12-15 02:03:40,538 INFO agm_1m Q2-rewrite-grouped-join: speedup 43.74x
+2026-12-15 02:03:40,838 INFO Created clone qc_sbx_596c1319 in 0.300 seconds (170859543 template bytes)
+2026-12-15 02:03:41,140 INFO Created clone qc_sbx_6bfbd95c in 0.302 seconds (170859543 template bytes)
+2026-12-15 02:05:41,594 INFO agm_1m Q2-index-market-commodity-date: speedup 75.11x
+2026-12-15 02:05:41,894 INFO Created clone qc_sbx_a0d7854d in 0.300 seconds (170859543 template bytes)
+2026-12-15 02:05:42,767 INFO agm_1m Q3-rewrite-window: speedup 0.21x
+2026-12-15 02:05:43,069 INFO Created clone qc_sbx_d4612df8 in 0.302 seconds (170859543 template bytes)
+2026-12-15 02:05:43,375 INFO Created clone qc_sbx_3f789e86 in 0.305 seconds (170859543 template bytes)
+2026-12-15 02:05:44,236 INFO agm_1m Q3-index-commodity-date: speedup 0.57x
+2026-12-15 02:05:44,535 INFO Created clone qc_sbx_12ce14cf in 0.299 seconds (170859543 template bytes)
+2026-12-15 02:05:44,835 INFO Created clone qc_sbx_acd400d9 in 0.300 seconds (170859543 template bytes)
+2026-12-15 02:05:44,836 WARNING 'CREATE STATISTICS agm_price_mkt_comm (dependencies, ndistinct) ON market_id, commodity_id, variety F' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 02:05:45,481 INFO agm_1m Q3-stats-market-commodity: speedup 1.00x
+2026-12-15 02:05:45,780 INFO Created clone qc_sbx_4a04f8eb in 0.298 seconds (170859543 template bytes)
+2026-12-15 02:05:48,122 INFO agm_1m Q4-rewrite-no-distinct: speedup 1.24x
+2026-12-15 02:05:48,421 INFO Created clone qc_sbx_58412972 in 0.299 seconds (170859543 template bytes)
+2026-12-15 02:05:48,725 INFO Created clone qc_sbx_57e362ae in 0.304 seconds (170859543 template bytes)
+2026-12-15 02:05:51,450 INFO agm_1m Q4-index-date: speedup 0.99x
+2026-12-15 02:05:51,752 INFO Created clone qc_sbx_36d94623 in 0.302 seconds (170859543 template bytes)
+2026-12-15 02:05:59,135 INFO agm_1m Q5-rewrite-date-range: speedup 1.27x
+2026-12-15 02:05:59,433 INFO Created clone qc_sbx_718413af in 0.298 seconds (170859543 template bytes)
+2026-12-15 02:05:59,737 INFO Created clone qc_sbx_2beaee37 in 0.304 seconds (170859543 template bytes)
+2026-12-15 02:06:07,923 INFO agm_1m Q5-index-date: speedup 1.00x
+2026-12-15 02:06:08,490 INFO Created clone qc_sbx_8b9d9cde in 0.566 seconds (783735831 template bytes)
+2026-12-15 02:06:11,083 INFO agm_golden Q1: median 136.6 ms
+2026-12-15 02:09:05,088 INFO agm_golden Q2: median 9375.0 ms
+2026-12-15 02:09:05,269 INFO agm_golden Q3: median 6.6 ms
+2026-12-15 02:09:07,364 INFO agm_golden Q4: median 113.7 ms
+2026-12-15 02:09:15,230 INFO agm_golden Q5: median 434.2 ms
+2026-12-15 02:09:15,888 INFO Created clone qc_sbx_650f2336 in 0.581 seconds (783735831 template bytes)
+2026-12-15 02:09:19,400 INFO agm_golden Q1-rewrite-range: speedup 26.61x
+2026-12-15 02:09:19,962 INFO Created clone qc_sbx_e09828db in 0.561 seconds (783735831 template bytes)
+2026-12-15 02:09:20,527 INFO Created clone qc_sbx_3fd6affc in 0.565 seconds (783735831 template bytes)
+2026-12-15 02:09:25,629 INFO agm_golden Q1-index-commodity-date: speedup 5.54x
+2026-12-15 02:09:26,195 INFO Created clone qc_sbx_294b8f2a in 0.565 seconds (783735831 template bytes)
+2026-12-15 02:13:07,300 INFO agm_golden Q2-rewrite-grouped-join: speedup 48.79x
+2026-12-15 02:13:07,869 INFO Created clone qc_sbx_c9c31bff in 0.569 seconds (783735831 template bytes)
+2026-12-15 02:13:08,426 INFO Created clone qc_sbx_7a1383bf in 0.557 seconds (783735831 template bytes)
+2026-12-15 02:16:46,461 INFO agm_golden Q2-index-market-commodity-date: speedup 38.97x
+2026-12-15 02:16:47,032 INFO Created clone qc_sbx_4ca6a906 in 0.571 seconds (783735831 template bytes)
+2026-12-15 02:16:49,171 INFO agm_golden Q3-rewrite-window: speedup 0.11x
+2026-12-15 02:16:49,738 INFO Created clone qc_sbx_cc7e4620 in 0.566 seconds (783735831 template bytes)
+2026-12-15 02:16:50,296 INFO Created clone qc_sbx_6b95e076 in 0.558 seconds (783735831 template bytes)
+2026-12-15 02:16:52,097 INFO agm_golden Q3-index-commodity-date: speedup 0.89x
+2026-12-15 02:16:52,661 INFO Created clone qc_sbx_36937543 in 0.564 seconds (783735831 template bytes)
+2026-12-15 02:16:53,228 INFO Created clone qc_sbx_18416653 in 0.566 seconds (783735831 template bytes)
+2026-12-15 02:16:53,229 WARNING 'CREATE STATISTICS agm_price_mkt_comm (dependencies, ndistinct) ON market_id, commodity_id, variety F' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 02:16:54,153 INFO agm_golden Q3-stats-market-commodity: speedup 0.99x
+2026-12-15 02:16:54,716 INFO Created clone qc_sbx_db3759b2 in 0.563 seconds (783735831 template bytes)
+2026-12-15 02:16:59,401 INFO agm_golden Q4-rewrite-no-distinct: speedup 1.11x
+2026-12-15 02:16:59,973 INFO Created clone qc_sbx_2659cf2a in 0.572 seconds (783735831 template bytes)
+2026-12-15 02:17:00,534 INFO Created clone qc_sbx_d6d3d20b in 0.561 seconds (783735831 template bytes)
+2026-12-15 02:17:04,826 INFO agm_golden Q4-index-date: speedup 1.95x
+2026-12-15 02:17:05,393 INFO Created clone qc_sbx_67ace8ce in 0.567 seconds (783735831 template bytes)
+2026-12-15 02:17:22,686 INFO agm_golden Q5-rewrite-date-range: speedup 1.42x
+2026-12-15 02:17:23,257 INFO Created clone qc_sbx_efeb74d7 in 0.570 seconds (783735831 template bytes)
+2026-12-15 02:17:23,841 INFO Created clone qc_sbx_94f326c3 in 0.584 seconds (783735831 template bytes)
+2026-12-15 02:17:43,604 INFO agm_golden Q5-index-date: speedup 1.00x
+2026-12-15 02:17:43,607 INFO decision: limited_case_study (1 qualifying)

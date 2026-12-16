@@ -1,0 +1,17 @@
+2026-12-15 10:14:25,611 INFO Created clone qc_sbx_9f2bf8c9 in 0.855 seconds (399170583 template bytes)
+2026-12-15 10:14:25,734 INFO recent_orders: {'outcomes': {'index:kept': 1, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:26,642 INFO Created clone qc_sbx_202c2980 in 0.908 seconds (399170583 template bytes)
+2026-12-15 10:14:30,298 INFO delivered_yesterday: {'outcomes': {'index:skipped_noplan': 1, 'stats:kept': 1, 'rewrite:tested': 2}, 'rewrites_tested': 2, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:31,144 INFO Created clone qc_sbx_2d31a867 in 0.845 seconds (399170583 template bytes)
+2026-12-15 10:14:31,226 INFO stockouts_15m: {'outcomes': {'index:kept': 1, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:32,065 INFO Created clone qc_sbx_f4ddab66 in 0.838 seconds (399170583 template bytes)
+2026-12-15 10:14:32,248 INFO hourly_sales: {'outcomes': {'index:kept': 1, 'stats:kept': 1, 'rewrite:rejected': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:33,170 INFO Created clone qc_sbx_86ea34d5 in 0.922 seconds (399170583 template bytes)
+2026-12-15 10:14:33,362 INFO open_order_customers: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 3, 'rewrite:rejected': 1, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:34,206 INFO Created clone qc_sbx_c396f283 in 0.844 seconds (399170583 template bytes)
+2026-12-15 10:14:35,812 INFO payout_report: {'outcomes': {'rewrite:tested': 1, 'index:kept': 2, 'stats:kept': 2}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:36,702 INFO Created clone qc_sbx_768e8c31 in 0.890 seconds (399170583 template bytes)
+2026-12-15 10:14:36,840 INFO top_products_store: {'outcomes': {'index:kept': 2, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:37,778 INFO Created clone qc_sbx_98dadbbc in 0.938 seconds (399170583 template bytes)
+2026-12-15 10:14:37,920 INFO picker_queue: {'outcomes': {'index:kept': 2, 'stats:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:14:37,921 INFO screen written into ../experiments/results/llm_smoke_opencode_claude-haiku-5-5_ic.json

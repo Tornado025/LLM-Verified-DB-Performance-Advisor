@@ -1,0 +1,110 @@
+2026-12-15 10:39:32,956 INFO Created clone qc_sbx_eb569389 in 1.223 seconds (399170583 template bytes)
+2026-12-15 10:47:41,246 INFO recent_orders: samples 5 saturated True kept {'index': 2} rejected {'skipped_duplicate': 4} (488 s)
+2026-12-15 10:47:42,405 INFO Created clone qc_sbx_abcea2b5 in 1.158 seconds (399170583 template bytes)
+2026-12-15 11:11:58,537 INFO delivered_yesterday: samples 4 saturated True kept {'stats': 1, 'index': 1} rejected {'rejected_safety': 4, 'skipped_duplicate': 4} (1456 s)
+2026-12-15 11:11:59,693 INFO Created clone qc_sbx_f2b278af in 1.155 seconds (399170583 template bytes)
+2026-12-15 11:14:04,524 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 11:19:05,005 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 11:24:05,021 WARNING usage meters unreachable (1): retrying in 60 s
+2026-12-15 11:25:05,035 WARNING usage meters unreachable (2): retrying in 60 s
+2026-12-15 11:26:05,049 WARNING usage meters unreachable (3): retrying in 60 s
+2026-12-15 11:27:05,063 WARNING usage meters unreachable (4): retrying in 60 s
+2026-12-15 11:28:05,077 WARNING usage meters unreachable (5): retrying in 60 s
+2026-12-15 11:29:05,091 WARNING usage meters unreachable (6): retrying in 60 s
+2026-12-15 11:30:05,105 WARNING usage meters unreachable (7): retrying in 60 s
+2026-12-15 11:31:05,120 WARNING usage meters unreachable (8): retrying in 60 s
+2026-12-15 11:32:05,135 WARNING usage meters unreachable (9): retrying in 60 s
+2026-12-15 11:33:05,149 WARNING usage meters unreachable (10): retrying in 60 s
+2026-12-15 11:34:05,162 WARNING usage meters unreachable (11): retrying in 60 s
+2026-12-15 11:35:05,177 WARNING usage meters unreachable (12): retrying in 60 s
+2026-12-15 11:36:05,191 WARNING usage meters unreachable (13): retrying in 60 s
+2026-12-15 11:37:05,206 WARNING usage meters unreachable (14): retrying in 60 s
+2026-12-15 11:38:05,220 WARNING usage meters unreachable (15): retrying in 60 s
+2026-12-15 11:39:05,229 WARNING usage meters unreachable (16): retrying in 60 s
+2026-12-15 11:40:05,244 WARNING usage meters unreachable (17): retrying in 60 s
+2026-12-15 11:41:05,258 WARNING usage meters unreachable (18): retrying in 60 s
+2026-12-15 11:42:05,272 WARNING usage meters unreachable (19): retrying in 60 s
+2026-12-15 11:43:05,286 WARNING usage meters unreachable (20): retrying in 60 s
+2026-12-15 11:44:05,300 WARNING usage meters unreachable (21): retrying in 60 s
+2026-12-15 11:45:05,314 WARNING usage meters unreachable (22): retrying in 60 s
+2026-12-15 11:46:05,329 WARNING usage meters unreachable (23): retrying in 60 s
+2026-12-15 11:47:05,343 WARNING usage meters unreachable (24): retrying in 60 s
+2026-12-15 11:48:05,357 WARNING usage meters unreachable (25): retrying in 60 s
+2026-12-15 11:49:05,372 WARNING usage meters unreachable (26): retrying in 60 s
+2026-12-15 11:50:05,386 WARNING usage meters unreachable (27): retrying in 60 s
+2026-12-15 11:51:05,400 WARNING usage meters unreachable (28): retrying in 60 s
+2026-12-15 11:52:05,415 WARNING usage meters unreachable (29): retrying in 60 s
+2026-12-15 11:53:05,429 WARNING usage meters unreachable (30): retrying in 60 s
+2026-12-15 11:54:05,532 WARNING stopping before stockouts_15m: usage meters unreachable for 30 minutes
+2026-12-15 11:54:05,545 WARNING usage meters unreachable (1): retrying in 60 s
+2026-12-15 11:55:05,558 WARNING usage meters unreachable (2): retrying in 60 s
+2026-12-15 11:56:05,572 WARNING usage meters unreachable (3): retrying in 60 s
+2026-12-15 11:57:05,587 WARNING usage meters unreachable (4): retrying in 60 s
+2026-12-15 11:58:05,601 WARNING usage meters unreachable (5): retrying in 60 s
+2026-12-15 11:59:05,615 WARNING usage meters unreachable (6): retrying in 60 s
+2026-12-15 12:00:05,629 WARNING usage meters unreachable (7): retrying in 60 s
+2026-12-15 12:01:05,643 WARNING usage meters unreachable (8): retrying in 60 s
+2026-12-15 12:02:05,657 WARNING usage meters unreachable (9): retrying in 60 s
+2026-12-15 12:03:05,671 WARNING usage meters unreachable (10): retrying in 60 s
+2026-12-15 12:04:05,686 WARNING usage meters unreachable (11): retrying in 60 s
+2026-12-15 12:05:05,699 WARNING usage meters unreachable (12): retrying in 60 s
+2026-12-15 12:06:05,714 WARNING usage meters unreachable (13): retrying in 60 s
+2026-12-15 12:07:05,727 WARNING usage meters unreachable (14): retrying in 60 s
+2026-12-15 12:08:05,741 WARNING usage meters unreachable (15): retrying in 60 s
+2026-12-15 12:09:05,755 WARNING usage meters unreachable (16): retrying in 60 s
+2026-12-15 12:10:05,770 WARNING usage meters unreachable (17): retrying in 60 s
+2026-12-15 12:11:05,785 WARNING usage meters unreachable (18): retrying in 60 s
+2026-12-15 12:12:05,799 WARNING usage meters unreachable (19): retrying in 60 s
+2026-12-15 12:13:05,813 WARNING usage meters unreachable (20): retrying in 60 s
+2026-12-15 12:14:05,827 WARNING usage meters unreachable (21): retrying in 60 s
+2026-12-15 12:15:05,842 WARNING usage meters unreachable (22): retrying in 60 s
+2026-12-15 12:16:05,856 WARNING usage meters unreachable (23): retrying in 60 s
+2026-12-15 12:17:05,870 WARNING usage meters unreachable (24): retrying in 60 s
+2026-12-15 12:18:05,885 WARNING usage meters unreachable (25): retrying in 60 s
+2026-12-15 12:19:05,899 WARNING usage meters unreachable (26): retrying in 60 s
+2026-12-15 12:20:05,913 WARNING usage meters unreachable (27): retrying in 60 s
+2026-12-15 12:21:05,926 WARNING usage meters unreachable (28): retrying in 60 s
+2026-12-15 12:22:05,940 WARNING usage meters unreachable (29): retrying in 60 s
+2026-12-15 12:23:05,955 WARNING usage meters unreachable (30): retrying in 60 s
+2026-12-15 12:24:05,970 INFO written to ../experiments/results/llm_smoke_opencode_deepseek-v4-pro_ic.json
+2026-12-15 12:36:53,663 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 12:41:53,989 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 12:46:54,357 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 12:51:55,529 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 12:56:55,891 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:01:56,462 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:06:56,835 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:11:57,188 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:16:57,599 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:21:58,129 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:26:58,795 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:31:59,231 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:36:59,588 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:41:59,944 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:47:00,388 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:52:00,997 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:57:01,438 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:02:01,813 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:07:02,260 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:12:03,816 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:17:04,465 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:22:04,931 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:27:05,297 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:32:05,756 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:37:06,150 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:42:07,776 INFO Created clone qc_sbx_ddd4cee0 in 1.195 seconds (399170583 template bytes)
+2026-12-15 15:11:00,341 INFO stockouts_15m: samples 10 saturated False kept {'index': 3, 'stats': 1, 'rewrite': 1} rejected {'skipped_duplicate': 12} (1732 s)
+2026-12-15 15:11:01,504 INFO Created clone qc_sbx_2e0ecf8b in 1.161 seconds (399170583 template bytes)
+2026-12-15 15:22:40,893 INFO hourly_sales: samples 5 saturated True kept {'rewrite': 2, 'index': 1} rejected {'skipped_duplicate': 6} (699 s)
+2026-12-15 15:22:42,026 INFO Created clone qc_sbx_42fbbf2b in 1.132 seconds (399170583 template bytes)
+2026-12-15 15:22:42,649 WARNING stopping before open_order_customers: usage meters {'rolling': 42.0, 'weekly': 88.0, 'monthly': 91.0} reached the weekly limit
+2026-12-15 15:22:43,221 INFO written to ../experiments/results/llm_smoke_opencode_deepseek-v4-pro_ic.json
+2026-12-15 15:27:21,048 INFO Created clone qc_sbx_58a22a62 in 1.147 seconds (399170583 template bytes)
+2026-12-15 15:52:13,475 INFO open_order_customers: samples 7 saturated True kept {'index': 4, 'stats': 2} rejected {'skipped_duplicate': 9} (1492 s)
+2026-12-15 15:52:14,630 INFO Created clone qc_sbx_5bc5e08c in 1.151 seconds (399170583 template bytes)
+2026-12-15 16:02:53,938 INFO payout_report: samples 5 saturated True kept {'index': 1, 'rewrite': 1, 'stats': 1} rejected {'skipped_duplicate': 7} (639 s)
+2026-12-15 16:02:55,098 INFO Created clone qc_sbx_534c63e3 in 1.158 seconds (399170583 template bytes)
+2026-12-15 16:11:45,946 INFO top_products_store: samples 4 saturated True kept {'index': 2} rejected {'skipped_duplicate': 8} (531 s)
+2026-12-15 16:11:47,115 INFO Created clone qc_sbx_0a2787fe in 1.166 seconds (399170583 template bytes)
+2026-12-15 16:41:45,266 INFO picker_queue: samples 10 saturated False kept {'index': 3, 'stats': 1} rejected {'skipped_duplicate': 13} (1798 s)
+2026-12-15 16:41:45,951 INFO written to ../experiments/results/llm_smoke_opencode_deepseek-v4-pro_ic.json

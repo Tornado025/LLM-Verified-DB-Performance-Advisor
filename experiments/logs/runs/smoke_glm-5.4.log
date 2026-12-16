@@ -1,0 +1,22 @@
+2026-12-14 20:54:30,071 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 20:59:30,412 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:04:30,801 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:09:31,256 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:14:31,633 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:19:31,647 WARNING usage meters unreachable (1): retrying in 60 s
+2026-12-14 21:20:32,057 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:25:32,445 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:30:33,015 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:35:33,434 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:40:33,986 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-15 09:37:47,378 INFO Created clone qc_sbx_dacdaa09 in 0.808 seconds (126589975 template bytes)
+2026-12-15 09:42:47,718 INFO stockouts_15m: samples 5 saturated True kept {'stats': 1, 'index': 2} rejected {'skipped_duplicate': 9} (300 s)
+2026-12-15 09:42:48,468 INFO Created clone qc_sbx_a38c0c4e in 0.749 seconds (126589975 template bytes)
+2026-12-15 09:45:43,415 INFO hourly_sales: samples 4 saturated True kept {'stats': 1, 'index': 1} rejected {'skipped_duplicate': 7} (175 s)
+2026-12-15 09:45:44,151 INFO Created clone qc_sbx_d799627d in 0.735 seconds (126589975 template bytes)
+2026-12-15 09:54:20,265 INFO open_order_customers: samples 5 saturated True kept {'index': 3, 'stats': 1, 'rewrite': 1} rejected {'skipped_duplicate': 10} (516 s)
+2026-12-15 09:54:21,032 INFO Created clone qc_sbx_9c29a204 in 0.766 seconds (126589975 template bytes)
+2026-12-15 09:56:45,637 INFO payout_report: samples 4 saturated True kept {'rewrite': 1, 'stats': 1, 'index': 1} rejected {'skipped_duplicate': 8} (145 s)
+2026-12-15 09:56:46,264 INFO Created clone qc_sbx_ac50ca3b in 0.626 seconds (126589975 template bytes)
+2026-12-15 09:58:18,855 WARNING 'CREATE STATISTICS orders_store_time_stats ON store_id, created_at FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 09:58:18,859 WARNING 'CREATE STATISTICS orders_store_time_stats ON store_id, created_at FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.

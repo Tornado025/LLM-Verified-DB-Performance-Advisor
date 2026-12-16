@@ -1,0 +1,146 @@
+2026-12-15 01:39:21,267 INFO 48 blocks planned, 0 done, 48 to go
+2026-12-15 01:39:21,691 INFO Created clone qc_sbx_7b50fb42 in 0.389 seconds (126589975 template bytes)
+2026-12-15 01:39:22,072 INFO Created clone qc_sbx_2e9d141c in 0.381 seconds (126589975 template bytes)
+2026-12-15 01:39:45,435 INFO 1/48 normal #0: 24 s wall, scheduled 338, achieved A 42.2 B 42.2 tps, dropped 0/0
+2026-12-15 01:39:45,851 INFO Created clone qc_sbx_c01d9e1e in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:39:46,234 INFO Created clone qc_sbx_7b8d1de5 in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:40:11,122 INFO 2/48 flash5 #0: 26 s wall, scheduled 1608, achieved A 201.2 B 201.2 tps, dropped 0/0
+2026-12-15 01:40:11,543 INFO Created clone qc_sbx_2604f71a in 0.388 seconds (126589975 template bytes)
+2026-12-15 01:40:11,928 INFO Created clone qc_sbx_491d938a in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:40:37,038 INFO 3/48 flash10 #0: 26 s wall, scheduled 3214, achieved A 402.2 B 402.2 tps, dropped 0/0
+2026-12-15 01:40:37,453 INFO Created clone qc_sbx_9539a6ee in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:40:37,838 INFO Created clone qc_sbx_896a8ba0 in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:41:03,085 INFO 4/48 flash20 #0: 26 s wall, scheduled 6602, achieved A 826.0 B 826.0 tps, dropped 0/0
+2026-12-15 01:41:03,507 INFO Created clone qc_sbx_ad68c418 in 0.390 seconds (126589975 template bytes)
+2026-12-15 01:41:03,893 INFO Created clone qc_sbx_5f29866c in 0.386 seconds (126589975 template bytes)
+2026-12-15 01:41:27,244 INFO 5/48 normal #1: 24 s wall, scheduled 321, achieved A 40.1 B 40.1 tps, dropped 0/0
+2026-12-15 01:41:27,666 INFO Created clone qc_sbx_ccafad34 in 0.390 seconds (126589975 template bytes)
+2026-12-15 01:41:28,052 INFO Created clone qc_sbx_307f25c0 in 0.386 seconds (126589975 template bytes)
+2026-12-15 01:41:52,937 INFO 6/48 flash5 #1: 26 s wall, scheduled 1722, achieved A 215.5 B 215.5 tps, dropped 0/0
+2026-12-15 01:41:53,361 INFO Created clone qc_sbx_761f8689 in 0.392 seconds (126589975 template bytes)
+2026-12-15 01:41:53,744 INFO Created clone qc_sbx_b5bd5a78 in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:42:18,969 INFO 7/48 flash10 #1: 26 s wall, scheduled 3397, achieved A 425.1 B 425.1 tps, dropped 0/0
+2026-12-15 01:42:19,390 INFO Created clone qc_sbx_30077290 in 0.389 seconds (126589975 template bytes)
+2026-12-15 01:42:19,771 INFO Created clone qc_sbx_f5062969 in 0.380 seconds (126589975 template bytes)
+2026-12-15 01:42:44,996 INFO 8/48 flash20 #1: 26 s wall, scheduled 6552, achieved A 819.8 B 819.8 tps, dropped 0/0
+2026-12-15 01:42:45,417 INFO Created clone qc_sbx_b88e56e0 in 0.389 seconds (126589975 template bytes)
+2026-12-15 01:42:45,803 INFO Created clone qc_sbx_d7a48eb7 in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:43:09,136 INFO 9/48 normal #2: 24 s wall, scheduled 337, achieved A 42.1 B 42.1 tps, dropped 0/0
+2026-12-15 01:43:09,555 INFO Created clone qc_sbx_a62cd216 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:43:09,945 INFO Created clone qc_sbx_2feb9632 in 0.390 seconds (126589975 template bytes)
+2026-12-15 01:43:34,841 INFO 10/48 flash5 #2: 26 s wall, scheduled 1676, achieved A 209.8 B 209.8 tps, dropped 0/0
+2026-12-15 01:43:35,258 INFO Created clone qc_sbx_beb438f2 in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:43:35,643 INFO Created clone qc_sbx_6c207975 in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:44:00,831 INFO 11/48 flash10 #2: 26 s wall, scheduled 3339, achieved A 417.9 B 417.9 tps, dropped 0/0
+2026-12-15 01:44:01,247 INFO Created clone qc_sbx_e5cbc0ec in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:44:01,628 INFO Created clone qc_sbx_5ce8d6be in 0.380 seconds (126589975 template bytes)
+2026-12-15 01:44:26,840 INFO 12/48 flash20 #2: 26 s wall, scheduled 6660, achieved A 833.2 B 833.2 tps, dropped 0/0
+2026-12-15 01:44:27,266 INFO Created clone qc_sbx_63f67493 in 0.393 seconds (126589975 template bytes)
+2026-12-15 01:44:27,647 INFO Created clone qc_sbx_caeb9061 in 0.381 seconds (126589975 template bytes)
+2026-12-15 01:44:51,004 INFO 13/48 normal #3: 24 s wall, scheduled 309, achieved A 38.6 B 38.6 tps, dropped 0/0
+2026-12-15 01:44:51,426 INFO Created clone qc_sbx_89ef4cb7 in 0.390 seconds (126589975 template bytes)
+2026-12-15 01:44:51,809 INFO Created clone qc_sbx_56df1269 in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:45:16,628 INFO 14/48 flash5 #3: 26 s wall, scheduled 1613, achieved A 201.9 B 201.9 tps, dropped 0/0
+2026-12-15 01:45:17,046 INFO Created clone qc_sbx_b41ff78f in 0.386 seconds (126589975 template bytes)
+2026-12-15 01:45:17,431 INFO Created clone qc_sbx_7800aef0 in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:45:42,600 INFO 15/48 flash10 #3: 26 s wall, scheduled 3305, achieved A 413.6 B 413.6 tps, dropped 0/0
+2026-12-15 01:45:43,019 INFO Created clone qc_sbx_758d6085 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:45:43,404 INFO Created clone qc_sbx_747bd775 in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:46:08,603 INFO 16/48 flash20 #3: 26 s wall, scheduled 6656, achieved A 832.8 B 832.8 tps, dropped 0/0
+2026-12-15 01:46:09,028 INFO Created clone qc_sbx_4739eddf in 0.393 seconds (126589975 template bytes)
+2026-12-15 01:46:09,416 INFO Created clone qc_sbx_b5cb9d50 in 0.388 seconds (126589975 template bytes)
+2026-12-15 01:46:32,789 INFO 17/48 normal #4: 24 s wall, scheduled 348, achieved A 43.5 B 43.5 tps, dropped 0/0
+2026-12-15 01:46:33,209 INFO Created clone qc_sbx_917d5257 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:46:33,592 INFO Created clone qc_sbx_c3e37efc in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:46:58,425 INFO 18/48 flash5 #4: 26 s wall, scheduled 1656, achieved A 207.2 B 207.2 tps, dropped 0/0
+2026-12-15 01:46:58,846 INFO Created clone qc_sbx_0920ef4d in 0.388 seconds (126589975 template bytes)
+2026-12-15 01:46:59,233 INFO Created clone qc_sbx_5b8025eb in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:47:24,412 INFO 19/48 flash10 #4: 26 s wall, scheduled 3251, achieved A 406.9 B 406.9 tps, dropped 0/0
+2026-12-15 01:47:24,832 INFO Created clone qc_sbx_7bfa8321 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:47:25,208 INFO Created clone qc_sbx_0a62a1e0 in 0.376 seconds (126589975 template bytes)
+2026-12-15 01:47:50,473 INFO 20/48 flash20 #4: 26 s wall, scheduled 6777, achieved A 847.9 B 847.9 tps, dropped 0/0
+2026-12-15 01:47:50,889 INFO Created clone qc_sbx_17920d3b in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:47:51,272 INFO Created clone qc_sbx_5edbdc58 in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:48:14,630 INFO 21/48 normal #5: 24 s wall, scheduled 332, achieved A 41.5 B 41.5 tps, dropped 0/0
+2026-12-15 01:48:15,049 INFO Created clone qc_sbx_d11d2c35 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:48:15,432 INFO Created clone qc_sbx_bf1919bf in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:48:40,355 INFO 22/48 flash5 #5: 26 s wall, scheduled 1659, achieved A 207.6 B 207.6 tps, dropped 0/0
+2026-12-15 01:48:40,774 INFO Created clone qc_sbx_0727e92c in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:48:41,165 INFO Created clone qc_sbx_88298c4c in 0.391 seconds (126589975 template bytes)
+2026-12-15 01:49:06,348 INFO 23/48 flash10 #5: 26 s wall, scheduled 3325, achieved A 416.1 B 416.1 tps, dropped 0/0
+2026-12-15 01:49:06,764 INFO Created clone qc_sbx_8f71fd3a in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:49:07,147 INFO Created clone qc_sbx_5a93b012 in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:49:32,308 INFO 24/48 flash20 #5: 26 s wall, scheduled 6727, achieved A 841.6 B 841.6 tps, dropped 0/0
+2026-12-15 01:49:32,723 INFO Created clone qc_sbx_d17aea56 in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:49:33,103 INFO Created clone qc_sbx_5495a0f0 in 0.380 seconds (126589975 template bytes)
+2026-12-15 01:49:56,458 INFO 25/48 normal #6: 24 s wall, scheduled 352, achieved A 44.0 B 44.0 tps, dropped 0/0
+2026-12-15 01:49:56,879 INFO Created clone qc_sbx_856feb04 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:49:57,257 INFO Created clone qc_sbx_885143d4 in 0.378 seconds (126589975 template bytes)
+2026-12-15 01:50:22,079 INFO 26/48 flash5 #6: 26 s wall, scheduled 1552, achieved A 194.2 B 194.2 tps, dropped 0/0
+2026-12-15 01:50:22,496 INFO Created clone qc_sbx_cfa3fa1a in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:50:22,875 INFO Created clone qc_sbx_e08f07f1 in 0.379 seconds (126589975 template bytes)
+2026-12-15 01:50:48,034 INFO 27/48 flash10 #6: 26 s wall, scheduled 3265, achieved A 408.6 B 408.6 tps, dropped 0/0
+2026-12-15 01:50:48,448 INFO Created clone qc_sbx_1baf2cce in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:50:48,835 INFO Created clone qc_sbx_69bf8220 in 0.386 seconds (126589975 template bytes)
+2026-12-15 01:51:13,972 INFO 28/48 flash20 #6: 26 s wall, scheduled 6495, achieved A 812.6 B 812.6 tps, dropped 0/0
+2026-12-15 01:51:14,391 INFO Created clone qc_sbx_6190bdb3 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:51:14,772 INFO Created clone qc_sbx_90f5503c in 0.380 seconds (126589975 template bytes)
+2026-12-15 01:51:38,145 INFO 29/48 normal #7: 24 s wall, scheduled 336, achieved A 42.0 B 42.0 tps, dropped 0/0
+2026-12-15 01:51:38,564 INFO Created clone qc_sbx_4aa8c779 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:51:38,949 INFO Created clone qc_sbx_a6a9c1ec in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:52:03,802 INFO 30/48 flash5 #7: 26 s wall, scheduled 1595, achieved A 199.6 B 199.6 tps, dropped 0/0
+2026-12-15 01:52:04,220 INFO Created clone qc_sbx_f401bc8f in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:52:04,687 INFO Created clone qc_sbx_f2a9d1d9 in 0.467 seconds (126589975 template bytes)
+2026-12-15 01:52:29,805 INFO 31/48 flash10 #7: 26 s wall, scheduled 3216, achieved A 402.5 B 402.5 tps, dropped 0/0
+2026-12-15 01:52:30,222 INFO Created clone qc_sbx_df7c48ca in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:52:30,608 INFO Created clone qc_sbx_4766ce1f in 0.386 seconds (126589975 template bytes)
+2026-12-15 01:52:55,738 INFO 32/48 flash20 #7: 26 s wall, scheduled 6419, achieved A 803.1 B 803.1 tps, dropped 0/0
+2026-12-15 01:52:56,152 INFO Created clone qc_sbx_91c70c8d in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:52:56,541 INFO Created clone qc_sbx_ac2a8b8d in 0.388 seconds (126589975 template bytes)
+2026-12-15 01:53:19,907 INFO 33/48 normal #8: 24 s wall, scheduled 348, achieved A 43.5 B 43.5 tps, dropped 0/0
+2026-12-15 01:53:20,330 INFO Created clone qc_sbx_d35d9e0b in 0.391 seconds (126589975 template bytes)
+2026-12-15 01:53:20,714 INFO Created clone qc_sbx_eb0bb3ac in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:53:45,585 INFO 34/48 flash5 #8: 26 s wall, scheduled 1649, achieved A 206.4 B 206.4 tps, dropped 0/0
+2026-12-15 01:53:46,010 INFO Created clone qc_sbx_3ecefcab in 0.392 seconds (126589975 template bytes)
+2026-12-15 01:53:46,393 INFO Created clone qc_sbx_874d1bdc in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:54:11,574 INFO 35/48 flash10 #8: 26 s wall, scheduled 3388, achieved A 424.0 B 424.0 tps, dropped 0/0
+2026-12-15 01:54:11,990 INFO Created clone qc_sbx_70caef78 in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:54:12,371 INFO Created clone qc_sbx_63440dab in 0.381 seconds (126589975 template bytes)
+2026-12-15 01:54:37,583 INFO 36/48 flash20 #8: 26 s wall, scheduled 6542, achieved A 818.5 B 818.5 tps, dropped 0/0
+2026-12-15 01:54:37,998 INFO Created clone qc_sbx_9c176f2e in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:54:38,380 INFO Created clone qc_sbx_ff3d351c in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:55:01,719 INFO 37/48 normal #9: 24 s wall, scheduled 299, achieved A 37.4 B 37.4 tps, dropped 0/0
+2026-12-15 01:55:02,131 INFO Created clone qc_sbx_bca2cb76 in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:55:02,513 INFO Created clone qc_sbx_7cd3f82b in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:55:27,368 INFO 38/48 flash5 #9: 26 s wall, scheduled 1620, achieved A 202.8 B 202.8 tps, dropped 0/0
+2026-12-15 01:55:27,781 INFO Created clone qc_sbx_dee26825 in 0.381 seconds (126589975 template bytes)
+2026-12-15 01:55:28,163 INFO Created clone qc_sbx_310a69a2 in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:55:53,392 INFO 39/48 flash10 #9: 26 s wall, scheduled 3252, achieved A 407.0 B 407.0 tps, dropped 0/0
+2026-12-15 01:55:53,810 INFO Created clone qc_sbx_9c44e1e9 in 0.385 seconds (126589975 template bytes)
+2026-12-15 01:55:54,193 INFO Created clone qc_sbx_d59ca495 in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:56:19,368 INFO 40/48 flash20 #9: 26 s wall, scheduled 6495, achieved A 812.6 B 812.6 tps, dropped 0/0
+2026-12-15 01:56:19,785 INFO Created clone qc_sbx_71927471 in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:56:20,166 INFO Created clone qc_sbx_dbe7f941 in 0.381 seconds (126589975 template bytes)
+2026-12-15 01:56:43,522 INFO 41/48 normal #10: 24 s wall, scheduled 327, achieved A 40.9 B 40.9 tps, dropped 0/0
+2026-12-15 01:56:43,942 INFO Created clone qc_sbx_3da4c3a0 in 0.388 seconds (126589975 template bytes)
+2026-12-15 01:56:44,317 INFO Created clone qc_sbx_0e1dd8bf in 0.374 seconds (126589975 template bytes)
+2026-12-15 01:57:09,164 INFO 42/48 flash5 #10: 26 s wall, scheduled 1600, achieved A 200.2 B 200.2 tps, dropped 0/0
+2026-12-15 01:57:09,580 INFO Created clone qc_sbx_bcb4ea5a in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:57:09,967 INFO Created clone qc_sbx_7e102754 in 0.387 seconds (126589975 template bytes)
+2026-12-15 01:57:35,098 INFO 43/48 flash10 #10: 26 s wall, scheduled 3116, achieved A 390.0 B 390.0 tps, dropped 0/0
+2026-12-15 01:57:35,517 INFO Created clone qc_sbx_60d307f4 in 0.386 seconds (126589975 template bytes)
+2026-12-15 01:57:35,903 INFO Created clone qc_sbx_6e3942df in 0.386 seconds (126589975 template bytes)
+2026-12-15 01:58:01,072 INFO 44/48 flash20 #10: 26 s wall, scheduled 6607, achieved A 826.6 B 826.6 tps, dropped 0/0
+2026-12-15 01:58:01,493 INFO Created clone qc_sbx_41460517 in 0.388 seconds (126589975 template bytes)
+2026-12-15 01:58:01,873 INFO Created clone qc_sbx_906ddafc in 0.380 seconds (126589975 template bytes)
+2026-12-15 01:58:25,226 INFO 45/48 normal #11: 24 s wall, scheduled 306, achieved A 38.2 B 38.2 tps, dropped 0/0
+2026-12-15 01:58:25,652 INFO Created clone qc_sbx_f1669320 in 0.394 seconds (126589975 template bytes)
+2026-12-15 01:58:26,040 INFO Created clone qc_sbx_ff74331c in 0.388 seconds (126589975 template bytes)
+2026-12-15 01:58:50,874 INFO 46/48 flash5 #11: 26 s wall, scheduled 1641, achieved A 205.4 B 205.4 tps, dropped 0/0
+2026-12-15 01:58:51,289 INFO Created clone qc_sbx_a3082a26 in 0.383 seconds (126589975 template bytes)
+2026-12-15 01:58:51,672 INFO Created clone qc_sbx_76505705 in 0.382 seconds (126589975 template bytes)
+2026-12-15 01:59:16,892 INFO 47/48 flash10 #11: 26 s wall, scheduled 3349, achieved A 419.1 B 419.1 tps, dropped 0/0
+2026-12-15 01:59:17,314 INFO Created clone qc_sbx_fbf79f9c in 0.390 seconds (126589975 template bytes)
+2026-12-15 01:59:17,698 INFO Created clone qc_sbx_4ea99c94 in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:59:42,868 INFO 48/48 flash20 #11: 26 s wall, scheduled 6480, achieved A 810.8 B 810.8 tps, dropped 0/0
+2026-12-15 01:59:42,870 INFO written to /home/subab/LLM-Verified-DB-Performance-Advisor/experiments/results/guard_pilot.json

@@ -1,0 +1,22 @@
+2026-12-15 21:23:05 night starts; end 2026-12-16 17:00
+2026-12-15 21:23:05 LLM runs frozen: none
+2026-12-15 21:24:05 A/A ic parallel on starts
+2026-12-15 22:46:10 A/A parallel on rc=0
+2026-12-15 22:46:10,244 INFO fresh: 20/20 cells PASS, mean lag-1 -0.074, 4924 s
+2026-12-15 22:46:10 A/A ic parallel off starts
+2026-12-16 00:09:00 A/A parallel off rc=0
+2026-12-16 00:09:00,618 INFO fresh: 20/20 cells PASS, mean lag-1 -0.054, 4969 s
+2026-12-16 00:09:00 parallel choice: on 0.012761240022632061 0.011035306458108412
+2026-12-16 00:09:00 ground-truth blocks start (limit 59760s)
+2026-12-16 12:20:42 ground truth process ended
+2026-12-16 12:20:41,825 INFO 1400/1400 C2 flash20 #49: 32 s, achieved A 826 B 826 tps, valid True/True
+2026-12-16 12:20:41,993 INFO written to /home/subab/LLM-Verified-DB-Performance-Advisor/experiments/results/ground_truth_blocks_ic.json
+2026-12-16 12:20:43 ground truth (resume check) rc=0
+2026-12-16 12:20:43,329 INFO written to /home/subab/LLM-Verified-DB-Performance-Advisor/experiments/results/ground_truth_blocks_ic.json
+2026-12-16 12:20:43 analysis starts
+2026-12-16 12:37:42 analysis rc=0
+2026-12-16 12:37:42 M10 proposals race+guard start (no deadline)
+2026-12-17 02:05:35 M10 proposals rc=0
+2026-12-17 02:05:35,369 INFO guard ba0f974013 flash20: BLOCK in 1288 s
+2026-12-17 02:05:35,388 INFO written to /home/subab/LLM-Verified-DB-Performance-Advisor/experiments/results/llm_proposals_ic.json
+2026-12-17 02:05:36 all done

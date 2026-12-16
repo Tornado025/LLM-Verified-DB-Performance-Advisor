@@ -1,0 +1,23 @@
+2026-12-14 19:02:38,903 INFO Created clone qc_sbx_d3925f59 in 0.703 seconds (126589975 template bytes)
+2026-12-14 19:03:06,025 INFO recent_orders: samples 5 saturated True kept {'index': 2, 'stats': 1} rejected {'skipped_duplicate': 8} (27 s)
+2026-12-14 19:03:06,756 INFO Created clone qc_sbx_8d6b4104 in 0.731 seconds (126589975 template bytes)
+2026-12-14 19:04:24,523 INFO delivered_yesterday: samples 8 saturated True kept {'stats': 1, 'index': 1, 'rewrite': 2} rejected {'rejected_safety': 1, 'skipped_duplicate': 17} (78 s)
+2026-12-14 19:04:25,245 INFO Created clone qc_sbx_c257a435 in 0.721 seconds (126589975 template bytes)
+2026-12-14 19:04:49,225 INFO stockouts_15m: samples 4 saturated True kept {'stats': 1, 'index': 1} rejected {'skipped_duplicate': 6} (24 s)
+2026-12-14 19:04:49,982 INFO Created clone qc_sbx_e681abaf in 0.756 seconds (126589975 template bytes)
+2026-12-14 19:05:16,962 INFO hourly_sales: samples 5 saturated True kept {'index': 1, 'stats': 1, 'rewrite': 1} rejected {'skipped_duplicate': 8} (27 s)
+2026-12-14 19:05:17,688 INFO Created clone qc_sbx_07527e4c in 0.725 seconds (126589975 template bytes)
+2026-12-14 19:06:23,795 INFO open_order_customers: samples 8 saturated True kept {'index': 4, 'rewrite': 2, 'stats': 2} rejected {'skipped_duplicate': 17} (66 s)
+2026-12-14 19:06:24,528 INFO Created clone qc_sbx_7d42122d in 0.731 seconds (126589975 template bytes)
+2026-12-14 19:07:03,168 INFO payout_report: samples 5 saturated True kept {'rewrite': 1, 'stats': 1, 'index': 2} rejected {'skipped_duplicate': 11} (39 s)
+2026-12-14 19:07:03,953 INFO Created clone qc_sbx_2619193d in 0.783 seconds (126589975 template bytes)
+2026-12-14 19:07:27,787 INFO top_products_store: samples 4 saturated True kept {'index': 2, 'stats': 1} rejected {'skipped_duplicate': 9} (24 s)
+2026-12-14 19:07:28,471 INFO Created clone qc_sbx_d43cfc09 in 0.682 seconds (126589975 template bytes)
+2026-12-14 19:07:49,189 WARNING 'CREATE STATISTICS orders_store_status_stats (dependencies) ON store_id, status FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 19:07:49,192 WARNING 'CREATE STATISTICS orders_store_status_stats (dependencies) ON store_id, status FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 19:07:56,162 WARNING 'CREATE STATISTICS orders_store_status_dep (dependencies) ON store_id, status FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 19:07:56,163 WARNING 'CREATE STATISTICS orders_store_status_dep (dependencies) ON store_id, status FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 19:08:04,259 WARNING 'CREATE STATISTICS orders_store_status_dep (dependencies) ON store_id, status FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 19:08:04,260 WARNING 'CREATE STATISTICS orders_store_status_dep (dependencies) ON store_id, status FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 19:08:15,761 INFO picker_queue: samples 7 saturated True kept {'index': 2, 'stats': 3} rejected {'skipped_duplicate': 12} (47 s)
+2026-12-14 19:08:16,220 INFO written to /home/subab/LLM-Verified-DB-Performance-Advisor/experiments/results/llm_smoke_opencode_claude-haiku-5-5.json

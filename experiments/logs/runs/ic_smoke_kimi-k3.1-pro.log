@@ -1,0 +1,46 @@
+2026-12-15 12:36:26,681 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 12:41:27,346 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 12:46:27,749 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 12:51:28,327 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 12:56:28,716 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:01:29,224 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:06:29,611 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:11:29,966 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:16:30,538 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:21:31,127 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:26:31,476 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:31:31,996 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:36:32,942 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:41:33,564 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:46:34,031 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:51:34,491 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 13:56:34,864 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:01:35,381 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:06:35,918 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:11:36,383 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:16:36,817 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:21:37,225 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:26:37,591 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:31:38,039 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:36:38,597 WARNING 5-hour meter at 85.0%: waiting 300 s
+2026-12-15 14:41:40,247 INFO Created clone qc_sbx_2091c721 in 1.166 seconds (399170583 template bytes)
+2026-12-15 14:44:05,067 INFO recent_orders: samples 7 saturated True kept {'index': 2, 'stats': 1} rejected {'skipped_duplicate': 8} (145 s)
+2026-12-15 14:44:06,222 INFO Created clone qc_sbx_cc54ebae in 1.153 seconds (399170583 template bytes)
+2026-12-15 14:58:37,977 INFO delivered_yesterday: samples 9 saturated True kept {'index': 1, 'rewrite': 3} rejected {'skipped_duplicate': 15} (872 s)
+2026-12-15 14:58:39,147 INFO Created clone qc_sbx_bc71c9de in 1.169 seconds (399170583 template bytes)
+2026-12-15 15:02:02,303 INFO stockouts_15m: samples 4 saturated True kept {'index': 1} rejected {'skipped_duplicate': 4} (203 s)
+2026-12-15 15:02:03,459 INFO Created clone qc_sbx_0adeaefc in 1.155 seconds (399170583 template bytes)
+2026-12-15 15:04:27,315 INFO hourly_sales: samples 4 saturated True kept {'index': 1, 'stats': 1} rejected {'skipped_duplicate': 5} (144 s)
+2026-12-15 15:04:28,485 INFO Created clone qc_sbx_fe569e60 in 1.169 seconds (399170583 template bytes)
+2026-12-15 15:10:57,989 INFO open_order_customers: samples 5 saturated True kept {'index': 3} rejected {'skipped_duplicate': 8} (389 s)
+2026-12-15 15:10:59,141 INFO Created clone qc_sbx_4d373f8d in 1.150 seconds (399170583 template bytes)
+2026-12-15 15:16:39,679 INFO payout_report: samples 5 saturated True kept {'index': 1, 'rewrite': 2} rejected {'skipped_duplicate': 7} (340 s)
+2026-12-15 15:16:40,844 INFO Created clone qc_sbx_49d97057 in 1.164 seconds (399170583 template bytes)
+2026-12-15 15:18:57,296 INFO top_products_store: samples 4 saturated True kept {'index': 2} rejected {'skipped_duplicate': 6} (136 s)
+2026-12-15 15:18:58,444 INFO Created clone qc_sbx_3dd31377 in 1.146 seconds (399170583 template bytes)
+2026-12-15 15:20:39,838 WARNING 'CREATE STATISTICS orders_store_status_stats (dependencies, ndistinct, mcv) ON store_id, status FROM ' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 15:21:07,365 WARNING stopping before picker_queue: usage meters {'rolling': 40.0, 'weekly': 88.0, 'monthly': 90.0} reached the weekly limit
+2026-12-15 15:21:07,741 INFO written to ../experiments/results/llm_smoke_opencode_kimi-k3.1-pro_ic.json
+2026-12-15 15:22:53,428 INFO Created clone qc_sbx_690bff9c in 1.187 seconds (399170583 template bytes)
+2026-12-15 15:26:58,535 INFO picker_queue: samples 5 saturated True kept {'index': 2, 'stats': 1} rejected {'skipped_duplicate': 5} (245 s)
+2026-12-15 15:26:59,089 INFO written to ../experiments/results/llm_smoke_opencode_kimi-k3.1-pro_ic.json

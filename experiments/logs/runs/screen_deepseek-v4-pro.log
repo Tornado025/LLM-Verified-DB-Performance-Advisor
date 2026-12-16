@@ -1,0 +1,17 @@
+2026-12-14 19:47:53,411 INFO Created clone qc_sbx_1dc59cfd in 0.665 seconds (126589975 template bytes)
+2026-12-14 19:47:53,622 INFO recent_orders: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:47:54,377 INFO Created clone qc_sbx_6bda5d8a in 0.754 seconds (126589975 template bytes)
+2026-12-14 19:47:56,736 INFO delivered_yesterday: {'outcomes': {'index:skipped_noplan': 1, 'rewrite:tested': 1, 'stats:kept': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:47:57,460 INFO Created clone qc_sbx_9b41b110 in 0.725 seconds (126589975 template bytes)
+2026-12-14 19:47:57,657 INFO stockouts_15m: {'outcomes': {'index:kept': 3, 'stats:kept': 2, 'rewrite:rejected': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:47:58,390 INFO Created clone qc_sbx_ebd25003 in 0.734 seconds (126589975 template bytes)
+2026-12-14 19:47:58,597 INFO hourly_sales: {'outcomes': {'stats:kept': 1, 'index:kept': 1, 'rewrite:rejected': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:47:59,327 INFO Created clone qc_sbx_25cd47fd in 0.730 seconds (126589975 template bytes)
+2026-12-14 19:47:59,503 INFO open_order_customers: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:00,249 INFO Created clone qc_sbx_ac7ec226 in 0.745 seconds (126589975 template bytes)
+2026-12-14 19:48:02,610 INFO payout_report: {'outcomes': {'rewrite:tested': 1, 'index:kept': 1, 'stats:kept': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:03,292 INFO Created clone qc_sbx_c7f25930 in 0.681 seconds (126589975 template bytes)
+2026-12-14 19:48:03,515 INFO top_products_store: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:04,252 INFO Created clone qc_sbx_9d9ebee2 in 0.738 seconds (126589975 template bytes)
+2026-12-14 19:48:04,458 INFO picker_queue: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:04,461 INFO screen written into ../experiments/results/llm_smoke_opencode_deepseek-v4-pro.json
