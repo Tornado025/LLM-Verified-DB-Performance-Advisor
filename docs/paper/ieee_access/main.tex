@@ -364,7 +364,7 @@ C2 & 500 & 0 (0\%) & 0 (0\%) & 9 (2\%) \\
 \end{tabular}
 \end{table}
 
-Two redundant indexes on \code{orders} (A2) are harmless on a normal day (+2.8\%) and the normal-profile guard approves them in 71\% of replays. Every one of those approvals fails under flash5 and under flash10, where the same change costs +10 to +12\%. A guard that tested only normal load would have shipped A2 seven times in ten. For the harmless candidates, flips were rare (0--2\%, all BLOCK rather than FAIL). The flip rate is not monotone in the spike size: on this workload flash5 and flash10 expose the harm and flash20 hides it, so testing only the largest spike would not have been enough either. The models' own candidates showed the same pattern (Section~\ref{sec:rq1}, Fig.~\ref{fig:llmguard}): of the 21 guarded candidates that passed the normal profile, six failed under flash5 and under flash10, and three others were blocked under flash20.
+Two redundant indexes on \code{orders} (A2) are harmless on a normal day (+2.8\%) and the normal-profile guard approves them in 71\% of replays. Every one of those approvals fails under flash5 and under flash10, where the same change costs +10 to +12\%. A guard that tested only normal load would have shipped A2 seven times in ten. For the harmless candidates, flips were rare (0--2\%, all BLOCK rather than FAIL). The flip rate is not monotone in the spike size: on this workload flash5 and flash10 expose the harm and flash20 hides it, so testing only the largest spike would not have been enough either. The models' own candidates showed the same pattern (Section~\ref{sec:rq1}, Table~\ref{tab:llmguard}): of the 21 guarded candidates that passed the normal profile, six failed under flash5 and under flash10, and three others were blocked under flash20.
 
 \subsection{Rewrite equivalence}
 On a labelled set of 22 rewrite pairs (12 equivalent, 10 traps such as day boundaries that move with the session time zone, an inclusive upper bound that double-counts midnight, \code{EXISTS} turned into a duplicating join, and removal of a \code{DISTINCT} without a unique key), the cumulative trap survival through each tier was 10/10 after tier~0, 6/10 after tier~1, and 0/10 after tiers~2 and~3. No equivalent pair was rejected. Rewrite-class recognisers alone would have accepted six of ten wrong rewrites; the counterexample databases with several time zones caught all of them.
@@ -398,14 +398,29 @@ The local 7--8B models produced most of the unsafe output (50--66 rejected state
 \label{sec:rq1}
 The 171 pooled candidates were raced on report speed per shape in 32 groups of at most six (2,505 paired report runs, about eight minutes in all, 2026-12-16). Ninety were faster than the baseline with confidence; 81 were dropped as confidently slower than their group's leader. Every rewrite of \code{delivered\_yesterday} that passed equivalence testing made the report 23--34\% slower, and the only candidate that beat the baseline there was \code{ANALYZE orders} (1.5\% faster). On \code{payout\_report} two tested rewrites were about 19\% faster, but the best index was 63\% faster, so the decision rule preferred the index and sent it to the guard (a rewrite is preferred only if it reaches 80\% of the best candidate's gain).
 
-The three fastest index or statistics candidates per shape (one for \code{delivered\_yesterday}), 22 in total, were then guarded independently on all four profiles: 88 profile verdicts, 1,566 fresh-pair blocks and 13.3 hours of machine time, from 12:57 on 2026-12-16 to 02:05 the next day. Twelve candidates passed every profile, seven failed and three were blocked (Fig.~\ref{fig:llmguard}). For six of the eight shapes the top-ranked candidate passed, so the pooled decision is a verified fix: a composite index for \code{recent\_orders}, \code{ANALYZE} for \code{delivered\_yesterday}, a partial index for \code{stockouts\_15m}, and single-column, composite or covering indexes for \code{hourly\_sales}, \code{payout\_report} and \code{top\_products\_store}, with race estimates of 1.5\% to 99.8\% faster report time. For \code{open\_order\_customers} and \code{picker\_queue} all three guarded candidates failed and the decision is BLOCK. A separate confirmation run of the approved fixes was not part of this pass; the speed-ups are the race estimates.
+The three fastest index or statistics candidates per shape (one for \code{delivered\_yesterday}), 22 in total, were then guarded independently on all four profiles: 88 profile verdicts, 1,566 fresh-pair blocks and 13.3 hours of machine time, from 12:57 on 2026-12-16 to 02:05 the next day. Twelve candidates passed every profile, seven failed and three were blocked (Table~\ref{tab:llmguard}). For six of the eight shapes the top-ranked candidate passed, so the pooled decision is a verified fix: a composite index for \code{recent\_orders}, \code{ANALYZE} for \code{delivered\_yesterday}, a partial index for \code{stockouts\_15m}, and single-column, composite or covering indexes for \code{hourly\_sales}, \code{payout\_report} and \code{top\_products\_store}, with race estimates of 1.5\% to 99.8\% faster report time. For \code{open\_order\_customers} and \code{picker\_queue} all three guarded candidates failed and the decision is BLOCK. A separate confirmation run of the approved fixes was not part of this pass; the speed-ups are the race estimates.
 
-\begin{figure*}[t]
+\begin{table*}[t]
+\caption{Guard results for the LLM candidates per report: the top three index or statistics candidates by race rank (one for \code{delivered\_yesterday}), each guarded on all four profiles. Every FAIL came under flash5 and flash10, every BLOCK under flash20 (40 blocks without a decision). Speed-up: race estimate of report time for the approved fix.}
+\label{tab:llmguard}
 \centering
-\includegraphics[width=0.95\textwidth]{figures/llm_guard.pdf}
-\caption{Guard verdicts for the 22 guarded LLM candidates (three per report shape, ranked by race; one for \code{delivered\_yesterday}), each profile guarded independently. Every FAIL is an index involving \code{orders.status}, and every one of them except \code{orders(store\_id, status)} passed the normal profile. BLOCK: no decision within 40 blocks.}
-\label{fig:llmguard}
-\end{figure*}
+\begin{tabular}{lcccll}
+\toprule
+Report & PASS & FAIL & BLOCK & Decision & Speed-up \\
+\midrule
+\code{recent\_orders}        & 3 & 0 & 0 & \code{orders(customer\_id, created\_at)} & 99.8\% \\
+\code{delivered\_yesterday}  & 1 & 0 & 0 & \code{ANALYZE orders} & 1.5\% \\
+\code{stockouts\_15m}        & 2 & 0 & 1 & \code{store\_stock(store\_id, product\_id, updated\_at) WHERE qty = 0} & 81.5\% \\
+\code{hourly\_sales}         & 2 & 0 & 1 & \code{orders(created\_at)} & 91.0\% \\
+\code{open\_order\_customers}& 0 & 3 & 0 & BLOCK (all three index \code{status}) & -- \\
+\code{payout\_report}        & 2 & 1 & 0 & \code{orders(delivered\_at, status)} & 63.1\% \\
+\code{top\_products\_store}  & 2 & 0 & 1 & \code{order\_items(order\_id) INCLUDE (product\_id, qty)} & 86.2\% \\
+\code{picker\_queue}         & 0 & 3 & 0 & BLOCK (all three index \code{status}) & -- \\
+\midrule
+Total                        & 12 & 7 & 3 & 6 fixes, 2 blocked & \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \textbf{Every failure was invisible on a normal day.} All seven failing candidates index the \code{orders.status} column, as the leading or second key, as a partial-index predicate, or both, and all failed on the transactions that change an order's status (\code{order\_status}, \code{update\_status}) or insert orders (\code{place\_order}). Six of them passed the normal profile, and all seven passed or were blocked under flash20; they failed only under flash5 and flash10, the same window in which the planted redundant indexes did their harm. Not every index containing \code{status} failed: \code{orders(delivered\_at, status)} passed all four profiles while \code{orders(status, delivered\_at)}, proposed for the same report, failed under flash5 and flash10. We report this as an observation; a plausible mechanism is that every status change must also move the order's entry in such an index, or add and remove it from a partial one, and under flash-sale load these entries crowd onto a few hot pages; we did not isolate it.
 

@@ -170,7 +170,7 @@ def main() -> None:
     rq2_sim(args.out)
     gt_profiles(args.out)
     rq5_flips(args.out)
-    llm_guard(args.out, args.tag)
+    # llm_guard(args.out, args.tag)  # paper uses Table tab:llmguard instead
 
 
 if __name__ == "__main__":
