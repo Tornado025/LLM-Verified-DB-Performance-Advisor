@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { getObserve, getShapes } from "../api";
 import { useApi } from "../hooks/useApi";
 import { PageTitle, Skeleton, EmptyState } from "../components/UI";
+import { RecordedTraffic } from "../study/RecordedTraffic";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { Badge } from "../components/Badge";
 export default function Overview() {
@@ -33,10 +34,7 @@ export default function Overview() {
             body="Enable pg_stat_statements and reload this page."
           />
         ) : !observed.data.statements.length ? (
-          <EmptyState
-            title="No statements recorded"
-            body="Run an application query or start live traffic to collect observations."
-          />
+<RecordedTraffic title="Observed traffic (recorded run)" />
         ) : (
           <div className="table-scroll">
             <table>
