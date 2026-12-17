@@ -2,6 +2,7 @@
 
 import json
 import logging
+import math
 import sqlite3
 import threading
 from collections.abc import Callable
@@ -13,6 +14,18 @@ from uuid import uuid4
 
 from app.errors import NotFound
 from app.models import Candidate
+
+
+def json_safe(value):
+    """Replace NaN and infinities with None so browsers can parse the JSON."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {k: json_safe(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [json_safe(v) for v in value]
+    return value
+
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -123,7 +136,7 @@ class Store:
         if level not in levels:
             raise ValueError("Unknown event level")
         message = message[:2000]
-        encoded = json.dumps(data) if data is not None else None
+        encoded = json.dumps(json_safe(data)) if data is not None else None
         if encoded is not None and len(encoded.encode("utf-8")) > 200 * 1024:
             encoded = json.dumps({"truncated": True})
         cursor = self.conn.execute(

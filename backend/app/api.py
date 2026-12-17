@@ -16,7 +16,7 @@ from app.errors import BadRequest, Conflict, NotFound
 from app.pg import admin_connect, connect
 from app.shapes import ORDER_TXNS, REPORT_SHAPES
 from app.simulate import run_rq2
-from app.store import now
+from app.store import json_safe, now
 from app.workload import load_profiles
 
 api_router = APIRouter()
@@ -247,7 +247,7 @@ def events_json(
     """Read ordered event pages for polling clients."""
     store = request.app.state.store
     store.get_job(job_id)
-    events = store.events_after(job_id, after, limit)
+    events = json_safe(store.events_after(job_id, after, limit))
     return {"events": events, "last_id": events[-1]["id"] if events else after}
 
 
@@ -269,7 +269,8 @@ async def events_stream(job_id: str, request: Request, after: int | None = Query
             rows = await run_in_threadpool(store.events_after, job_id, last)
             for event in rows:
                 last = event["id"]
-                yield f"id: {last}\nevent: {event['step']}\ndata: {json.dumps(event)}\n\n"
+                payload = json.dumps(json_safe(event))
+                yield f"id: {last}\nevent: {event['step']}\ndata: {payload}\n\n"
                 last_sent = time.monotonic()
             current = await run_in_threadpool(store.get_job, job_id)
             if current["status"] in {"done", "failed", "cancelled"}:
