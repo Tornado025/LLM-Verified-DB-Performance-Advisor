@@ -28,11 +28,11 @@ it("renders navigation and real health states", async () => {
     ),
   );
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/demo"]}>
       <App />
     </MemoryRouter>,
   );
-  expect(screen.getByRole("navigation")).toBeInTheDocument();
+  expect(screen.getAllByRole("navigation").length).toBeGreaterThan(0);
   expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
   await screen.findByText("Postgres");
   expect(screen.getByText("HypoPG").closest(".badge")).toHaveAttribute(

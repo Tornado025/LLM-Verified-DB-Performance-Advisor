@@ -3,6 +3,7 @@ import { listApplied, revert, getTraffic, traffic } from "../api";
 import { useApi } from "../hooks/useApi";
 import { usePolling } from "../hooks/usePolling";
 import { PageTitle, Button, EmptyState, Modal } from "../components/UI";
+import { RecordedTraffic } from "../study/RecordedTraffic";
 import { Badge } from "../components/Badge";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { DataChart } from "../components/DataChart";
@@ -95,6 +96,7 @@ export default function Applied() {
         </div>
         <p>These controls generate ordinary order transactions on qc_live.</p>
       </section>
+      {!live.data?.running && <RecordedTraffic title="Live traffic (recorded run)" />}
       {(error || changes.error || live.error) && (
         <ErrorBanner error={error ?? changes.error ?? live.error} />
       )}
