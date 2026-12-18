@@ -1,5 +1,6 @@
 """Shared bounded HTTP/format retries; HTTP errors never expose credential bodies."""
 
+import uuid
 from collections.abc import Callable
 from time import sleep
 
@@ -8,6 +9,9 @@ import httpx
 from app.config import Settings
 from app.errors import LLMError
 from app.llm.base import SuggestResult, parse_candidates
+
+# Providers that speak the OpenAI chat-completions protocol.
+OPENAI_COMPATIBLE = frozenset({"openrouter", "gemini", "opencode"})
 
 
 class HTTPProvider:
@@ -25,6 +29,8 @@ class HTTPProvider:
         self.json_mode = settings.openrouter_json_mode
         self.request_budget: int | None = None
         self.requests_used = 0
+        # OpenCode Go routes by a stable per-conversation id; one provider object is one session.
+        self.session_id = uuid.uuid4().hex
 
     def _request(self, messages: list[dict]) -> dict:
         import json
@@ -34,21 +40,31 @@ class HTTPProvider:
         s = self.settings
         for attempt in range(3):
             while True:
-                if self.name == "openrouter":
-                    url = s.openrouter_base_url.rstrip("/") + "/chat/completions"
+                if self.name in OPENAI_COMPATIBLE:
+                    base, key = {
+                        "gemini": (s.gemini_base_url, s.gemini_api_key),
+                        "opencode": (s.opencode_base_url, s.opencode_api_key),
+                    }.get(self.name, (s.openrouter_base_url, s.openrouter_api_key))
+                    url = base.rstrip("/") + "/chat/completions"
                     body = {
-                        "model": s.openrouter_model,
+                        "model": s.llm_model(self.name),
                         "temperature": s.openrouter_temperature,
                         "messages": messages,
-                        "max_tokens": 8192,
+                        "max_tokens": s.llm_max_tokens,
                     }
                     if self.json_mode:
                         body["response_format"] = {"type": "json_object"}
-                    headers = {
-                        "Authorization": "Bearer " + s.openrouter_api_key,
-                        "HTTP-Referer": "http://localhost:8000",
-                        "X-Title": "DB Performance Advisor",
-                    }
+                    headers = {"Authorization": "Bearer " + key}
+                    if self.name == "openrouter":
+                        headers |= {
+                            "HTTP-Referer": "http://localhost:8000",
+                            "X-Title": "DB Performance Advisor",
+                        }
+                    elif self.name == "opencode":
+                        headers |= {
+                            "x-opencode-session": self.session_id,
+                            "User-Agent": "db-performance-advisor/0.1",
+                        }
                 else:
                     url = s.ollama_url.rstrip("/") + "/api/chat"
                     body = {
@@ -56,7 +72,10 @@ class HTTPProvider:
                         "messages": messages,
                         "stream": False,
                         "format": "json",
-                        "options": {"temperature": s.openrouter_temperature},
+                        "options": {
+                            "temperature": s.openrouter_temperature,
+                            "num_ctx": s.ollama_num_ctx,
+                        },
                     }
                     headers = {}
                 if self.request_budget is not None and self.requests_used >= self.request_budget:
@@ -76,7 +95,7 @@ class HTTPProvider:
                     self.sleeper(2**attempt)
                     break
                 if (
-                    self.name == "openrouter"
+                    self.name in OPENAI_COMPATIBLE
                     and self.json_mode
                     and response.status_code == 400
                     and "response_format" in response.text.lower()
@@ -103,18 +122,25 @@ class HTTPProvider:
         """Return raw content and reported usage for proposals or question generation."""
         data = self._request(messages)
         try:
-            if self.name == "openrouter":
+            if self.name in OPENAI_COMPATIBLE:
                 content = data["choices"][0]["message"]["content"]
                 raw = data.get("usage") or {}
                 usage = {
                     "prompt_tokens": raw.get("prompt_tokens", 0),
                     "completion_tokens": raw.get("completion_tokens", 0),
                     "cost": raw.get("cost", data.get("cost")),
-                    "model": data.get("model", self.settings.openrouter_model),
+                    "model": data.get("model", self.settings.llm_model(self.name)),
                     "temperature": self.settings.openrouter_temperature,
                 }
                 if data.get("provider"):
                     usage["provider"] = data["provider"]
+                details = raw.get("completion_tokens_details") or {}
+                if details.get("reasoning_tokens") is not None:
+                    usage["reasoning_tokens"] = details["reasoning_tokens"]
+                gateway = raw.get("opencode") or {}
+                for name in ("billing_source", "list_cost", "allowance"):
+                    if name in gateway:
+                        usage["opencode_" + name] = gateway[name]
             else:
                 content = data["message"]["content"]
                 usage = {

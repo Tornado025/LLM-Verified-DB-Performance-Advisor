@@ -1,0 +1,17 @@
+2026-12-14 19:48:34,737 INFO Created clone qc_sbx_28798f6d in 0.560 seconds (126589975 template bytes)
+2026-12-14 19:48:34,899 INFO recent_orders: {'outcomes': {'index:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:35,650 INFO Created clone qc_sbx_1cb0902d in 0.751 seconds (126589975 template bytes)
+2026-12-14 19:48:38,064 INFO delivered_yesterday: {'outcomes': {'index:skipped_noplan': 1, 'rewrite:tested': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:38,767 INFO Created clone qc_sbx_302d67e9 in 0.702 seconds (126589975 template bytes)
+2026-12-14 19:48:38,969 INFO stockouts_15m: {'outcomes': {'index:kept': 5, 'stats:kept': 3}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:39,709 INFO Created clone qc_sbx_fb54aba8 in 0.739 seconds (126589975 template bytes)
+2026-12-14 19:48:39,827 INFO hourly_sales: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:40,557 INFO Created clone qc_sbx_23444337 in 0.729 seconds (126589975 template bytes)
+2026-12-14 19:48:40,781 INFO open_order_customers: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:41,520 INFO Created clone qc_sbx_f483b0af in 0.739 seconds (126589975 template bytes)
+2026-12-14 19:48:43,989 INFO payout_report: {'outcomes': {'rewrite:tested': 1, 'stats:kept': 1, 'index:kept': 3}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:44,710 INFO Created clone qc_sbx_11e1e3b5 in 0.721 seconds (126589975 template bytes)
+2026-12-14 19:48:44,935 INFO top_products_store: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:45,675 INFO Created clone qc_sbx_4210f064 in 0.740 seconds (126589975 template bytes)
+2026-12-14 19:48:45,914 INFO picker_queue: {'outcomes': {'index:kept': 3, 'stats:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 19:48:45,917 INFO screen written into ../experiments/results/llm_smoke_opencode_gemini-4-argon.json

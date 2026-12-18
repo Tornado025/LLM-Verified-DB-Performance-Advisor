@@ -1,0 +1,17 @@
+2026-12-15 10:12:53,718 INFO Created clone qc_sbx_207ccd78 in 0.950 seconds (399170583 template bytes)
+2026-12-15 10:12:53,864 INFO recent_orders: {'outcomes': {'index:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:12:54,789 INFO Created clone qc_sbx_23449e6d in 0.924 seconds (399170583 template bytes)
+2026-12-15 10:12:56,669 INFO delivered_yesterday: {'outcomes': {'index:skipped_noplan': 1, 'rewrite:tested': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:12:57,493 INFO Created clone qc_sbx_d0c4e5c9 in 0.824 seconds (399170583 template bytes)
+2026-12-15 10:12:57,589 INFO stockouts_15m: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:12:58,418 INFO Created clone qc_sbx_9a9381a4 in 0.829 seconds (399170583 template bytes)
+2026-12-15 10:12:58,502 INFO hourly_sales: {'outcomes': {'index:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:12:59,287 INFO Created clone qc_sbx_2ec7c57c in 0.784 seconds (399170583 template bytes)
+2026-12-15 10:12:59,416 INFO open_order_customers: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:13:00,232 INFO Created clone qc_sbx_30a288cf in 0.815 seconds (399170583 template bytes)
+2026-12-15 10:13:01,718 INFO payout_report: {'outcomes': {'rewrite:tested': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:13:02,573 INFO Created clone qc_sbx_1ba8052b in 0.854 seconds (399170583 template bytes)
+2026-12-15 10:13:02,708 INFO top_products_store: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:13:03,534 INFO Created clone qc_sbx_4484164b in 0.826 seconds (399170583 template bytes)
+2026-12-15 10:13:03,660 INFO picker_queue: {'outcomes': {'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:13:03,661 INFO screen written into ../experiments/results/llm_smoke_opencode_gpt-6-luna_ic.json

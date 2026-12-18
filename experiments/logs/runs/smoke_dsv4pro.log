@@ -1,0 +1,18 @@
+2026-12-14 17:54:30,937 INFO Created clone qc_sbx_e3d38490 in 0.495 seconds (126589975 template bytes)
+2026-12-14 18:00:42,041 INFO recent_orders: samples 5 saturated True kept {'index': 2} rejected {'skipped_duplicate': 4} (371 s)
+2026-12-14 18:00:42,770 INFO Created clone qc_sbx_cbc6ea91 in 0.728 seconds (126589975 template bytes)
+2026-12-14 18:19:35,809 INFO delivered_yesterday: samples 4 saturated True kept {'rewrite': 1, 'index': 1, 'stats': 1} rejected {'rejected_safety': 3, 'skipped_duplicate': 3} (1133 s)
+2026-12-14 18:19:36,454 INFO Created clone qc_sbx_fb1c4acd in 0.644 seconds (126589975 template bytes)
+2026-12-14 18:44:25,744 INFO stockouts_15m: samples 10 saturated False kept {'index': 3, 'stats': 2, 'rewrite': 1} rejected {'skipped_duplicate': 13} (1489 s)
+2026-12-14 18:44:26,485 INFO Created clone qc_sbx_cdc2bd95 in 0.739 seconds (126589975 template bytes)
+2026-12-14 18:52:12,752 WARNING 'CREATE STATISTICS orders_store_hour ON store_id, (date_trunc('hour', created_at)) FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 19:02:36,931 INFO hourly_sales: samples 6 saturated True kept {'stats': 1, 'index': 1, 'rewrite': 2} rejected {'skipped_duplicate': 7, 'rejected_safety': 1} (1090 s)
+2026-12-14 19:02:37,518 INFO Created clone qc_sbx_15ab3bdf in 0.586 seconds (126589975 template bytes)
+2026-12-14 19:15:32,573 INFO open_order_customers: samples 4 saturated True kept {'index': 2} rejected {'skipped_duplicate': 5} (775 s)
+2026-12-14 19:15:33,329 INFO Created clone qc_sbx_3e655d2d in 0.754 seconds (126589975 template bytes)
+2026-12-14 19:26:48,168 INFO payout_report: samples 5 saturated True kept {'rewrite': 1, 'index': 1, 'stats': 1} rejected {'skipped_duplicate': 7} (675 s)
+2026-12-14 19:26:48,940 INFO Created clone qc_sbx_2c2df074 in 0.771 seconds (126589975 template bytes)
+2026-12-14 19:34:26,125 INFO top_products_store: samples 4 saturated True kept {'index': 2} rejected {'skipped_duplicate': 6} (457 s)
+2026-12-14 19:34:26,883 INFO Created clone qc_sbx_871fe958 in 0.756 seconds (126589975 template bytes)
+2026-12-14 19:47:44,134 INFO picker_queue: samples 5 saturated True kept {'index': 2} rejected {'skipped_duplicate': 7} (797 s)
+2026-12-14 19:47:44,137 INFO written to /home/subab/LLM-Verified-DB-Performance-Advisor/experiments/results/llm_smoke_opencode_deepseek-v4-pro.json

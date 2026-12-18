@@ -1,0 +1,17 @@
+2026-12-15 10:39:13,162 INFO Created clone qc_sbx_429fb568 in 0.982 seconds (399170583 template bytes)
+2026-12-15 10:39:13,466 INFO recent_orders: {'outcomes': {'rewrite:skipped_noplan': 1, 'index:kept': 5, 'stats:kept': 2, 'rewrite:rejected': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:39:14,628 INFO Created clone qc_sbx_26d37589 in 1.162 seconds (399170583 template bytes)
+2026-12-15 10:39:17,560 INFO delivered_yesterday: {'outcomes': {'index:skipped_noplan': 1, 'stats:kept': 2, 'rewrite:rejected': 12, 'rewrite:tested': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:39:18,744 INFO Created clone qc_sbx_159a3e19 in 1.184 seconds (399170583 template bytes)
+2026-12-15 10:39:19,200 INFO stockouts_15m: {'outcomes': {'index:skipped_noplan': 1, 'stats:kept': 1, 'index:kept': 3, 'rewrite:rejected': 7}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:39:20,347 INFO Created clone qc_sbx_d0a171e2 in 1.147 seconds (399170583 template bytes)
+2026-12-15 10:39:20,640 INFO hourly_sales: {'outcomes': {'index:skipped_noplan': 1, 'stats:kept': 2, 'rewrite:rejected': 3, 'index:kept': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:39:21,796 INFO Created clone qc_sbx_7e9a66f1 in 1.156 seconds (399170583 template bytes)
+2026-12-15 10:39:22,153 INFO open_order_customers: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 2, 'stats:kept': 3, 'rewrite:rejected': 9}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:39:22,946 INFO Created clone qc_sbx_8626bf3e in 0.793 seconds (399170583 template bytes)
+2026-12-15 10:39:25,037 INFO payout_report: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 3, 'stats:kept': 2, 'rewrite:rejected': 2, 'rewrite:tested': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:39:26,174 INFO Created clone qc_sbx_bd3d8e28 in 1.137 seconds (399170583 template bytes)
+2026-12-15 10:39:26,427 INFO top_products_store: {'outcomes': {'rewrite:skipped_noplan': 1, 'index:kept': 3, 'stats:kept': 4, 'rewrite:rejected': 3}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:39:27,514 INFO Created clone qc_sbx_16685d7b in 1.087 seconds (399170583 template bytes)
+2026-12-15 10:39:27,692 INFO picker_queue: {'outcomes': {'rewrite:skipped_noplan': 1, 'stats:kept': 1, 'index:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-15 10:39:27,696 INFO screen written into ../experiments/results/llm_smoke_ollama_llama3.1_8b_ic.json

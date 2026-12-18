@@ -35,7 +35,7 @@ Props: `lower`, `upper`, `mean`, `delta`, `domain?`, `label?` (accessible name),
 
 Table: rows = transaction types, columns = profiles (`normal`, `flash5`, `flash10`, `flash20`). Each cell: `CIBar` (compact, no axis) + text `+1.2%` + state icon.
 * Header row shows the profile with its multiplier ("flash10 · 10× orders").
-* A cell with state `CONTINUE/BLOCK` is labelled "not proven (n=18)". Missing cell (profile not run) is "—".
+* A cell with state `CONTINUE/BLOCK` is labelled "not verified (n=18)". Missing cell (profile not run) is "—".
 * Highlight the **verdict-flip** pattern: if `normal` is PASS and any flash column is FAIL/BLOCK, add a banner above the grid: "Passes on a normal day, fails under flash-sale load" (this is RQ5 made visible).
 * Below the grid: a one-line summary "Worst bound: place_order @ flash20 = +7.3% (limit 5%)".
 * Keyboard: grid is a real `<table>`; cells focusable with tooltips.
@@ -77,7 +77,7 @@ Approve flow: `Approve and apply` ⇒ confirm dialog (focus-trapped) showing the
 
 **Runs** — list (status, shapes, started, duration, decision summary), filters, empty state.
 
-**Run detail** — header (job id, status badge, cancel button), `Stepper`, two-column layout: left `EventLog`, right candidates for the selected shape (shape tabs if multiple) + `EvidenceCard`. Live updates via `useEventStream`; after `end` refetch evidence. Show a "No candidate proven safe" empty-success state clearly (blocking is a valid outcome).
+**Run detail** — header (job id, status badge, cancel button), `Stepper`, two-column layout: left `EventLog`, right candidates for the selected shape (shape tabs if multiple) + `EvidenceCard`. Live updates via `useEventStream`; after `end` refetch evidence. Show a "No candidate verified safe" empty-success state clearly (blocking is a valid outcome).
 
 **Applied** — table of applied changes (kind, DDL/rewrite, applied at, state badge, last window); detail drawer with baseline vs current mean per statement group (Recharts line chart of window means with a δ band) and Revert button (confirm). Live traffic controls (start/stop generator, profile select) with a warning banner when running.
 

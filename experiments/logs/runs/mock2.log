@@ -1,0 +1,5 @@
+2026-12-14 20:53:34,628 INFO Created clone qc_sbx_2385f31f in 0.579 seconds (126589975 template bytes)
+2026-12-14 20:53:34,804 INFO recent_orders: samples 5 saturated True kept {'index': 3, 'stats': 1} rejected {'skipped_duplicate': 4} (0 s)
+2026-12-14 20:53:35,560 INFO Created clone qc_sbx_c6e176d5 in 0.756 seconds (126589975 template bytes)
+2026-12-14 20:53:35,697 INFO hourly_sales: samples 2 saturated False kept {'index': 2} rejected {'provider_error': 1} (0 s)
+2026-12-14 20:53:35,698 INFO written to /tmp/runs/mock_resume.json

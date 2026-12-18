@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+import psycopg
 import pytest
 
 from app.catalog import get_catalog
@@ -86,6 +87,42 @@ def test_budget_stop_and_invalid_ddl():
         job_id="test",
     )
     assert result.rejected and all(r["status"] == "rejected_invalid_ddl" for r in result.rejected)
+
+
+def test_unplannable_rewrite_is_rejected_not_fatal():
+    """A model's rewrite that PostgreSQL cannot plan rejects that candidate only."""
+
+    class Provider:
+        name = "fixture"
+
+        def suggest(self, *args):
+            return SuggestResult(
+                [
+                    RawCandidate("rewrite", "SELECT a, sum(b) FROM t", "bad group by"),
+                    RawCandidate("index", "CREATE INDEX ON orders(customer_id)", "good"),
+                ],
+                {"prompt_tokens": 1, "completion_tokens": 1, "cost": None, "model": "fixture"},
+            )
+
+    def sig(candidate):
+        if candidate.kind == "rewrite":
+            raise psycopg.errors.GroupingError('column "a" must appear in the GROUP BY clause')
+        return "index-plan"
+
+    result = propose(
+        REPORT_SHAPES["recent_orders"],
+        "SELECT 1",
+        Provider(),
+        lambda i: SchemaContext([], [], {}, "", i),
+        sig,
+        lambda r: (True, ""),
+        k_max=3,
+        patience=2,
+        job_id="test",
+    )
+    assert [c.kind for c in result.kept] == ["index"]
+    bad = [r for r in result.rejected if r["status"] == "rejected_invalid_ddl"]
+    assert bad and "GROUP BY" in bad[0]["reason"]
 
 
 @pytest.mark.db

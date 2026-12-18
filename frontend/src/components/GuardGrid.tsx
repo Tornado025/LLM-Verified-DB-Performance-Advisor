@@ -37,7 +37,7 @@ export function GuardGrid({
           <div className="notice">
             {flash.some((c) => c.state === "FAIL")
               ? "Passes on a normal day, fails under flash-sale load"
-              : "Passes on a normal day; not proven under flash-sale load"}
+              : "Passes on a normal day; not verified under flash-sale load"}
           </div>
         )}
       <div className="table-scroll">
@@ -78,7 +78,7 @@ export function GuardGrid({
                           <small>
                             {fmtPct(c.mean_rel ?? NaN)} ·{" "}
                             {["BLOCK", "CONTINUE"].includes(c.state)
-                              ? `not proven (n=${c.n})`
+                              ? `not verified (n=${c.n})`
                               : c.state}
                           </small>
                         </>

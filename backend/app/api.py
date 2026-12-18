@@ -16,7 +16,7 @@ from app.errors import BadRequest, Conflict, NotFound
 from app.pg import admin_connect, connect
 from app.shapes import ORDER_TXNS, REPORT_SHAPES
 from app.simulate import run_rq2
-from app.store import now
+from app.store import json_safe, now
 from app.workload import load_profiles
 
 api_router = APIRouter()
@@ -46,7 +46,7 @@ class JobRequest(BaseModel):
     )
     budget_s: float = Field(default=1800, ge=60, le=14400)
     prefer_ratio: float = Field(default=0.8, ge=0.5, le=1)
-    llm: Literal["mock", "openrouter", "ollama"] = "mock"
+    llm: Literal["mock", "openrouter", "gemini", "opencode", "ollama"] = "mock"
     seed: int = Field(default=1234, ge=0)
     workload: Literal["custom", "ch"] = "custom"
     guard_stat: Literal["mean", "p95"] = "mean"
@@ -124,14 +124,8 @@ def health(request: Request) -> dict:
         "golden_idle": False,
         "llm": {
             "provider": s.llm_provider,
-            "model": s.openrouter_model
-            if s.llm_provider == "openrouter"
-            else s.ollama_model
-            if s.llm_provider == "ollama"
-            else "mock",
-            "ok": s.llm_provider == "mock" or bool(s.openrouter_model and s.openrouter_api_key)
-            if s.llm_provider != "ollama"
-            else bool(s.ollama_model),
+            "model": s.llm_model(),
+            "ok": s.llm_configured(),
         },
         "version": "0.15.0",
     }
@@ -211,10 +205,13 @@ def create_job(body: JobRequest, request: Request) -> dict:
         "guard_stat": s.guard_stat,
     }
     params = JobRequest.model_validate(defaults | body.model_dump(exclude_unset=True)).model_dump()
-    if params["llm"] == "openrouter" and not (s.openrouter_api_key and s.openrouter_model):
-        raise BadRequest("OpenRouter key and model must be configured")
-    if params["llm"] == "ollama" and not s.ollama_model:
-        raise BadRequest("Ollama model must be configured")
+    if not s.llm_configured(params["llm"]):
+        names = {
+            "openrouter": "OpenRouter key and model",
+            "gemini": "Gemini key and model",
+            "opencode": "OpenCode key and model",
+        }
+        raise BadRequest(f"{names.get(params['llm'], 'Ollama model')} must be configured")
     return {"job_id": request.app.state.runner.submit(params)}
 
 
@@ -250,7 +247,7 @@ def events_json(
     """Read ordered event pages for polling clients."""
     store = request.app.state.store
     store.get_job(job_id)
-    events = store.events_after(job_id, after, limit)
+    events = json_safe(store.events_after(job_id, after, limit))
     return {"events": events, "last_id": events[-1]["id"] if events else after}
 
 
@@ -272,7 +269,8 @@ async def events_stream(job_id: str, request: Request, after: int | None = Query
             rows = await run_in_threadpool(store.events_after, job_id, last)
             for event in rows:
                 last = event["id"]
-                yield f"id: {last}\nevent: {event['step']}\ndata: {json.dumps(event)}\n\n"
+                payload = json.dumps(json_safe(event))
+                yield f"id: {last}\nevent: {event['step']}\ndata: {payload}\n\n"
                 last_sent = time.monotonic()
             current = await run_in_threadpool(store.get_job, job_id)
             if current["status"] in {"done", "failed", "cancelled"}:

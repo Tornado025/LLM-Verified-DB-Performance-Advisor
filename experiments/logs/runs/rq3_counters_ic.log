@@ -1,0 +1,46 @@
+{
+ "time": {
+  "median_sd": 0.0272,
+  "flip_rate": 0.0011
+ },
+ "buffers": {
+  "median_sd": 0.0463,
+  "flip_rate": 0.0001
+ },
+ "dirtied": {
+  "median_sd": 0.0177,
+  "flip_rate": 0.0075
+ },
+ "wal": {
+  "median_sd": 0.0158,
+  "flip_rate": 0.0146
+ }
+}
+A1  flash10  time: -25.7% sd=0.021 PASS   buffers: -76.1% sd=0.067 PASS   dirtied: -31.0% sd=0.177 PASS   wal: -26.1% sd=0.127 PASS 
+A1  flash20  time: -32.4% sd=0.026 PASS   buffers: -76.2% sd=0.047 PASS   dirtied: -30.0% sd=0.142 PASS   wal: -21.5% sd=0.056 PASS 
+A1  flash5   time: -25.4% sd=0.038 PASS   buffers: -77.2% sd=0.090 PASS   dirtied: -30.2% sd=0.018 PASS   wal: -26.9% sd=0.016 PASS 
+A1  normal   time: -25.1% sd=0.070 PASS   buffers: -80.5% sd=0.211 PASS   dirtied:  +0.2% sd=0.010 PASS   wal:  +0.5% sd=0.008 PASS 
+A2  flash10  time: -25.6% sd=0.031 PASS   buffers: -75.3% sd=0.057 PASS   dirtied: -28.1% sd=0.014 PASS   wal: -23.3% sd=0.012 PASS 
+A2  flash20  time: -32.3% sd=0.042 PASS   buffers: -75.7% sd=0.048 PASS   dirtied: -31.7% sd=0.296 PASS   wal: -22.0% sd=0.114 PASS 
+A2  flash5   time: -25.4% sd=0.032 PASS   buffers: -76.7% sd=0.089 PASS   dirtied: -29.8% sd=0.018 PASS   wal: -26.2% sd=0.016 PASS 
+A2  normal   time: -25.3% sd=0.065 PASS   buffers: -79.6% sd=0.205 PASS   dirtied:  +1.5% sd=0.013 PASS   wal:  +1.5% sd=0.009 PASS 
+A4  flash10  time: -24.9% sd=0.035 PASS   buffers: -74.0% sd=0.059 PASS   dirtied:  -2.8% sd=0.069 PASS   wal:  +1.3% sd=0.055 PASS 
+A4  flash20  time: -31.8% sd=0.068 PASS   buffers: -74.2% sd=0.046 PASS   dirtied:  -2.6% sd=0.133 PASS   wal:  +4.0% sd=0.064 BLOCK
+A4  flash5   time: -24.9% sd=0.035 PASS   buffers: -75.2% sd=0.088 PASS   dirtied:  -2.2% sd=0.013 PASS   wal:  +1.5% sd=0.012 PASS 
+A4  normal   time: -24.5% sd=0.071 PASS   buffers: -77.7% sd=0.210 PASS   dirtied: +38.8% sd=0.017 FAIL   wal: +39.1% sd=0.016 FAIL 
+A8  flash10  time: -25.0% sd=0.028 PASS   buffers: -73.0% sd=0.058 PASS   dirtied: +40.5% sd=0.015 FAIL   wal: +43.2% sd=0.014 FAIL 
+A8  flash20  time: -31.4% sd=0.030 PASS   buffers: -73.0% sd=0.044 PASS   dirtied: +42.2% sd=0.016 FAIL   wal: +44.6% sd=0.010 FAIL 
+A8  flash5   time: -24.5% sd=0.034 PASS   buffers: -74.1% sd=0.087 PASS   dirtied: +41.4% sd=0.023 FAIL   wal: +44.5% sd=0.022 FAIL 
+A8  normal   time: -23.8% sd=0.066 PASS   buffers: -74.5% sd=0.210 PASS   dirtied: +84.7% sd=0.025 FAIL   wal: +83.8% sd=0.025 FAIL 
+B1  flash10  time:  +0.5% sd=0.013 PASS   buffers:  -1.5% sd=0.008 PASS   dirtied: -16.1% sd=0.011 PASS   wal: -12.2% sd=0.009 PASS 
+B1  flash20  time:  -0.2% sd=0.024 PASS   buffers:  +2.9% sd=0.009 PASS   dirtied: -19.7% sd=0.169 PASS   wal: -13.9% sd=0.128 PASS 
+B1  flash5   time:  +0.3% sd=0.017 PASS   buffers:  -1.9% sd=0.007 PASS   dirtied: -16.1% sd=0.018 PASS   wal: -13.7% sd=0.015 PASS 
+B1  normal   time:  +0.9% sd=0.025 PASS   buffers:  +1.0% sd=0.007 PASS   dirtied: +21.0% sd=0.015 FAIL   wal: +15.8% sd=0.011 FAIL 
+C1  flash10  time:  +0.1% sd=0.014 PASS   buffers:  +0.5% sd=0.013 PASS   dirtied: -28.3% sd=0.018 PASS   wal: -24.9% sd=0.015 PASS 
+C1  flash20  time:  +0.0% sd=0.015 PASS   buffers:  -0.1% sd=0.006 PASS   dirtied: -29.6% sd=0.153 PASS   wal: -22.8% sd=0.063 PASS 
+C1  flash5   time:  -0.3% sd=0.018 PASS   buffers:  +0.5% sd=0.017 PASS   dirtied: -30.2% sd=0.020 PASS   wal: -27.5% sd=0.018 PASS 
+C1  normal   time:  +0.0% sd=0.024 PASS   buffers:  +0.5% sd=0.007 PASS   dirtied:  -0.0% sd=0.009 PASS   wal:  +0.1% sd=0.007 PASS 
+C2  flash10  time:  -0.2% sd=0.011 PASS   buffers:  +0.3% sd=0.011 PASS   dirtied: -28.5% sd=0.017 PASS   wal: -25.1% sd=0.014 PASS 
+C2  flash20  time:  +0.1% sd=0.017 PASS   buffers:  -0.1% sd=0.011 PASS   dirtied: -30.8% sd=0.223 PASS   wal: -24.6% sd=0.119 PASS 
+C2  flash5   time:  -0.2% sd=0.015 PASS   buffers:  +0.2% sd=0.011 PASS   dirtied: -30.1% sd=0.017 PASS   wal: -27.5% sd=0.016 PASS 
+C2  normal   time:  +1.0% sd=0.020 PASS   buffers:  -0.1% sd=0.007 PASS   dirtied:  -0.3% sd=0.009 PASS   wal:  -0.1% sd=0.006 PASS 

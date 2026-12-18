@@ -1,0 +1,3 @@
+2026-12-14 20:53:47,557 INFO Created clone qc_sbx_f56577be in 0.660 seconds (126589975 template bytes)
+2026-12-14 20:53:47,687 INFO hourly_sales: samples 2 saturated False kept {'index': 2} rejected {'provider_error': 1} (0 s)
+2026-12-14 20:53:47,688 INFO written to /tmp/runs/mock_resume.json

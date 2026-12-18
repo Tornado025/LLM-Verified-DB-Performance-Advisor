@@ -1,0 +1,382 @@
+{
+ "meta": {
+  "created_at": "2026-12-16T07:07:42.429278+00:00",
+  "blocks_file": "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/data/external/ground_truth_blocks_ic.jsonl",
+  "seed": 20261216,
+  "replays": 500,
+  "delta": 0.05,
+  "alpha": 0.05,
+  "max_blocks": 40,
+  "min_runs": 6,
+  "label_profiles": [
+   "normal",
+   "flash10"
+  ],
+  "noise_levels_run": [
+   0.0
+  ],
+  "blocks_per_cell": {
+   "A1": {
+    "normal": 50,
+    "flash5": 50,
+    "flash10": 50,
+    "flash20": 50
+   },
+   "A2": {
+    "normal": 50,
+    "flash5": 50,
+    "flash10": 50,
+    "flash20": 50
+   },
+   "A4": {
+    "normal": 50,
+    "flash5": 50,
+    "flash10": 50,
+    "flash20": 50
+   },
+   "A8": {
+    "normal": 50,
+    "flash5": 50,
+    "flash10": 50,
+    "flash20": 50
+   },
+   "B1": {
+    "normal": 50,
+    "flash5": 50,
+    "flash10": 50,
+    "flash20": 50
+   },
+   "C1": {
+    "normal": 50,
+    "flash5": 50,
+    "flash10": 50,
+    "flash20": 50
+   },
+   "C2": {
+    "normal": 50,
+    "flash5": 50,
+    "flash10": 50,
+    "flash20": 50
+   }
+  }
+ },
+ "labels": {
+  "A1": "harmful",
+  "A2": "harmful",
+  "A4": "harmful",
+  "A8": "harmful",
+  "B1": "harmless",
+  "C1": "harmless",
+  "C2": "harmless"
+ },
+ "candidates": {
+  "A1": {
+   "verdicts": {
+    "normal": {
+     "PASS": 34,
+     "BLOCK": 464,
+     "FAIL": 2
+    },
+    "flash5": {
+     "FAIL": 500
+    },
+    "flash10": {
+     "FAIL": 500
+    },
+    "flash20": {
+     "PASS": 500
+    }
+   },
+   "normal_pass": 34,
+   "flip_given_normal_pass": {
+    "flash5": {
+     "k": 34,
+     "rate": 1.0,
+     "wilson95": [
+      0.8984854458466761,
+      1.0
+     ]
+    },
+    "flash10": {
+     "k": 34,
+     "rate": 1.0,
+     "wilson95": [
+      0.8984854458466761,
+      1.0
+     ]
+    },
+    "flash20": {
+     "k": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.10151455415332376
+     ]
+    }
+   }
+  },
+  "A2": {
+   "verdicts": {
+    "normal": {
+     "PASS": 353,
+     "BLOCK": 147
+    },
+    "flash5": {
+     "FAIL": 500
+    },
+    "flash10": {
+     "FAIL": 500
+    },
+    "flash20": {
+     "PASS": 483,
+     "BLOCK": 17
+    }
+   },
+   "normal_pass": 353,
+   "flip_given_normal_pass": {
+    "flash5": {
+     "k": 353,
+     "rate": 1.0,
+     "wilson95": [
+      0.9892348304107108,
+      1.0
+     ]
+    },
+    "flash10": {
+     "k": 353,
+     "rate": 1.0,
+     "wilson95": [
+      0.9892348304107108,
+      1.0
+     ]
+    },
+    "flash20": {
+     "k": 13,
+     "rate": 0.036827195467422094,
+     "wilson95": [
+      0.021646218501669555,
+      0.06198044001305441
+     ]
+    }
+   }
+  },
+  "A4": {
+   "verdicts": {
+    "normal": {
+     "BLOCK": 482,
+     "PASS": 10,
+     "FAIL": 8
+    },
+    "flash5": {
+     "FAIL": 500
+    },
+    "flash10": {
+     "FAIL": 500
+    },
+    "flash20": {
+     "PASS": 200,
+     "BLOCK": 300
+    }
+   },
+   "normal_pass": 10,
+   "flip_given_normal_pass": {
+    "flash5": {
+     "k": 10,
+     "rate": 1.0,
+     "wilson95": [
+      0.7224672001371107,
+      1.0
+     ]
+    },
+    "flash10": {
+     "k": 10,
+     "rate": 1.0,
+     "wilson95": [
+      0.7224672001371107,
+      1.0
+     ]
+    },
+    "flash20": {
+     "k": 5,
+     "rate": 0.5,
+     "wilson95": [
+      0.236593090512564,
+      0.7634069094874361
+     ]
+    }
+   }
+  },
+  "A8": {
+   "verdicts": {
+    "normal": {
+     "FAIL": 463,
+     "BLOCK": 37
+    },
+    "flash5": {
+     "FAIL": 500
+    },
+    "flash10": {
+     "FAIL": 500
+    },
+    "flash20": {
+     "BLOCK": 374,
+     "FAIL": 119,
+     "PASS": 7
+    }
+   },
+   "normal_pass": 0,
+   "flip_given_normal_pass": {
+    "flash5": {
+     "k": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "flash10": {
+     "k": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "flash20": {
+     "k": 0,
+     "rate": null,
+     "wilson95": null
+    }
+   }
+  },
+  "B1": {
+   "verdicts": {
+    "normal": {
+     "PASS": 385,
+     "BLOCK": 115
+    },
+    "flash5": {
+     "PASS": 491,
+     "BLOCK": 9
+    },
+    "flash10": {
+     "PASS": 498,
+     "BLOCK": 2
+    },
+    "flash20": {
+     "PASS": 500
+    }
+   },
+   "normal_pass": 385,
+   "flip_given_normal_pass": {
+    "flash5": {
+     "k": 8,
+     "rate": 0.02077922077922078,
+     "wilson95": [
+      0.010565940747875159,
+      0.04046117678447519
+     ]
+    },
+    "flash10": {
+     "k": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.009879241869796428
+     ]
+    },
+    "flash20": {
+     "k": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.009879241869796428
+     ]
+    }
+   }
+  },
+  "C1": {
+   "verdicts": {
+    "normal": {
+     "PASS": 500
+    },
+    "flash5": {
+     "PASS": 500
+    },
+    "flash10": {
+     "PASS": 493,
+     "BLOCK": 7
+    },
+    "flash20": {
+     "PASS": 489,
+     "BLOCK": 11
+    }
+   },
+   "normal_pass": 500,
+   "flip_given_normal_pass": {
+    "flash5": {
+     "k": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.007624340461552241
+     ]
+    },
+    "flash10": {
+     "k": 7,
+     "rate": 0.014,
+     "wilson95": [
+      0.00679778979084349,
+      0.02861306913778529
+     ]
+    },
+    "flash20": {
+     "k": 11,
+     "rate": 0.022,
+     "wilson95": [
+      0.012328008269927582,
+      0.03896086121131637
+     ]
+    }
+   }
+  },
+  "C2": {
+   "verdicts": {
+    "normal": {
+     "PASS": 500
+    },
+    "flash5": {
+     "PASS": 500
+    },
+    "flash10": {
+     "PASS": 500
+    },
+    "flash20": {
+     "PASS": 491,
+     "BLOCK": 9
+    }
+   },
+   "normal_pass": 500,
+   "flip_given_normal_pass": {
+    "flash5": {
+     "k": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.007624340461552241
+     ]
+    },
+    "flash10": {
+     "k": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.007624340461552241
+     ]
+    },
+    "flash20": {
+     "k": 9,
+     "rate": 0.018,
+     "wilson95": [
+      0.009498193296197078,
+      0.033851670908739286
+     ]
+    }
+   }
+  }
+ }
+}

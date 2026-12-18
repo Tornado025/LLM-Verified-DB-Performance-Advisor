@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+import psycopg
 import sqlglot
 
 from app.errors import LLMError
@@ -118,8 +119,12 @@ def propose(
                             seen[signature_key] = candidate.id
                             kept.append(candidate)
                             new += 1
-                except (InvalidDDL, sqlglot.errors.SqlglotError) as exc:
-                    candidate.status, candidate.reason = "rejected_invalid_ddl", str(exc)
+                except (InvalidDDL, psycopg.Error, sqlglot.errors.SqlglotError) as exc:
+                    # A real model can propose SQL that PostgreSQL cannot plan (for
+                    # example a GROUP BY error); that rejects the candidate, not the run.
+                    message = exc.diag.message_primary if isinstance(exc, psycopg.Error) else None
+                    candidate.status = "rejected_invalid_ddl"
+                    candidate.reason = message or str(exc) or type(exc).__name__
             if candidate.status != "proposed":
                 rejected.append(candidate.to_dict())
             if store:

@@ -1,0 +1,65 @@
+2026-12-14 05:49:51,405 INFO 720 blocks planned, 0 done, 720 to go
+2026-12-14 05:49:52,152 INFO Created clone qc_sbx_eb6444df in 0.711 seconds (126589975 template bytes)
+2026-12-14 05:49:52,879 INFO Created clone qc_sbx_29560c16 in 0.726 seconds (126589975 template bytes)
+2026-12-14 05:50:12,976 INFO Created clone qc_sbx_4c36b11e in 0.754 seconds (126589975 template bytes)
+2026-12-14 05:50:13,741 INFO Created clone qc_sbx_af773299 in 0.765 seconds (126589975 template bytes)
+2026-12-14 05:50:35,921 INFO Created clone qc_sbx_c2199856 in 0.758 seconds (126589975 template bytes)
+2026-12-14 05:50:36,679 INFO Created clone qc_sbx_339d15df in 0.758 seconds (126589975 template bytes)
+2026-12-14 05:50:56,889 INFO Created clone qc_sbx_b599c134 in 0.745 seconds (126589975 template bytes)
+2026-12-14 05:50:57,643 INFO Created clone qc_sbx_455d5be8 in 0.754 seconds (126589975 template bytes)
+2026-12-14 05:51:19,733 INFO Created clone qc_sbx_ec22a30f in 0.760 seconds (126589975 template bytes)
+2026-12-14 05:51:20,492 INFO Created clone qc_sbx_5aadd19b in 0.760 seconds (126589975 template bytes)
+2026-12-14 05:51:40,737 INFO Created clone qc_sbx_498c3508 in 0.736 seconds (126589975 template bytes)
+2026-12-14 05:51:41,509 INFO Created clone qc_sbx_e62941ac in 0.772 seconds (126589975 template bytes)
+2026-12-14 05:52:03,649 INFO Created clone qc_sbx_bf9d67f8 in 0.740 seconds (126589975 template bytes)
+2026-12-14 05:52:04,385 INFO Created clone qc_sbx_1e0c1704 in 0.736 seconds (126589975 template bytes)
+2026-12-14 05:52:24,534 INFO Created clone qc_sbx_8b3fbc07 in 0.757 seconds (126589975 template bytes)
+2026-12-14 05:52:25,277 INFO Created clone qc_sbx_f0be2961 in 0.743 seconds (126589975 template bytes)
+2026-12-14 05:52:47,419 INFO Created clone qc_sbx_35cc1277 in 0.756 seconds (126589975 template bytes)
+2026-12-14 05:52:48,157 INFO Created clone qc_sbx_67e5bf1f in 0.738 seconds (126589975 template bytes)
+2026-12-14 05:53:08,364 INFO Created clone qc_sbx_73c7d125 in 0.751 seconds (126589975 template bytes)
+2026-12-14 05:53:09,103 INFO Created clone qc_sbx_6331ea27 in 0.739 seconds (126589975 template bytes)
+2026-12-14 05:53:30,425 INFO 10/720 blocks this run (21.9 s/block, about 259 min left); last flash5 0.0 4
+2026-12-14 05:53:31,203 INFO Created clone qc_sbx_9bbf5bee in 0.743 seconds (126589975 template bytes)
+2026-12-14 05:53:31,939 INFO Created clone qc_sbx_836ad418 in 0.735 seconds (126589975 template bytes)
+2026-12-14 05:53:52,146 INFO Created clone qc_sbx_64adcdbf in 0.760 seconds (126589975 template bytes)
+2026-12-14 05:53:52,878 INFO Created clone qc_sbx_09f05453 in 0.732 seconds (126589975 template bytes)
+2026-12-14 05:54:15,049 INFO Created clone qc_sbx_9a051c85 in 0.749 seconds (126589975 template bytes)
+2026-12-14 05:54:15,801 INFO Created clone qc_sbx_84bb7ad8 in 0.751 seconds (126589975 template bytes)
+2026-12-14 05:54:35,967 INFO Created clone qc_sbx_a9efa7f5 in 0.757 seconds (126589975 template bytes)
+2026-12-14 05:54:36,720 INFO Created clone qc_sbx_2b5d2c0f in 0.753 seconds (126589975 template bytes)
+2026-12-14 05:54:58,791 INFO Created clone qc_sbx_32ba1e46 in 0.731 seconds (126589975 template bytes)
+2026-12-14 05:54:59,541 INFO Created clone qc_sbx_5acd0659 in 0.749 seconds (126589975 template bytes)
+2026-12-14 05:55:19,643 INFO Created clone qc_sbx_ae02b563 in 0.726 seconds (126589975 template bytes)
+2026-12-14 05:55:20,376 INFO Created clone qc_sbx_1fc2259d in 0.733 seconds (126589975 template bytes)
+2026-12-14 05:55:41,802 INFO calibrated: baseline {'normal': 6.836883804633749, 'flash5': 4.420975972436972}, spin {'normal': {'0.0': 0.0, '0.025': 170.92209511584375, '0.043': 293.9860035992512, '0.06': 410.2130282780249}, 'flash5': {'0.0': 0.0, '0.025': 110.52439931092431, '0.043': 190.10196681478976, '0.06': 265.2585583462183}}
+2026-12-14 05:55:42,575 INFO Created clone qc_sbx_673b8529 in 0.740 seconds (126589975 template bytes)
+2026-12-14 05:55:43,310 INFO Created clone qc_sbx_10779d09 in 0.734 seconds (126589975 template bytes)
+2026-12-14 05:56:03,453 INFO Created clone qc_sbx_126c5508 in 0.752 seconds (126589975 template bytes)
+2026-12-14 05:56:04,209 INFO Created clone qc_sbx_7ea72ce6 in 0.756 seconds (126589975 template bytes)
+Traceback (most recent call last):
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/planted_effects.py", line 571, in <module>
+    entry["scoring"]["verdicts"]["PASS"]["rate"],
+^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/planted_effects.py", line 564, in main
+    entry["scoring"]["seconds"] = time.perf_counter() - started
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/scripts/planted_effects.py", line 416, in measure_all
+    float(np.mean(r["a"]["latencies"][TARGET_TXN]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/guard.py", line 221, in measure_fresh_block
+    result_a, result_b = _run_paired_block(pair, schedule, starts_a, settings.workers, True)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/guard.py", line 197, in _run_paired_block
+    results[dbname] = run_block(dbname, schedule, workers)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/workload.py", line 559, in run_block
+    if remaining > 0 and external.wait(remaining):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/threading.py", line 629, in wait
+    signaled = self._cond.wait(timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/subab/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

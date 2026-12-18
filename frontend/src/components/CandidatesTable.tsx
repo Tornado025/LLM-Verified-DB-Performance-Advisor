@@ -75,6 +75,29 @@ export function CandidatesTable({
                 {c.reason && <small className="reason">{c.reason}</small>}
               </td>
               <td>
+                {c.confirmed_speedup?.mean_rel != null ? (
+                  <CIBar
+                    lower={c.confirmed_speedup.lower ?? null}
+                    upper={c.confirmed_speedup.upper ?? null}
+                    mean={c.confirmed_speedup.mean_rel}
+                    delta={0}
+                    state={
+                      c.confirmed_speedup.state === "confirmed"
+                        ? "PASS"
+                        : "BLOCK"
+                    }
+                    n={c.confirmed_speedup.n}
+                    metric={
+                      c.confirmed_speedup.metric ?? c.speedup?.metric ?? "time"
+                    }
+                    label="Confirmed on fresh clones"
+                  />
+                ) : c.confirmed_speedup ? (
+                  <small className="reason">
+                    confirmation{" "}
+                    {c.confirmed_speedup.state.replaceAll("_", " ")}
+                  </small>
+                ) : null}
                 {c.speedup ? (
                   <CIBar
                     lower={c.speedup.lower}
@@ -84,9 +107,13 @@ export function CandidatesTable({
                     state={c.speedup.state}
                     n={c.speedup.n}
                     metric={c.speedup.metric}
-                    label="Report change"
+                    label={
+                      c.confirmed_speedup
+                        ? "Race estimate (selection, biased upward)"
+                        : "Report change"
+                    }
                   />
-                ) : (
+                ) : c.confirmed_speedup ? null : (
                   "—"
                 )}
               </td>
@@ -110,7 +137,7 @@ export function CandidatesTable({
                       ? "Passed"
                       : c.guard.failed_cell
                         ? "Failed"
-                        : "Not proven"}
+                        : "Not verified"}
                   </Badge>
                 ) : (
                   "—"

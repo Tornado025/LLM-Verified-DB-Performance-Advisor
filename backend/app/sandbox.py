@@ -31,6 +31,8 @@ _LIMIT: int | None = None
 _OWNED: dict[str, Settings] = {}
 metrics: dict[str, dict] = {}
 _TRACKER: ContextVar["CloneTracker | None"] = ContextVar("clone_tracker", default=None)
+# Agmarknet templates built by scripts/agmarknet_load.py (read only, cloned like golden).
+_AGM_TEMPLATE = re.compile(r"agm_[a-z0-9_]{1,59}")
 
 
 @dataclass
@@ -97,7 +99,9 @@ def _create(
     name = name or settings.sandbox_prefix + uuid4().hex[:8]
     _validate(name, settings)
     template = template or settings.golden_db
-    if template not in {settings.golden_db, "qc_ch_golden"}:
+    if template not in {settings.golden_db, "qc_ch_golden"} and not _AGM_TEMPLATE.fullmatch(
+        template
+    ):
         _validate(template, settings)
     semaphore = _semaphore(settings)
     if not reserved:
@@ -243,9 +247,9 @@ def apply_ddl(dbname: str, statement: str) -> None:
 
 
 @contextmanager
-def single_clone(settings: Settings) -> Iterator[str]:
+def single_clone(settings: Settings, template: str | None = None) -> Iterator[str]:
     """Own one clone for exactly the lifetime of a context."""
-    name = _create(None, None, settings)
+    name = _create(None, template, settings)
     try:
         yield name
     finally:

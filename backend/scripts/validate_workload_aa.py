@@ -12,10 +12,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.config import get_settings
-from app.pg import connect
 from app.sandbox import metrics as clone_metrics
 from app.sandbox import single_clone
-from app.shapes import ORDER_TXNS, REPORT_SHAPES, load_as_of, render
+from app.shapes import ORDER_TXNS
 from app.stats import summarize
 from app.workload import (
     _weights,
@@ -24,6 +23,7 @@ from app.workload import (
     load_profiles,
     prepare_clone,
     run_block,
+    warm_reports,
 )
 
 
@@ -156,12 +156,7 @@ def run_aa(
                 results = {}
                 for side in order:
                     db = a if side == "a" else b
-                    with connect(db) as conn:
-                        as_of = load_as_of(conn)
-                        for shape_id in ("hourly_sales", "stockouts_15m"):
-                            conn.execute(
-                                render(REPORT_SHAPES[shape_id], conn, {"as_of": as_of.isoformat()})
-                            ).fetchall()
+                    warm_reports(db)
                     results[side] = run_block(db, schedule, workers)
                     sleep(1)
                 for txn in ORDER_TXNS:

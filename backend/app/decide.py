@@ -118,7 +118,7 @@ def decide(
         return Decision(
             "apply_rewrite",
             rewrite.id,
-            "no index was proven safe; verified rewrite is the best safe option",
+            "no index was verified safe; tested rewrite is the best safe option",
             weak,
         )
 
@@ -127,7 +127,7 @@ def decide(
         for candidate in ranked
         if candidate.kind in {"index", "stats"}
     ]
-    reason = "no candidate proven safe within budget"
+    reason = "no candidate verified safe within budget"
     if reasons:
         reason += " (" + "; ".join(reasons) + ")"
     return Decision("block", None, reason)

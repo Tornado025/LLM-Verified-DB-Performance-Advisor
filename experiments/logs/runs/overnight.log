@@ -1,0 +1,54 @@
+2026-12-14 21:45:27 LLM runs frozen: 862427 862443 862444
+2026-12-14 21:45:27 planted band run starts (time limit 40473s)
+2026-12-14 21:46:48 orchestrator replaced by thaw.sh (no LLM deadline)
+2026-12-15 01:37:06 planted band run ended
+2026-12-15 01:34:27,953 INFO level 0.046: harmful=False worst=0.0488 PASS 0.053 FAIL 0.026 BLOCK 0.920
+2026-12-15 01:36:41,569 INFO level 0.053: harmful=True worst=0.0550 PASS 0.001 FAIL 0.290 BLOCK 0.709
+2026-12-15 01:37:06 M6 make-window
+2026-12-15 01:37:11 make-window rc=0
+2026-12-15 01:37:11,322 INFO built agm_1m: {'cutoff': '2021-04-17', 'last': '2026-12-05', 'rows': 1000227, 'deleted': 3047828}
+2026-12-15 01:37:11 M6 run
+2026-12-15 01:38:56 M6 run rc=1
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/measure.py", line 78, in run_once
+    _select_only(sql)
+  File "/home/subab/LLM-Verified-DB-Performance-Advisor/backend/app/measure.py", line 56, in _select_only
+    raise BadRequest("Unrecognized function in measurement SELECT")
+app.errors.BadRequest: Unrecognized function in measurement SELECT
+2026-12-15 01:39:20 M10 pilot starts (limit 38140s)
+2026-12-15 01:59:42 pilot rc=0
+2026-12-15 01:59:17,314 INFO Created clone qc_sbx_fbf79f9c in 0.390 seconds (126589975 template bytes)
+2026-12-15 01:59:17,698 INFO Created clone qc_sbx_4ea99c94 in 0.384 seconds (126589975 template bytes)
+2026-12-15 01:59:42,868 INFO 48/48 flash20 #11: 26 s wall, scheduled 6480, achieved A 810.8 B 810.8 tps, dropped 0/0
+2026-12-15 01:59:42,870 INFO written to /home/subab/LLM-Verified-DB-Performance-Advisor/experiments/results/guard_pilot.json
+2026-12-15 01:59:42 pilot done; LLM runs stay frozen for the next idle step
+2026-12-15 02:00:02 M6 run (retry, limit 35998s)
+2026-12-15 02:17:43 M6 run rc=0
+2026-12-15 02:17:22,686 INFO agm_golden Q5-rewrite-date-range: speedup 1.42x
+2026-12-15 02:17:23,257 INFO Created clone qc_sbx_efeb74d7 in 0.570 seconds (783735831 template bytes)
+2026-12-15 02:17:23,841 INFO Created clone qc_sbx_94f326c3 in 0.584 seconds (783735831 template bytes)
+2026-12-15 02:17:43,604 INFO agm_golden Q5-index-date: speedup 1.00x
+2026-12-15 02:17:43,607 INFO decision: limited_case_study (1 qualifying)
+2026-12-15 02:17:58 A/A seed 20261215 starts
+2026-12-15 03:25:34 A/A seed 20261215 rc=0
+2026-12-15 03:25:34,419 INFO fresh flash20 block 40
+2026-12-15 03:25:34,423 INFO fresh: 20/20 cells PASS, mean lag-1 -0.093, 4055 s
+2026-12-15 03:25:34 A/A seed 20261216 starts
+2026-12-15 04:33:10 A/A seed 20261216 rc=0
+2026-12-15 04:33:09,952 INFO fresh flash20 block 40
+2026-12-15 04:33:09,956 INFO fresh: 20/20 cells PASS, mean lag-1 -0.040, 4055 s
+2026-12-15 04:33:10 A/A seed 20261217 starts
+2026-12-15 05:40:50 A/A seed 20261217 rc=0
+2026-12-15 05:40:50,560 INFO fresh flash20 block 40
+2026-12-15 05:40:50,564 INFO fresh: 20/20 cells PASS, mean lag-1 -0.048, 4060 s
+2026-12-15 05:40:50 planted flash10 starts (limit 23650s)
+2026-12-15 07:33:09 planted flash10 rc=0
+2026-12-15 07:21:11,583 INFO pass finished: 0 failed blocks, 0 remaining
+2026-12-15 07:30:52,004 INFO level 0.0: harmful=False worst=0.0160 PASS 0.792 FAIL 0.000 BLOCK 0.208
+2026-12-15 07:33:09,881 INFO level 0.06: harmful=True worst=0.0631 PASS 0.000 FAIL 0.760 BLOCK 0.240
+2026-12-15 07:33:10 planted flash20 starts (limit 16910s)
+2026-12-15 09:37:46 planted flash20 rc=0
+2026-12-15 09:22:57,517 INFO pass finished: 0 failed blocks, 0 remaining
+2026-12-15 09:34:53,537 INFO level 0.0: harmful=False worst=0.0052 PASS 1.000 FAIL 0.000 BLOCK 0.000
+2026-12-15 09:37:46,081 INFO level 0.06: harmful=True worst=0.0623 PASS 0.000 FAIL 0.338 BLOCK 0.662
+2026-12-15 09:37:46 idle work done; thawing LLM runs
+2026-12-15 09:37:46 LLM runs resumed

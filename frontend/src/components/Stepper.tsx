@@ -7,6 +7,7 @@ export const stages = [
   "race",
   "guard",
   "decide",
+  "confirm",
 ];
 export function stepStates(events: JobEvent[], terminal = false) {
   const latest = events

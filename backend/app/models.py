@@ -63,8 +63,9 @@ class Candidate(Model):
     plan_before: dict | None = None
     plan_after: dict | None = None
     equiv: dict | None = None  # EquivResult as dict
-    speedup: dict | None = None  # Summary as dict + metric + n_runs
+    speedup: dict | None = None  # Summary as dict + metric + n_runs (race selection estimate)
     guard: dict | None = None  # GuardResult as dict
+    confirmed_speedup: dict | None = None  # fresh-clone confirmation (app.confirm)
 
 
 @dataclass

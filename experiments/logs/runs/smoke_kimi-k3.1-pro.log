@@ -1,0 +1,18 @@
+2026-12-14 20:54:29,998 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 20:59:30,409 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:04:30,774 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:09:31,256 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:14:31,632 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:19:31,646 WARNING usage meters unreachable (1): retrying in 60 s
+2026-12-14 21:20:32,142 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:25:32,477 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:30:33,047 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:35:33,433 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-14 21:40:33,986 WARNING 5-hour meter at 94.0%: waiting 300 s
+2026-12-15 09:37:47,390 INFO Created clone qc_sbx_bad35a10 in 0.811 seconds (126589975 template bytes)
+2026-12-15 09:45:44,821 INFO stockouts_15m: samples 10 saturated True kept {'index': 3, 'stats': 1} rejected {'skipped_duplicate': 9} (477 s)
+2026-12-15 09:45:45,510 INFO Created clone qc_sbx_e11a9994 in 0.688 seconds (126589975 template bytes)
+2026-12-15 09:47:44,353 INFO hourly_sales: samples 4 saturated True kept {'index': 1} rejected {'skipped_duplicate': 4} (119 s)
+2026-12-15 09:47:44,860 INFO Created clone qc_sbx_07f7e720 in 0.506 seconds (126589975 template bytes)
+2026-12-15 09:56:41,466 INFO open_order_customers: samples 8 saturated True kept {'index': 3, 'stats': 1} rejected {'skipped_duplicate': 11} (536 s)
+2026-12-15 09:56:42,156 INFO Created clone qc_sbx_c692e2b3 in 0.689 seconds (126589975 template bytes)

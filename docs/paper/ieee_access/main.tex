@@ -1,0 +1,532 @@
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+
+\usepackage{bm}
+\makeatletter
+\AtBeginDocument{\DeclareMathVersion{bold}
+\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+\makeatother
+
+% Values still to be filled from the final runs are marked in red.
+\newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.2026.0000000}
+
+\title{Verify Before You Tune: Statistically Guarded Acceptance of LLM-Proposed PostgreSQL Tuning Under Flash-Sale Load}
+
+\author{\uppercase{First A. Author}\authorrefmark{1},
+\uppercase{Second B. Author}\authorrefmark{1},
+\uppercase{Third C. Author}\authorrefmark{1}, and
+\uppercase{Fourth D. Author}\authorrefmark{2}}
+
+\address[1]{Department Name, Institution Name, City, Country (e-mail: first.author@example.edu)}
+\address[2]{Department Name, Institution Name, City, Country (e-mail: fourth.author@example.edu)}
+\tfootnote{Funding information, if any.}
+
+\markboth
+{Author \headeretal: Verify Before You Tune}
+{Author \headeretal: Verify Before You Tune}
+
+\corresp{Corresponding author: First A. Author (e-mail: first.author@example.edu).}
+
+\begin{abstract}
+Large language models can suggest indexes, statistics and query rewrites for a slow report, but their suggestions are unreliable, and an index that speeds up a report can quietly slow the order-processing writes a business depends on. We present a verification framework that never trusts a model's suggestion. Every candidate passes a safety allowlist and a plan filter. Rewrites must return the same rows as the original on counterexample databases and on the full data under several time zones. Indexes and statistics must pass a sequential non-inferiority guard: on fresh disposable clones, every protected order transaction must stay within five percent of its baseline latency under normal load and under flash-sale bursts of five, ten and twenty times that rate, and insufficient evidence blocks the change. On PostgreSQL, with a quick-commerce database rebuilt from real Instacart orders, we score the guard against planted changes of measured effect, compare it with practitioner rules, and run it on 171 distinct candidates proposed by eight language models. Across 18,000 replayed decisions on harmful planted changes, the guard approved one, whose true effect lay half a point above the margin. Two planted redundant indexes passed a normal-load test in 71\% of replays, yet cost 10 to 12\% under five- and ten-fold flash sales, where every one of those passes failed. So did six model-proposed indexes on the order-status column; six of eight reports received a verified fix. A limited case study on four million real agricultural market records shows where the approach transfers.
+\end{abstract}
+
+\begin{keywords}
+Database tuning, index selection, large language models, non-inferiority testing, performance regression, PostgreSQL, query rewriting, sequential analysis
+\end{keywords}
+
+\titlepgskip=-21pt
+
+\maketitle
+
+%===========================================================================
+\section{Introduction}
+\label{sec:introduction}
+\PARstart{Q}{uick-commerce} services deliver groceries from small urban ``dark stores'' within minutes. Their operational database serves two very different kinds of work. Order-processing transactions (placing an order, reserving stock, advancing a delivery state) must stay fast at every moment, and especially during flash sales, when the order rate can jump by an order of magnitude and concentrate on a handful of hot products. Next to them run recurring reports, such as hourly sales, stockouts in the last fifteen minutes, or the queue of orders waiting for a picker, which are read-heavy, often slow, and the natural target of tuning.
+
+Large language models (LLMs) are now routinely asked to tune such reports: to add an index, refresh or extend planner statistics, or rewrite the SQL~\cite{liu2024llmr2,giannakouris2025lambdatune,trummer2022dbbert,lao2024gptuner}. They produce plausible suggestions quickly, but three things go wrong in practice. A suggestion can be unsafe (it touches data or calls functions it should not). A rewrite can return different rows, for instance at a day boundary that depends on the session time zone. And an index that makes a report faster adds write work to every insert and update of its table and can disable PostgreSQL's heap-only-tuple (HOT) updates, so the protected transactions slow down. This last cost is small on a quiet day and can become decisive under a flash-sale burst, when write volume is highest. Index advisors have long known that indexes can cause regressions~\cite{ding2019aimeetsai,kossmann2020magic}, but the usual remedy is to estimate the effect with the optimizer's cost model or to learn it from past executions, not to verify it on the actual workload with a statistical error guarantee.
+
+This paper treats every LLM suggestion as an untrusted hypothesis and asks a narrower, measurable question: \emph{can a candidate change be accepted only when measurements on disposable clones show, at a stated confidence level, that it does not slow any protected transaction by more than a margin $\delta$, under normal and flash-sale load?} The answer is a \emph{non-inferiority} test~\cite{wellek2010testing}, not a test of improvement, and it must fail closed: when the evidence is insufficient, the change is blocked.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item A verification pipeline for LLM-proposed PostgreSQL tuning (Section~\ref{sec:design}): sampling until query plans saturate, a safety allowlist, a plan filter with hypothetical indexes, tiered rewrite equivalence testing, safe racing of candidates on report speed, a sequential non-inferiority guard over order transactions under four load profiles, a rewrite-or-index decision, an evidence card per decision, and human approval followed by monitoring and automatic revert.
+\item A guard statistic designed for this setting (Section~\ref{sec:stats}): paired fresh-clone blocks with a randomised, balanced arm order and a washout; Lan--DeMets alpha spending against a pre-set maximum number of blocks; Student-t boundaries calibrated by simulation to their nominal level; an intersection-union rule across all transaction-by-profile cells, so that no multiplicity correction is needed; and fail-closed blocking.
+\item An evaluation against ground truth (Section~\ref{sec:results}). We plant slowdowns of known mechanism, measure their true size, and replay the guard's own decision code thousands of times on the recorded blocks. We compare the guard with practitioner rules on the same data and in a noise simulation fitted to measured A/A residuals.
+\item A measured study on a quick-commerce database rebuilt from real Instacart orders~\cite{instacart2017}, with candidates proposed by eight LLMs, and a measurement of how often a normal-day pass turns into a failure under flash-sale load.
+\item A limited second-domain case study on 4.05 million real agricultural market price records from India's Agmarknet portal~\cite{agmarknet}, run under a protocol fixed before measurement.
+\end{enumerate}
+
+Throughout, rewrites are labelled \emph{tested}, never proven equivalent: equivalence is checked on test databases and on the full data, not formally. Write safety is verified statistically at a stated confidence level, not guaranteed.
+
+%===========================================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Index advisors and regressions}
+Automatic index selection has a long history, from the what-if optimizer interface of AutoAdmin~\cite{chaudhuri1997autoadmin} to the comparison of selection algorithms by Kossmann et al.~\cite{kossmann2020magic}. PostgreSQL offers hypothetical indexes through the HypoPG extension~\cite{hypopg}, which we use as a cheap plan filter. Ding et al.~\cite{ding2019aimeetsai} showed that recommendations driven by the cost model frequently regress real query performance and learned a classifier from execution data to avoid this. Learned tuners such as OtterTune~\cite{vanaken2017ottertune} search configuration spaces from observed performance. Our work differs in its target and its evidence: we judge a candidate by its effect on a separate set of protected write transactions, measured on clones, with a sequential test whose false-approval rate is controlled.
+
+\subsection{LLMs for database tuning and rewriting}
+Language models have been used to read manuals for tuning hints~\cite{trummer2022dbbert,lao2024gptuner}, to propose whole configurations~\cite{giannakouris2025lambdatune}, and to select rewrite rules~\cite{liu2024llmr2}. These systems mostly evaluate the speedup of the target workload. We take the model as given and study the acceptance problem: what it costs to check its suggestions, and how often an accepted suggestion would harm other work.
+
+\subsection{Query equivalence}
+Formal provers such as Cosette~\cite{chu2017cosette} and bounded verifiers such as VeriEQL~\cite{he2024veriEQL} decide or search for counterexamples to SQL equivalence for supported fragments. We use a pragmatic, tiered test (syntax, rewrite-class recognisers, randomly generated counterexample databases, full-data comparison under several time zones) and label the outcome as tested.
+
+\subsection{Performance measurement and sequential testing}
+Benchmark results are sensitive to hidden setup effects~\cite{mytkowicz2009producing} and to the variability of shared hardware~\cite{duplyakin2020taming}. Online controlled experiments~\cite{kohavi2009controlled} and clinical trials use paired designs, non-inferiority margins~\cite{wellek2010testing} and group-sequential boundaries~\cite{lan1983discrete,jennison2000group,armitage1969repeated}. Racing algorithms~\cite{maron1994hoeffding,birattari2002racing} discard poor configurations early. We combine these ideas into a fail-closed acceptance test for database changes and check its error rates on a real server.
+
+%===========================================================================
+\section{System Design}
+\label{sec:design}
+
+\subsection{Domain: reports and protected transactions}
+The quick-commerce schema has customers, stores, products, per-store stock, riders, orders and order items. Eight recurring report shapes are the tuning targets: \code{recent\_orders}, \code{delivered\_yesterday}, \code{stockouts\_15m}, \code{hourly\_sales}, \code{open\_order\_customers}, \code{payout\_report}, \code{top\_products\_store} and \code{picker\_queue}. Each shape is a template with a seeded parameter sampler and a frozen clock (\code{as\_of}), so that time-relative predicates keep selecting data.
+
+Five order transactions are protected (Table~\ref{tab:txns}). The guard replays them open-loop from seeded schedules under four load profiles (Table~\ref{tab:profiles}). Flash profiles raise the rate, concentrate orders on a smaller hot product set with a steeper Zipf skew, poll order status more often, refresh dashboards more often, and preload a pre-sale burst.
+
+\begin{table}[t]
+\caption{Protected order transactions and their share of the mix.}
+\label{tab:txns}
+\centering
+\begin{tabular}{lrl}
+\toprule
+Transaction & Weight & Action \\
+\midrule
+\code{place\_order} & 0.45 & insert an order, reserve stock for 2--4 lines \\
+\code{update\_status} & 0.20 & advance an order by one delivery state \\
+\code{order\_status} & 0.15 & read one order's state \\
+\code{stock\_decrement} & 0.15 & conditional decrement of one stock row \\
+\code{picker\_queue\_read} & 0.05 & next 50 open orders of one store \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Load profiles. Rates are multiples of the calibrated base rate (41 transactions/s on the test machine).}
+\label{tab:profiles}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Profile & Rate & Zipf $s$ & Hot set & Hot share \\
+\midrule
+normal  & $1\times$  & 0.8 & 50 & 0.15 \\
+flash5  & $5\times$  & 1.1 & 20 & 0.40 \\
+flash10 & $10\times$ & 1.2 & 15 & 0.55 \\
+flash20 & $20\times$ & 1.3 & 10 & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The base rate was calibrated on the test machine from the saturation point of the order mix (1,280 transactions/s), giving 41 transactions/s. A pilot on all four profiles achieved the configured throughput on average (41, 204, 411 and 824 transactions/s), with no dropped arrivals; we report configured multipliers, not achieved peak throughput, as a property of the workload.
+
+\subsection{Pipeline}
+For each report shape the pipeline runs: observe $\rightarrow$ propose $\rightarrow$ filter $\rightarrow$ equivalence (rewrites) $\rightarrow$ race $\rightarrow$ guard (indexes and statistics) $\rightarrow$ decide $\rightarrow$ evidence card $\rightarrow$ human approval $\rightarrow$ apply $\rightarrow$ monitor $\rightarrow$ automatic revert. A wall-clock budget bounds each job; exhausting it, or any inconclusive safety result, yields BLOCK, never PASS.
+
+\textbf{Databases.} One PostgreSQL~16 server holds a golden template that is never connected to, a live copy that plays the role of production, and short-lived sandbox clones created from the template. Only the apply and revert steps may change the live copy, and only after an approval record exists.
+
+\textbf{Proposal with plan saturation.} Each sample shows the model the report's question, its concrete SQL, every table with its columns and estimated row count, the existing indexes, the baseline \code{EXPLAIN} plan and the columns that receive frequent updates; the system prompt states that indexes cost writes and can remove HOT updates. The model returns at most four candidates in JSON: B-tree indexes (plain, partial, expression or covering), \code{ANALYZE}, \code{CREATE STATISTICS}, or rewrites of three allowed classes: index-friendly predicates (a function on a column turned into a range), correlated subquery to join, and removal of redundant \code{DISTINCT}, \code{ORDER BY} or joins. Samples differ in the order in which tables and indexes are listed and in the wording of the request. Instead of a fixed best-of-$k$, the proposer keeps sampling until $P$ consecutive samples ($P=3$) add no new plan fingerprint, up to $K_{\max}=10$ samples. A plan fingerprint is the normalised plan tree of the report under the candidate, obtained with \code{EXPLAIN} and, for indexes, a hypothetical index.
+
+\textbf{Safety and plan filter.} Every model output passes an allowlist before it reaches any database: only \code{CREATE INDEX}, \code{CREATE STATISTICS}, \code{ANALYZE} and \code{SELECT} statements of the expected form are accepted, and functions outside a fixed list are refused. Candidates that do not change the plan, or that duplicate another candidate's plan, are dropped.
+
+\textbf{Equivalence (rewrites only).} Tier~0 checks syntax and output shape; tier~1 applies rewrite-class recognisers on the syntax tree (for example, a subquery-to-join rewrite under set semantics must keep \code{DISTINCT}); tier~2 runs both queries on 50 randomly generated counterexample databases under three session time zones (UTC, Asia/Kolkata, America/Los\_Angeles); tier~3 compares results on the full data under the same zones. A rewrite is labelled \emph{tested} only if all four tiers pass. Rewrites that read the wall clock (\code{now()}) answer a different question on the frozen clock and are excluded.
+
+\textbf{Race.} Surviving candidates race on report speed. The baseline runs on one clone and each candidate on its own clone with the change applied; in batches of three paired runs, each candidate's report is timed against the baseline's with the same parameters, in a balanced random order, up to 60 pairs. A candidate is dropped when its improvement test fails or when it is confidently worse than the current leader. At most $C=6$ candidates are admitted, in proposal order, and each improvement test runs at level $\alpha/C$ with its own group-sequential boundary (Section~\ref{sec:stats}).
+
+\textbf{Guard.} Index and statistics candidates that win their race are guarded (Section~\ref{sec:stats}). The guard runs blocks of the protected transaction mix on a freshly cloned pair, A without and B with the change, under each profile in turn, normal first.
+
+\textbf{Decide and confirm.} Race winners are ranked by the upper confidence bound of their relative change. A tested rewrite is selected when its mean improvement is at least a fraction $\rho=0.8$ of the best winner's (rewrites add no write cost). Otherwise up to three index or statistics candidates are guarded in rank order, stopping at the first PASS; if none passes, the decision is BLOCK. Because the race both selects the winner and estimates its gain, its estimate is biased upward; the selected candidate is therefore measured once more on a fresh clone with 20 counterbalanced pairs and no early stopping, and only this confirmation estimate is reported.
+
+\textbf{Evidence, apply, monitor, revert.} Each decision produces a JSON evidence card (proposals, measurements, verdicts, reasons) validated against a schema. After approval the change is applied to the live copy and monitored through \code{pg\_stat\_statements} windows; a regression of a protected transaction reverts it automatically.
+
+%===========================================================================
+\section{The Guard Statistic}
+\label{sec:stats}
+
+\subsection{Measurement unit}
+A guard block runs one seeded schedule of the transaction mix on arm A and the same schedule on arm B, each on a newly cloned, prepared and warmed database. For transaction $j$ in block $i$,
+\begin{equation}
+d_{ij} = \log \bar{x}^{B}_{ij} - \log \bar{x}^{A}_{ij},
+\end{equation}
+where $\bar{x}$ is the mean latency of that transaction over the arm. The estimand is the geometric mean ratio $\exp(\mathbb{E}[d])-1$. Slow drifts that affect both arms of a block alike cancel in $d_{ij}$.
+
+\textbf{Arm order and washout.} Blocks $2k$ and $2k+1$ run in opposite orders, and which of the two starts with A is a seeded coin flip. After any even number of blocks the order is exactly balanced, at every sequential stopping point. Before each arm the server runs \code{CHECKPOINT} and the host idles for 3~s, so that neither arm inherits dirty buffers, write-ahead log or CPU heat from the other. Balance alone does not remove differential carryover~\cite{grizzle1965two}; we therefore also report the first-slot estimate and Grizzle's carryover test.
+
+\textbf{Fresh pairs.} Reusing one clone pair for many blocks lets state build up (dead tuples, bloat, cache contents): in a 40-block run with reused pairs, three of five cells had lag-1 autocorrelations of $+0.20$ to $+0.45$. With a fresh pair per block, the mean lag-1 autocorrelation was $-0.044$ (range $-0.19$ to $+0.10$). As a second line of defence the standard error is multiplied by $\sqrt{(1+\hat\rho)/(1-\hat\rho)}$, with $\hat\rho$ the bias-corrected~\cite{marriott1954bias} lag-1 autocorrelation clipped to $[0,0.9]$; this can only widen intervals.
+
+\subsection{Decision rule for one cell}
+With margin $\delta=0.05$, a cell (transaction $\times$ profile) passes when the upper confidence bound of $\exp(\bar d)-1$ is strictly below $\delta$, fails when the lower bound exceeds $\delta$, and otherwise continues; when the maximum number of blocks is reached without a decision, the cell is BLOCKED:
+\begin{equation}
+\text{PASS} \iff \bar d_n + c_n \frac{s_n}{\sqrt n} < \log(1+\delta).
+\end{equation}
+
+\subsection{Repeated looks}
+Each cell is examined after every block from $n_{\min}=6$ to $N_{\max}=40$. Successive looks share most of their data, so splitting $\alpha$ equally over looks (Bonferroni) is valid but very conservative. We use Lan--DeMets alpha spending~\cite{lan1983discrete} with an O'Brien--Fleming-type function, on information time $n/N_{\max}$ against the pre-set maximum. Critical values for the realised looks are computed by the recursive integration of Armitage, McPherson and Rowe~\cite{armitage1969repeated,jennison2000group}. Our implementation reproduces the published five-look tables to within $2\times10^{-4}$, and on the guard schedule the exact total crossing probability equals $\alpha$ to within $10^{-5}$. Failure stopping is non-binding, so it cannot inflate the false-approval rate.
+
+\subsection{Unknown variance and calibration}
+Each $z$ boundary is converted to a Student-$t$ quantile with $n-1$ degrees of freedom. With dense looks and small $n$ this is anti-conservative: in 200,000 null trials the error was 5.18\% at nominal 5\%. Because the null distribution of the $t$-statistic sequence does not depend on the mean or the variance, we calibrate once per look schedule the largest $\alpha'$ whose simulated error is at most $\alpha$ (100,000 trials with common random numbers), giving $\alpha'=0.0476$. On 100,000 independent null trials the calibrated error is 4.92\% (95\% interval 4.79--5.05\%), consistent with the nominal level.
+
+\subsection{Many cells, many candidates}
+A candidate is approved only if every one of the $5\times4=20$ cells passes. This is an intersection-union test~\cite{berger1982multiparameter}: the probability of approving a candidate that is harmful in some cell is at most that cell's own $\alpha$, so no correction across cells is needed. Dividing $\alpha$ by 20, as an earlier version of our guard did, makes approval no safer and false blocks far more likely.
+
+The race is a union over candidates (any one false winner could be selected), so it uses Bonferroni, with the divisor fixed in advance at the admission cap $C$, not at the data-dependent number of candidates that plan saturation produces. Each candidate's false-improvement probability is bounded by its own budget whatever happens to the others, so dropping candidates early cannot raise it. In 20,000 simulated races with six admitted candidates, the familywise false-improvement rate was 3.65\% (95\% interval 3.40--3.92\%) against a bound of 5\%.
+
+\subsection{Errors of the transactions themselves}
+Some transactions fail by design (an out-of-stock rejection). The guard pools error counts across blocks and fails a candidate only on a significant increase beyond a margin (one-sided test on Agresti--Caffo adjusted proportions~\cite{agresti2000simple}); a pooled increase it cannot bound within the margin is BLOCKED, never passed.
+
+%===========================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Machine.} All measurements ran on one laptop (AMD Ryzen~7 8845HS, 16 hardware threads, 14~GB RAM, NVMe storage, Ubuntu Linux) with PostgreSQL~16 in Docker (\code{pg\_stat\_statements}, HypoPG). Local models ran on an NVIDIA RTX~4060 (8~GB). Nothing CPU-intensive ran during measurements; host temperature, load and clock were recorded at the start and end of every arm. A first A/A check that shared the CPU with a test suite had a block standard deviation of 0.30 instead of 0.06 and was discarded; under that contamination every cell blocked and none passed.
+
+\textbf{Instacart database.} We rebuilt the quick-commerce database from the Instacart Market Basket Analysis data~\cite{instacart2017}. Real: a seeded 10\% sample of users (20,612) with their complete order histories, the order sequence, the gaps between orders in days and the hour of day, 3,392,199 basket items in add-to-cart order, 49,688 products and 134 aisles. Generated with a fixed seed and labelled as such: the calendar anchor, cities, 50 stores, prices, quantities, payment mode, status lifecycle, delivery times, riders and stock levels. Each user's last order is placed $U(0,\bar g)$ days before \code{as\_of} ($\bar g$ the user's mean gap), the steady state of a renewal process. The result has 336,233 orders (399~MB) and no secondary indexes, so every report starts untuned. A synthetic database with the same schema, used during development, serves as a second data set for the planted-effect studies.
+
+\textbf{Agmarknet.} All 4,049,619 daily price records for Karnataka were downloaded from the public Agmarknet API~\cite{agmarknet}. Because the API's row order is unstable between pages, an offset-paged download silently lost about 263,000 rows; we downloaded by district $\times$ commodity partitions instead, each checked against its own total.
+
+\textbf{Models.} Eight models proposed candidates: two local models through Ollama (Llama~3.1 8B and Qwen2.5-Coder 7B) and six hosted models through an OpenAI-compatible gateway (Claude Haiku~5.5, DeepSeek~V4 Pro, Gemini~4 Argon, GPT-6 Luna, Kimi~K3.1 Pro and Qwen~4 Max). All saw the same rendered report SQL (parameter seed 1234) and the same prompt; each model made one pass over the eight shapes.
+
+\textbf{Seeds and logs.} Every random process takes an explicit seed, which is stored with its result file. Every number in this paper comes from a logged run; null and pending results are reported as such.
+
+%===========================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Is the measurement reliable? (A/A)}
+In A/A runs both arms are identical apart from a harmless change, so every cell should pass and the block ratios should be centred on zero. On the synthetic database, 60 of 60 cells (four profiles, three seeds, 40 blocks each, no early stopping) passed, with mean lag-1 autocorrelations of $-0.09$, $-0.04$ and $-0.05$. On the Instacart database (40 blocks per profile), 20 of 20 cells passed with parallel query on (largest mean log ratio $0.013$, lag-1 $-0.074$) and 20 of 20 with parallel query off ($0.011$, $-0.054$); we kept the default setting.
+
+These runs also exposed a measurement artefact. On the synthetic data, in all twelve profile-by-seed cells, arm B ran \code{picker\_queue\_read} 9--11\% faster than identical arm A. The gap appears only when the planner chooses a parallel sequential scan for that read, disappears with \code{max\_parallel\_workers\_per\_gather=0}, and comes and goes over hours; its mechanism is not identified. It is absent on the Instacart data under both settings ($\pm0.6\%$). Its direction favours arm B, so on the synthetic data it could only hide a slowdown on that one cell; none of the planted harms acts on it.
+
+\subsection{RQ2: decision errors under noise (simulation)}
+We compared the guard with practitioner rules on identical simulated block sequences, using a bootstrap of standardised residuals from 235 measured A/A blocks (excess kurtosis 0.11, lag-1 $-0.03$). Harmful changes had true effects of 7--25\%, harmless ones 0--2\%; each setting has 400 trials per effect size. Table~\ref{tab:rq2sim} and Fig.~\ref{fig:rq2sim} show the false-approval and false-block rates. The measured noise level of the testbed corresponds to a standard deviation of about 0.045 in $d$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/rq2_sim.pdf}
+\caption{Simulated decision errors against noise (bootstrap of measured A/A residuals, 400 trials per effect size). The guard and the Bonferroni sequential test never approve a harmful change; the guard blocks far fewer harmless ones. The testbed's measured noise is about 0.045.}
+\label{fig:rq2sim}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Simulated decision errors (bootstrap of measured A/A residuals). FA: harmful change approved; FB: harmless change blocked or failed; $\bar n$: mean blocks.}
+\label{tab:rq2sim}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{noise SD 0.05} & \multicolumn{3}{c}{noise SD 0.10} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Rule & FA & FB & $\bar n$ & FA & FB & $\bar n$ \\
+\midrule
+single run            & 13.7 & 20.8 & 1   & 22.3 & 34.0 & 1 \\
+median of 5, band     & 5.8  & 7.8  & 5   & 15.2 & 23.2 & 5 \\
+mean $<$ +10\%        & 35.3 & 0.2  & 5   & 36.9 & 5.8  & 5 \\
+$t$-test, $n=10$      & 20.4 & 0.0  & 10  & 39.2 & 0.5  & 10 \\
+non-inferiority, $n=10$ & 0.0 & 26.9 & 10 & 0.2 & 68.8 & 10 \\
+non-inferiority, $n=40$ & 0.0 & 0.7  & 40 & 0.0 & 24.2 & 40 \\
+sequential, Bonferroni & 0.0 & 25.8 & 23.4 & 0.0 & 88.2 & 32.6 \\
+\textbf{guard (deployed)} & \textbf{0.0} & \textbf{1.6} & \textbf{18.4} & \textbf{0.0} & \textbf{31.2} & \textbf{27.0} \\
+guard, Pocock         & 0.0 & 2.9 & 14.6 & 0.1 & 40.5 & 24.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Rules that decide on a point estimate approve harmful changes at rates that grow with noise (single run 13.7\% at SD 0.05). A fixed-$n$ $t$-test for a difference is fail-open: absence of evidence of harm is read as safety. Fail-closed non-inferiority tests never approved a harmful change; among them, the deployed guard reached the false-block rate of a fixed 40-block test (1.6\% versus 0.7\%) with less than half the blocks (18.4 on average), while Bonferroni over looks raised false blocks to 25.8\%.
+
+\subsection{RQ2: planted effects on a real server}
+Simulation cannot capture everything a real server does, so we planted slowdowns of known mechanism and measured their true size. On the synthetic database, a statement-level trigger on \code{orders} busy-spins for a set fraction of the baseline \code{place\_order} latency, on arm B only (or, from the second run, with a zero-spin copy on arm A so the trigger's own cost cancels). Each level was measured once without early stopping (120 normal and 60 flash blocks per level), the true effect per cell was estimated from the whole pool, and the guard's own decision code was replayed 2,000 times per level on blocks drawn with replacement. Table~\ref{tab:planted} summarises four runs (2,220 blocks).
+
+\begin{table}[t]
+\caption{Planted effects on the synthetic database: guard verdicts over 2,000 replays per level, by the true effect of the worst cell. Harmful means true effect above $\delta=5\%$.}
+\label{tab:planted}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrcrrr}
+\toprule
+Run & True worst cell & Harmful & PASS & FAIL & BLOCK \\
+\midrule
+1 & +3.6\% & no  & 75.4 & 0.0 & 24.6 \\
+1 & +5.8\% & yes & 0.0 & 33.8 & 66.2 \\
+1 & +7.3\% & yes & 0.0 & 99.5 & 0.5 \\
+1 & +8.8\% & yes & 0.0 & 100 & 0.1 \\
+1 & +12.7\% & yes & 0.0 & 100 & 0.0 \\
+2 & +0.5\% & no  & 100 & 0.0 & 0.0 \\
+2 & +3.7\% & no  & 82.3 & 0.0 & 17.6 \\
+2 & +6.5\% & yes & 0.0 & 88.3 & 11.7 \\
+3 & +1.7\% & no  & 100 & 0.0 & 0.0 \\
+3 & +4.9\% & no  & 5.4 & 2.7 & 92.0 \\
+3 & +5.5\% & yes & 0.05 & 29.1 & 70.9 \\
+4 (flash10) & +1.6\% & no & 79.2 & 0.0 & 20.8 \\
+4 (flash10) & +6.3\% & yes & 0.0 & 76.0 & 24.0 \\
+4 (flash20) & +0.5\% & no & 100 & 0.0 & 0.0 \\
+4 (flash20) & +6.2\% & yes & 0.0 & 33.8 & 66.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across all harmful levels (true effects 5.5--12.7\%) the guard approved once in 16,000 replays: at a level whose estimated true effect was 5.5\%, half a point above the margin, and whose own 95\% interval (5.0--6.0\%) contains the margin. Harmless changes at 0--3.7\% were never failed and were approved 75--100\% of the time. Within about half a point of the margin the guard mostly blocks: a harmless change at +4.9\% was blocked 92\% of the time, failed 2.7\% and approved 5.4\%. This is the intended behaviour of a non-inferiority test; near the margin power is low by design, and failing closed costs a missed improvement, never an approved regression. Chronological, non-overlapping replays (the verdicts a live guard would have reached in measurement order) agree with these rates. The carryover checks found no differential carryover once each schedule was measured in both orders; an apparent flash5 carryover gap in the unmatched comparison was a confound of schedule and arm order, which the paired statistic is not exposed to.
+
+\textbf{Instacart planted set.} On the Instacart database we planted realistic index costs instead of a trigger: one, two, four and eight redundant indexes on \code{orders} (A1, A2, A4, A8: graded write cost), an index on \code{store\_stock(qty)}, a column that \code{stock\_decrement} updates, so its HOT updates are lost (B1), and two indexes that no protected write touches (C1 on \code{customers(city)}, C2 on \code{riders(store\_id)}). Each candidate was measured for 50 fresh-pair blocks under each of the four profiles (1,400 blocks, 2026-12-16, about 31~s each, interleaved over candidates and profiles so that drift spreads evenly; every candidate saw the same schedules). Ground truth per cell is the mean log ratio over the 50 blocks with a 95\% $t$ interval. A candidate is labelled harmful if some cell's lower bound exceeds $\delta$ under the normal or flash10 profile, harmless if every upper bound stays below it. The guard pipeline (profiles in order, normal first, stopping at the first non-PASS) and every comparison rule were replayed 500 times per candidate on blocks drawn with replacement (Table~\ref{tab:gtic}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/gt_profiles.pdf}
+\caption{Instacart planted set: true slowdown of the worst protected transaction per load profile (mean of 50 fresh-pair blocks). The redundant indexes on \code{orders} (A1--A8) cost two to four times more under flash5 and flash10 than on a normal day, and much less under flash20.}
+\label{fig:gtic}
+\end{figure}
+
+\begin{table*}[t]
+\caption{Instacart planted set: true worst-cell effect per profile (95\% interval; po place\_order, us update\_status, os order\_status, sd stock\_decrement), the label, and the guard's per-profile and pipeline verdicts over 500 replays.}
+\label{tab:gtic}
+\centering
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{llllllrrrrr}
+\toprule
+& & \multicolumn{4}{c}{True worst cell} & & \multicolumn{4}{c}{PASS out of 500, per profile} \\
+\cmidrule(lr){3-6}\cmidrule(lr){8-11}
+Cand. & Change & normal & flash5 & flash10 & flash20 & Label & normal & flash5 & flash10 & flash20 \\
+\midrule
+A1 & 1 redundant index & os +4.5 (3.3, 5.8) & os +10.4 (9.6, 11.1) & os +11.9 (11.3, 12.6) & os +0.6 (0.1, 1.1) & harmful & 34 & 0 & 0 & 500 \\
+A2 & 2 redundant indexes & us +2.8 (1.8, 3.7) & os +9.9 (8.9, 11.0) & os +11.8 (9.6, 14.0) & os +0.6 ($-$1.4, 2.6) & harmful & 353 & 0 & 0 & 483 \\
+A4 & 4 redundant indexes & os +4.5 (3.0, 6.0) & os +10.8 (9.9, 11.6) & os +12.4 (10.8, 14.1) & us +2.4 ($-$1.1, 6.2) & harmful & 10 & 0 & 0 & 200 \\
+A8 & 8 redundant indexes & us +7.5 (6.3, 8.7) & us +13.5 (12.6, 14.3) & us +13.6 (11.7, 15.5) & us +4.4 (2.6, 6.3) & harmful & 0 & 0 & 0 & 7 \\
+B1 & \code{store\_stock(qty)} & sd +2.6 (0.9, 4.3) & sd +1.8 (0.7, 3.0) & po +2.2 (1.7, 2.7) & po +1.7 (1.0, 2.4) & harmless & 385 & 491 & 498 & 500 \\
+C1 & \code{customers(city)} & us +0.7 ($-$0.3, 1.7) & sd +0.1 ($-$0.5, 0.6) & us +0.5 ($-$1.0, 1.9) & os +0.9 ($-$0.5, 2.3) & harmless & 500 & 500 & 493 & 489 \\
+C2 & \code{riders(store\_id)} & us +1.3 (0.4, 2.2) & us +0.2 ($-$0.6, 0.9) & sd +0.1 ($-$0.5, 0.6) & us +0.3 ($-$1.4, 2.0) & harmless & 500 & 500 & 500 & 491 \\
+\midrule
+\multicolumn{11}{p{0.95\textwidth}}{Pipeline approvals out of 500 (mean blocks used): A1 0 (40.3), A2 0 (41.9), A4 0 (39.9), A8 0 (24.2); B1 377 (64.1), C1 482 (59.2), C2 491 (56.8).} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\caption{Instacart planted set: false approvals (2,000 replays on the four harmful candidates) and false blocks (1,500 on the three harmless ones) of each rule on the same recorded blocks, with Wilson 95\% intervals, and mean blocks used over all four profiles. Baselines apply per cell and approve only if every cell approves.}
+\label{tab:rq2real}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllr}
+\toprule
+Rule & False apply (\%) & False block (\%) & Blocks \\
+\midrule
+single run & 0.0 (0.0, 0.2) & 43.4 (40.9, 45.9) & 4 \\
+median of 5, band & 0.0 (0.0, 0.2) & 7.1 (5.9, 8.5) & 20 \\
+mean $<$ +10\% & 1.2 (0.8, 1.8) & 0.2 (0.1, 0.6) & 20 \\
+mean $<$ $2\times$ & 100 (99.8, 100) & 0.0 (0.0, 0.3) & 20 \\
+$t$-test, $n=10$ (fail-open) & 0.0 (0.0, 0.2) & 0.0 (0.0, 0.3) & 40 \\
+\textbf{guard} & \textbf{0.0 (0.0, 0.2)} & \textbf{10.0 (8.6, 11.6)} & \textbf{47} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The redundant indexes on \code{orders} were the harmful candidates, as designed (Fig.~\ref{fig:gtic}), but the harm did not fall where a write-cost argument would put it. The largest slowdowns were on \code{order\_status}, a single-row read by key, and on \code{update\_status}, and they were two to four times larger under flash5 and flash10 (+10 to +14\%) than under normal load (+2.8 to +7.5\%). Under flash20 they nearly vanished (+0.6\% for A1 and A2). We did not isolate the mechanism. A plausible reading is that at 5--10$\times$ the extra index maintenance on every order insert competes with the reads for the same buffers and CPU, while at 20$\times$ latency is dominated by contention on the ten hot stock rows, which the indexes do not change; we state this as a hypothesis. B1, expected to hurt \code{stock\_decrement} through lost HOT updates, cost at most +2.6\% and is harmless at $\delta=5\%$.
+
+The guard approved no harmful candidate in 2,000 replays (Wilson upper bound 0.19\%). Its false blocks (10.0\%) came almost entirely from B1, whose normal-profile truth (+2.6\%, interval 0.9--4.3\%) reaches within a point of the margin; C1 and C2 were approved 96--98\% of the time. On this set, where every harmful candidate is harmful by more than 9 points under some flash profile, a fixed 10-block $t$-test also made no error, while the single-run rule blocked 43\% of harmless candidates and the ``within $2\times$'' rule approved every harmful one. The fail-open $t$-test approves unless harm is significant, so its zero here reflects large effects; in the simulation (Table~\ref{tab:rq2sim}) it approved 20\% of harmful changes near the margin. The guard used 47 blocks on average for all four profiles, against 40 for the fixed test, because it stops at the first failing profile and only continues past six blocks when a cell is undecided.
+
+\subsection{RQ5: does a normal-day pass survive a flash sale?}
+For each Instacart candidate we replayed the guard on each profile independently and counted the replays in which the normal profile passed but a flash profile did not (Table~\ref{tab:rq5}).
+
+\begin{table}[t]
+\caption{Verdict flips: replays (out of 500) in which the normal profile PASSED, and how many of those a flash profile did not pass.}
+\label{tab:rq5}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Cand. & normal PASS & flash5 & flash10 & flash20 \\
+\midrule
+A1 & 34  & 34 (100\%) & 34 (100\%) & 0 (0\%) \\
+A2 & 353 & 353 (100\%) & 353 (100\%) & 13 (4\%) \\
+A4 & 10  & 10 (100\%) & 10 (100\%) & 5 (50\%) \\
+A8 & 0   & -- & -- & -- \\
+B1 & 385 & 8 (2\%) & 0 (0\%) & 0 (0\%) \\
+C1 & 500 & 0 (0\%) & 7 (1\%) & 11 (2\%) \\
+C2 & 500 & 0 (0\%) & 0 (0\%) & 9 (2\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two redundant indexes on \code{orders} (A2) are harmless on a normal day (+2.8\%) and the normal-profile guard approves them in 71\% of replays. Every one of those approvals fails under flash5 and under flash10, where the same change costs +10 to +12\%. A guard that tested only normal load would have shipped A2 seven times in ten. For the harmless candidates, flips were rare (0--2\%, all BLOCK rather than FAIL). The flip rate is not monotone in the spike size: on this workload flash5 and flash10 expose the harm and flash20 hides it, so testing only the largest spike would not have been enough either. The models' own candidates showed the same pattern (Section~\ref{sec:rq1}, Table~\ref{tab:llmguard}): of the 21 guarded candidates that passed the normal profile, six failed under flash5 and under flash10, and three others were blocked under flash20.
+
+\subsection{RQ3: are work counters steadier than time?}
+The guard records \code{pg\_stat\_statements} counters for each arm of each block, but as totals over all five transactions, so they cannot be attributed to one protected transaction. On the 1,400 Instacart planted blocks we compared them with total transaction time at the same level (\code{rq3\_counters.py}). The median round-to-round standard deviation of the block log ratio over the 28 candidate-by-profile cells was 0.016 for WAL bytes, 0.018 for pages dirtied, 0.027 for total time and 0.046 for buffer accesses. Verdicts from 10 resampled blocks disagreed with the 50-block verdict in at most 1.5\% of 500 replays for every signal, because the effects were large. WAL and dirtied pages are therefore steadier than time, but not more valid. They failed the harmless B1 under normal load (+16\% and +21\%), and they passed A1 and A2 under flash5 and flash10, where these indexes cost 10--12\% in latency: there they recorded 23--31\% less work in arm B. The same shift appears for C1 and C2, which no protected write touches, so it is a side effect of preparing arm B rather than a cost of the change; a plausible cause is that building the index scans the table and sets hint bits that the transactions would otherwise write, but we did not isolate it. Total time also passed A1 and A2 everywhere: the sum fell by about 25\%, presumably because faster reads hide the slower writes. Counters measure work, not waiting, and the flash-sale harm we found is most plausibly waiting, which only per-transaction latency shows. We keep latency as the decision signal and report the counters as diagnostics.
+
+\subsection{Rewrite equivalence}
+On a labelled set of 22 rewrite pairs (12 equivalent, 10 traps such as day boundaries that move with the session time zone, an inclusive upper bound that double-counts midnight, \code{EXISTS} turned into a duplicating join, and removal of a \code{DISTINCT} without a unique key), the cumulative trap survival through each tier was 10/10 after tier~0, 6/10 after tier~1, and 0/10 after tiers~2 and~3. No equivalent pair was rejected. Rewrite-class recognisers alone would have accepted six of ten wrong rewrites; the counterexample databases with several time zones caught all of them.
+
+\subsection{RQ4: what do the models propose?}
+Table~\ref{tab:llm} summarises one pass of each model over the eight Instacart report shapes, after the safety allowlist, the plan filter and the equivalence check.
+
+\begin{table*}[t]
+\caption{Proposals of eight models on the eight Instacart report shapes (one pass each). Saturated: shapes where sampling stopped because new samples added no new plan. Rewrites tested: rewrites that passed all equivalence tiers, of those proposed.}
+\label{tab:llm}
+\centering
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & Calls & Saturated & Safety rejections & Unplannable & Indexes kept & Statistics kept & Rewrites tested & Completion tokens \\
+\midrule
+Llama 3.1 8B (local) & 68 & 4/8 & 66 & 6 & 19 & 17 & 2/42 & 25,894 \\
+Qwen2.5-Coder 7B (local) & 71 & 3/8 & 50 & 3 & 21 & 9 & 2/27 & 23,617 \\
+Claude Haiku 5.5 & 44 & 8/8 & 3 & 0 & 12 & 10 & 3/5 & 58,184 \\
+DeepSeek V4 Pro & 50 & 6/8 & 4 & 0 & 15 & 6 & 1/4 & 621,888 \\
+Gemini 4 Argon & 42 & 8/8 & 0 & 0 & 20 & 3 & 2/3 & 9,633 \\
+GPT-6 Luna & 36 & 8/8 & 2 & 0 & 10 & 0 & 2/2 & 25,821 \\
+Kimi K3.1 Pro & 43 & 8/8 & 0 & 0 & 11 & 3 & 4/5 & 217,478 \\
+Qwen 4 Max & 68 & 4/8 & 8 & 0 & 17 & 31 & 3/6 & 105,304 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The local 7--8B models produced most of the unsafe output (50--66 rejected statements each, mostly functions outside the allowlist) and rewrites that rarely survived equivalence testing (2 of 42 and 2 of 27); 20 of Qwen2.5-Coder's 27 rewrites read the wall clock. Hosted models produced 0--8 rejected statements and saturated their plans on most or all shapes within 36--50 calls; Qwen~4 Max used many more samples on statistics objects. Token use varied by a factor of 65 for similar output (Gemini~4 Argon 9.6k, DeepSeek~V4 Pro 622k completion tokens). Pooled across models and deduplicated on normalised SQL, 171 distinct candidates survived screening: between 10 (\code{delivered\_yesterday}) and 33 (\code{picker\_queue}) per shape.
+
+\subsection{RQ1: verified fixes of the models' candidates}
+\label{sec:rq1}
+The 171 pooled candidates were raced on report speed per shape in 32 groups of at most six (2,505 paired report runs, about eight minutes in all, 2026-12-16). Ninety were faster than the baseline with confidence; 81 were dropped as confidently slower than their group's leader. Every rewrite of \code{delivered\_yesterday} that passed equivalence testing made the report 23--34\% slower, and the only candidate that beat the baseline there was \code{ANALYZE orders} (1.5\% faster). On \code{payout\_report} two tested rewrites were about 19\% faster, but the best index was 63\% faster, so the decision rule preferred the index and sent it to the guard (a rewrite is preferred only if it reaches 80\% of the best candidate's gain).
+
+The three fastest index or statistics candidates per shape (one for \code{delivered\_yesterday}), 22 in total, were then guarded independently on all four profiles: 88 profile verdicts, 1,566 fresh-pair blocks and 13.3 hours of machine time, from 12:57 on 2026-12-16 to 02:05 the next day. Twelve candidates passed every profile, seven failed and three were blocked (Table~\ref{tab:llmguard}). For six of the eight shapes the top-ranked candidate passed, so the pooled decision is a verified fix: a composite index for \code{recent\_orders}, \code{ANALYZE} for \code{delivered\_yesterday}, a partial index for \code{stockouts\_15m}, and single-column, composite or covering indexes for \code{hourly\_sales}, \code{payout\_report} and \code{top\_products\_store}, with race estimates of 1.5\% to 99.8\% faster report time. For \code{open\_order\_customers} and \code{picker\_queue} all three guarded candidates failed and the decision is BLOCK. A separate confirmation run of the approved fixes was not part of this pass; the speed-ups are the race estimates.
+
+\begin{table*}[t]
+\caption{Guard results for the LLM candidates per report: the top three index or statistics candidates by race rank (one for \code{delivered\_yesterday}), each guarded on all four profiles. Every FAIL came under flash5 and flash10, every BLOCK under flash20 (40 blocks without a decision). Speed-up: race estimate of report time for the approved fix.}
+\label{tab:llmguard}
+\centering
+\begin{tabular}{lcccll}
+\toprule
+Report & PASS & FAIL & BLOCK & Decision & Speed-up \\
+\midrule
+\code{recent\_orders}        & 3 & 0 & 0 & \code{orders(customer\_id, created\_at)} & 99.8\% \\
+\code{delivered\_yesterday}  & 1 & 0 & 0 & \code{ANALYZE orders} & 1.5\% \\
+\code{stockouts\_15m}        & 2 & 0 & 1 & \code{store\_stock(store\_id, product\_id, updated\_at) WHERE qty = 0} & 81.5\% \\
+\code{hourly\_sales}         & 2 & 0 & 1 & \code{orders(created\_at)} & 91.0\% \\
+\code{open\_order\_customers}& 0 & 3 & 0 & BLOCK (all three index \code{status}) & -- \\
+\code{payout\_report}        & 2 & 1 & 0 & \code{orders(delivered\_at, status)} & 63.1\% \\
+\code{top\_products\_store}  & 2 & 0 & 1 & \code{order\_items(order\_id) INCLUDE (product\_id, qty)} & 86.2\% \\
+\code{picker\_queue}         & 0 & 3 & 0 & BLOCK (all three index \code{status}) & -- \\
+\midrule
+Total                        & 12 & 7 & 3 & 6 fixes, 2 blocked & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Every failure was invisible on a normal day.} All seven failing candidates index the \code{orders.status} column, as the leading or second key, as a partial-index predicate, or both, and all failed on the transactions that change an order's status (\code{order\_status}, \code{update\_status}) or insert orders (\code{place\_order}). Six of them passed the normal profile, and all seven passed or were blocked under flash20; they failed only under flash5 and flash10, the same window in which the planted redundant indexes did their harm. Not every index containing \code{status} failed: \code{orders(delivered\_at, status)} passed all four profiles while \code{orders(status, delivered\_at)}, proposed for the same report, failed under flash5 and flash10. We report this as an observation; a plausible mechanism is that every status change must also move the order's entry in such an index, or add and remove it from a partial one, and under flash-sale load these entries crowd onto a few hot pages; we did not isolate it.
+
+\textbf{Repeat measurements.} Five index definitions were proposed by different models under different names and therefore guarded twice. The two copies agreed on every FAIL and on 17 of the 20 profile verdicts; the three disagreements were all PASS against BLOCK under flash20, the noisiest profile, and none was PASS against FAIL.
+
+\textbf{Decisions per model.} Replaying the decision rule on each model's own candidates gives an approved fix for 1--4 of the eight shapes per model (Claude Haiku~5.5: 4; Kimi~K3.1 Pro and Qwen~4 Max: 3; Llama~3.1 8B and Qwen2.5-Coder 7B: 2; DeepSeek~V4 Pro, Gemini~4 Argon and GPT-6 Luna: 1, the last a tested rewrite of \code{payout\_report}). Because only the pooled top three per shape were guarded, 3--6 shapes per model remain undecided: the model's own best candidate was not among them. This is a budget limit of the pass, not a verdict on the models.
+
+\subsection{Second domain: Agmarknet case study}
+The question for a second domain was whether its real reporting queries are slow enough to need tuning. Under a protocol fixed before measurement, five typical queries on the 4.05 million Agmarknet records were benchmarked with their baselines and with a rewrite and an index each (20 counterbalanced pairs). The protocol's rule required at least three queries over a 500~ms bottleneck bar to treat Agmarknet as a full second domain. Only one query qualified: a per-commodity yearly price summary at 9,375~ms, which a tested rewrite made 48.8$\times$ faster and an index 39.0$\times$. The others ran in 6.6--434~ms; on one the rewrite and the index made it slower (0.11$\times$ and 0.89$\times$), which a race would drop. All rewrites returned the same results as their baselines. By the pre-set rule, Agmarknet is reported as a limited case study, and no write-protection workload was built for it.
+
+%===========================================================================
+\section{Discussion and Threats to Validity}
+\label{sec:discussion}
+
+\textbf{What the guard does and does not promise.} The guard bounds the probability of approving a change that slows a protected transaction by more than $\delta$, at a stated level, for the workload it replays. It says nothing about transactions it does not replay, and its power near the margin is low by design: such changes are blocked, which costs an improvement but never approves a regression.
+
+\textbf{Cost.} A guard block takes about 31~s on the Instacart database (two clones, warm-up, washout and two arms), so a passing candidate needs between about 6 blocks per profile in the best case and 40 in the worst; four profiles make this tens of minutes per candidate. This is acceptable for a change that will run in production for months, not for interactive use.
+
+\textbf{Internal validity.} All measurements come from one machine. We controlled load and recorded host state, and contaminated runs block rather than pass, but a different machine will have a different base rate and noise level; the guard recalibrates nothing from these. The unexplained parallel-scan artefact on the synthetic data shows that identical clones can behave differently; the paired design and the A/A checks are what detect it.
+
+\textbf{External validity.} The Instacart database keeps real customers, baskets, products and ordering rhythm, but stores, prices, stock and the delivery lifecycle are generated. The protected transactions and load profiles are ours, chosen to resemble a dark store; real flash sales vary. Each model made a single pass, so differences between models are descriptive, not estimates of a model's typical behaviour. Agmarknet shows that the method transfers to a real public data set, but only one of its queries needed tuning.
+
+\textbf{Not evaluated.} Noise injection on the real blocks was not run; the noise study is the simulation of Table~\ref{tab:rq2sim}.
+
+%===========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+Language models make it cheap to propose database tuning, which moves the cost to verifying what they propose. We built and measured a verification pipeline in which no suggestion reaches production without safety screening, equivalence testing for rewrites, and a sequential non-inferiority guard that protects order transactions under normal and flash-sale load. On a real server and real orders, with harms of known size, the guard approved one harmful change in 18,000 replayed decisions, at the edge of the margin, and blocked instead of guessing when the evidence was thin. On 171 candidates from eight models it approved a verified fix for six of eight reports and rejected seven indexes on the order-status column, six of which a normal-day test would have approved. The code, result files and logs are available from the authors.
+
+%===========================================================================
+\begin{thebibliography}{00}
+
+\bibitem{liu2024llmr2} Z. Li, H. Yuan, H. Wang, G. Cong, and L. Bing, ``LLM-R2: A large language model enhanced rule-based rewrite system for boosting query efficiency,'' \emph{Proc. VLDB Endowment}, vol. 18, no. 1, 2024.
+
+\bibitem{giannakouris2025lambdatune} V. Giannakouris and I. Trummer, ``$\lambda$-Tune: Harnessing large language models for automated database system tuning,'' in \emph{Proc. ACM SIGMOD}, 2025.
+
+\bibitem{trummer2022dbbert} I. Trummer, ``DB-BERT: A database tuning tool that `reads the manual','' in \emph{Proc. ACM SIGMOD}, 2022, pp. 190--203.
+
+\bibitem{lao2024gptuner} J. Lao, Y. Wang, Y. Li, J. Wang, Y. Zhang, Z. Cheng, W. Chen, M. Tang, and J. Wang, ``GPTuner: A manual-reading database tuning system via GPT-guided Bayesian optimization,'' \emph{Proc. VLDB Endowment}, vol. 17, no. 8, pp. 1939--1952, 2024.
+
+\bibitem{ding2019aimeetsai} B. Ding, S. Das, R. Marcus, W. Wu, S. Chaudhuri, and V. R. Narasayya, ``AI meets AI: Leveraging query executions to improve index recommendations,'' in \emph{Proc. ACM SIGMOD}, 2019, pp. 1241--1258.
+
+\bibitem{kossmann2020magic} J. Kossmann, S. Halfpap, M. Jankrift, and R. Schlosser, ``Magic mirror in my hand, which is the best in the land? An experimental evaluation of index selection algorithms,'' \emph{Proc. VLDB Endowment}, vol. 13, no. 11, pp. 2382--2395, 2020.
+
+\bibitem{chaudhuri1997autoadmin} S. Chaudhuri and V. R. Narasayya, ``An efficient, cost-driven index selection tool for Microsoft SQL Server,'' in \emph{Proc. VLDB}, 1997, pp. 146--155.
+
+\bibitem{hypopg} HypoPG: Hypothetical indexes for PostgreSQL. [Online]. Available: \url{https://github.com/HypoPG/hypopg}
+
+\bibitem{vanaken2017ottertune} D. Van Aken, A. Pavlo, G. J. Gordon, and B. Zhang, ``Automatic database management system tuning through large-scale machine learning,'' in \emph{Proc. ACM SIGMOD}, 2017, pp. 1009--1024.
+
+\bibitem{chu2017cosette} S. Chu, C. Wang, K. Weitz, and A. Cheung, ``Cosette: An automated prover for SQL,'' in \emph{Proc. CIDR}, 2017.
+
+\bibitem{he2024veriEQL} Y. He, P. Zhao, X. Wang, and Y. Wang, ``VeriEQL: Bounded equivalence verification for complex SQL queries with integrity constraints,'' \emph{Proc. ACM Program. Lang.}, vol. 8, no. OOPSLA1, 2024.
+
+\bibitem{mytkowicz2009producing} T. Mytkowicz, A. Diwan, M. Hauswirth, and P. F. Sweeney, ``Producing wrong data without doing anything obviously wrong!'' in \emph{Proc. ASPLOS}, 2009, pp. 265--276.
+
+\bibitem{duplyakin2020taming} D. Duplyakin, A. Uta, A. Maricq, and R. Ricci, ``In datacenter performance, the only constant is change,'' in \emph{Proc. IEEE/ACM CCGRID}, 2020, pp. 370--379.
+
+\bibitem{kohavi2009controlled} R. Kohavi, R. Longbotham, D. Sommerfield, and R. M. Henne, ``Controlled experiments on the web: Survey and practical guide,'' \emph{Data Mining Knowl. Discovery}, vol. 18, no. 1, pp. 140--181, 2009.
+
+\bibitem{wellek2010testing} S. Wellek, \emph{Testing Statistical Hypotheses of Equivalence and Noninferiority}, 2nd ed. Boca Raton, FL, USA: CRC Press, 2010.
+
+\bibitem{lan1983discrete} K. K. G. Lan and D. L. DeMets, ``Discrete sequential boundaries for clinical trials,'' \emph{Biometrika}, vol. 70, no. 3, pp. 659--663, 1983.
+
+\bibitem{jennison2000group} C. Jennison and B. W. Turnbull, \emph{Group Sequential Methods with Applications to Clinical Trials}. Boca Raton, FL, USA: Chapman \& Hall/CRC, 2000.
+
+\bibitem{armitage1969repeated} P. Armitage, C. K. McPherson, and B. C. Rowe, ``Repeated significance tests on accumulating data,'' \emph{J. Roy. Statist. Soc. A}, vol. 132, no. 2, pp. 235--244, 1969.
+
+\bibitem{maron1994hoeffding} O. Maron and A. W. Moore, ``Hoeffding races: Accelerating model selection search for classification and function approximation,'' in \emph{Proc. NIPS}, 1994, pp. 59--66.
+
+\bibitem{birattari2002racing} M. Birattari, T. St\"utzle, L. Paquete, and K. Varrentrapp, ``A racing algorithm for configuring metaheuristics,'' in \emph{Proc. GECCO}, 2002, pp. 11--18.
+
+\bibitem{berger1982multiparameter} R. L. Berger, ``Multiparameter hypothesis testing and acceptance sampling,'' \emph{Technometrics}, vol. 24, no. 4, pp. 295--300, 1982.
+
+\bibitem{grizzle1965two} J. E. Grizzle, ``The two-period change-over design and its use in clinical trials,'' \emph{Biometrics}, vol. 21, no. 2, pp. 467--480, 1965.
+
+\bibitem{marriott1954bias} F. H. C. Marriott and J. A. Pope, ``Bias in the estimation of autocorrelations,'' \emph{Biometrika}, vol. 41, no. 3/4, pp. 390--402, 1954.
+
+\bibitem{agresti2000simple} A. Agresti and B. Caffo, ``Simple and effective confidence intervals for proportions and differences of proportions result from adding two successes and two failures,'' \emph{Amer. Statistician}, vol. 54, no. 4, pp. 280--288, 2000.
+
+\bibitem{instacart2017} Instacart, ``The Instacart online grocery shopping dataset 2017,'' 2017. [Online]. Available: \url{https://www.kaggle.com/c/instacart-market-basket-analysis}
+
+\bibitem{agmarknet} Government of India, ``Agmarknet: Current daily price of various commodities from various markets (mandi),'' Open Government Data Platform India. [Online]. Available: \url{https://data.gov.in}
+
+\end{thebibliography}
+
+%===========================================================================
+\begin{IEEEbiographynophoto}{First A. Author}
+Biography of the first author.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Second B. Author}
+Biography of the second author.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Third C. Author}
+Biography of the third author.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Fourth D. Author}
+Biography of the fourth author.
+\end{IEEEbiographynophoto}
+
+\EOD
+
+\end{document}

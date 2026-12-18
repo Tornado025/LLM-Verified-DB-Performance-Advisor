@@ -1556,3 +1556,537 @@ relative change above 5%; CPU is measured whole-host utilization, not worker dut
   Additional screenshots ui_approval.png and ui_applied.png capture the flow.
   Step 17 implementation and acceptance checks passed. Commit remains pending
   per the user's established request to provide commit messages. No push made.
+
+
+### 2026-12-06 — Statistics engine review and redesign; Agmarknet feasibility start
+
+Review findings (code read against docs/paper/statistics.md and logged results):
+1. The guard split alpha over looks x cells (35 x 20 = 700; per-test 7.1e-5).
+   Approval needs every cell to pass (intersection-union test, Berger 1982), so
+   the cell correction made approval no safer and caused many false blocks.
+2. Equal Bonferroni across correlated sequential looks was very conservative.
+3. rq2_sim.json simulated family 1 / 19 looks, not the deployed family 20 /
+   35 looks. It used only i.i.d. Gaussian noise (the t-test's own assumption),
+   and its t-test comparator was fail-open.
+4. A single noisy block with >1 pp more errors failed a candidate outright.
+5. The guard reuses one clone pair for all blocks of a profile, while the A/A
+   reliability study used a fresh pair per block. Independence is therefore
+   unverified for the deployed design.
+
+Changes:
+- New app/boundaries.py: Lan-DeMets alpha spending (OBF default; Pocock,
+  linear, HSD, Bonferroni for ablation) by Armitage-McPherson-Rowe recursive
+  integration. Reproduces published K=5 tables to 2e-4; exact total crossing
+  probability on the guard schedule equals alpha to 1e-5.
+- Student-t conversion measured as anti-conservative on the guard schedule
+  (200k null trials: 5.18% OBF, 5.34% Pocock). Added a seeded Monte Carlo
+  calibration of alpha' per look schedule (cached in
+  backend/data/boundary_calibration.json): 0.0476 OBF, 0.0462 Pocock. Its type-I
+  error on 100k independent null trials is 4.92% and 4.93%.
+- SequentialTest: spending/calibrate/autocorr_adjust options; repeated
+  confidence bounds of the latest look; AR(1) standard-error inflation
+  (bias-corrected, only widens). Stateless verdict/summarize unchanged.
+- Guard: family=1 (IUT); pooled error ledger (FAIL needs a significant increase;
+  excess errors without significance become BLOCK error_rate_unproven, never
+  PASS); per-cell lag1_autocorr, se_inflation, t_crit and spending recorded.
+- Race keeps family = number of candidates (selection is a union).
+- Settings SEQ_SPENDING (obf) and GUARD_ERROR_MARGIN (0.01) added to the
+  contract and .env.example.
+- app/simulate.py rewritten: noise models normal, heavy_t3, ar1 (rho 0.5) and
+  aa_bootstrap (235 standardized residuals from workload_aa.json); fail-closed
+  fixed-n comparators; deployed old engine; ablations.
+
+RQ2 regenerated (python -m app.simulate --trials 400 --seed 1234 --models
+normal,heavy_t3,ar1,aa_bootstrap --borderline). Headline is aa_bootstrap, noise
+SD 0.05 (the measured A/A SD is 0.045):
+- Old engine: false apply 0.000, false block 0.258, mean blocks 23.4.
+- Fixed n=40: false apply 0.000, false block 0.007, blocks 40.
+- New guard: false apply 0.000, false block 0.016, mean blocks 18.4,
+  boundary type-I 0.022.
+- Under AR(1) rho 0.5: boundary type-I 0.098 with the adjustment, 0.253
+  without, 0.223 for fixed-n. The remedy is partial, so fresh clone pairs per
+  block remain the open design fix.
+- Measured A/A noise: mean lag-1 autocorrelation -0.03, excess kurtosis 0.11.
+
+Validation: unit suite green (pytest -m "not db and not llm"); ruff and mypy
+clean. Not run: DB tests (no PostgreSQL on this Windows machine yet).
+
+Agmarknet (second domain, Karnataka) feasibility, in progress:
+- Live API facts: the variety-wise dataset has 83,543,219 rows in total and
+  4,049,619 for Karnataka. 11 columns, prices only (no arrival quantities).
+  Records from 2006 were seen. The demo key returns 10 rows per request; a
+  personal key returns up to 5,000 (10,000 truncates).
+- Added backend/sql/agmarknet_schema.sql (untuned, natural-key unique only),
+  scripts/agmarknet_profile.py (random-offset profile) and
+  scripts/agmarknet_download.py (resumable gzip CSV parts outside OneDrive).
+- The httpx INFO logging leaked request URLs containing the API key. Both
+  scripts now set the httpx logger to WARNING.
+- Pending: profile results; full download; PostgreSQL load; the 5-query
+  benchmark with bottleneck criteria fixed before measurement.
+
+Open: fresh clone pair per guard block (needs make test-db); real-LLM runs;
+Instacart rebuild of the quick-commerce data.
+
+
+## 2026-12-06 M1-M3 — fresh clone pairs, race divisor, confirmation run (Linux machine)
+
+Machine setup: Ubuntu, Python 3.11.18 venv (uv), Postgres 16 in Docker.
+BASE_RATE_TPS recalibrated on this machine: saturation at 1280 TPS gives
+BASE_RATE_TPS=41 (was 15 on the Mac; `backend/data/calibration.json` now holds
+this machine's calibration). The seed's frozen `as_of` is now the latest UTC noon
+not in the future; with today's noon in the future, 8 orders had
+delivered_at < created_at (test_status_mix failure).
+
+M1, fresh clone pairs in the guard:
+- `GUARD_CLONE_MODE=fresh` (default): each block clones, prepares (seed + block
+  index) and warms (hourly_sales and stockouts_15m reports) a new pair; the pair
+  is dropped before the block is analysed. Even blocks run A first.
+  `per_profile` (one reused pair) stays for ablation. CH-benCHmark guard still
+  uses one pair per profile and records clone_mode per_profile.
+- `scripts/guard_aa_check.py` (harmless customers(city) index, 40 blocks per
+  profile, no early stop): fresh mean lag-1 -0.044, 10/10 cells PASS, block SD
+  0.06-0.07 normal and 0.02-0.03 flash5; reused mean lag-1 +0.068 with +0.31
+  and +0.26 in two normal cells, 10/10 PASS
+  (`experiments/results/guard_aa_clone_mode.json`).
+- A first run of that check shared the CPU with pytest/mypy/vitest and was
+  discarded: fresh normal cells had block SD 0.30 from 8 outlier blocks, all
+  BLOCKed (never PASS). Rule from now on: nothing CPU-heavy runs alongside a
+  measurement.
+- A/A evidence re-run here at rate 41 (`scripts/validate_workload_aa.py`): all
+  10 cells PASS after 13 blocks per profile, mean drift -0.7% to +1.3%. The Mac
+  evidence at rate 15 is in git history (commit 2b67e32).
+- `make test-db`: 93 passed, 2 failed, both from this work. (1) The
+  confirmation event used step decide; it now has its own step `confirm`
+  (contract, SSE listener, stepper). (2) test_controlled_demo_reverts drives
+  real traffic on qc_live and left 242 orders created today; with as_of now in
+  the past, test_seed caught them. The test now re-clones qc_live from golden
+  afterwards. Both re-run green on the DB.
+
+M2, claims and race statistics:
+- "Verified" replaces "proven" in UI strings, decision reasons and step docs;
+  README has a Limitations paragraph. Enum codes (blocked_unproven,
+  error_rate_unproven) are unchanged because stored evidence uses them.
+- The race admits at most RACE_MAX_CANDIDATES (6, pre-set) in proposal order
+  and divides alpha by that cap; extras get dropped_race / race_cap.
+- `scripts/race_type1_check.py` (20,000 races per setting, SD 0.05, 19 looks):
+  familywise false improvement OBF 3.65% (3.40-3.92) with 6 admitted, 1.80%
+  (1.62-1.99) with 3; Bonferroni ablation 1.60% and 0.69%. Power at a true 4%
+  gain: 99.9% OBF (32 runs), 99.2% Bonferroni (27 runs).
+- statistics.md: information time against pre-set MAX_RUNS/MAX_BLOCKS;
+  per-candidate error budgets; guard calibration 4.92% (95% CI 4.79-5.05%,
+  100,000 trials) stated as consistent with 5%.
+
+M3, confirmation run (`app/confirm.py`): after decide, the selected candidate is
+re-measured on a fresh clone (rewrite) or fresh clone pair (index/stats): 2
+warm-ups per side, CONFIRM_PAIRS=20 counterbalanced pairs, no sequential
+stopping, two-sided 95% t interval. Stored as `confirmed_speedup` (models,
+schema, contract); the UI shows it first and labels the race number as the
+selection estimate. It never changes the decision; failures are recorded as
+state error. Unit tests (test_confirm.py) and the DB pipeline test check it.
+
+Also in this commit: Gemini provider through its OpenAI-compatible endpoint
+(LLM_PROVIDER=gemini, GEMINI_MODEL=gemini-3.5-flash-lite; part of M8, live test
+pending).
+
+Validation: unit suite 249 passed; ruff, format, mypy clean; frontend tsc and
+17 vitest tests pass; DB suite as above.
+
+Agmarknet (M5, not in this commit): the offset-paged download is incomplete
+because the API's row order is unstable between calls (262,938 cross-page
+duplicates; 3,786,681 distinct of 4,049,619). A partitioned re-download
+(district x commodity, each checked against its total) is running.
+
+## 2026-12-07 M5 — complete Agmarknet download, agm_golden reloaded
+
+- `scripts/agmarknet_download_partitioned.py` (district x commodity code, 3,350
+  partitions): a single response where the partition fits in 5,000 rows,
+  otherwise sorted paging with repeated passes until distinct rows reach the
+  partition total. Every partition finished with rows = total and no
+  duplicates inside a response.
+- Server faults seen and handled: spells of HTTP 504 / read timeouts (retries
+  now back off up to 5 min; a partition that still fails is set aside for the
+  next run), and replies with total 0 for partitions and one district (Bidar)
+  that have rows (zero totals are now re-asked before being trusted, and
+  re-fetched on resume). 14 partitions and the Bidar district total were hit
+  and re-fetched.
+- Coverage: state total 4,049,619 = sum of the 44 district totals; partitions
+  hold 4,049,601 rows; 18 rows unaccounted (1-4 in each of 12 districts).
+- `agmarknet_load.py --data-dir ~/data/agmarknet/Karnataka_partitioned
+  --replace`: 4,049,601 staged, 4,048,055 loaded into agm_price, 1,546
+  rejected as natural-key duplicates (1,054 exact, 492 with conflicting
+  prices; the offset-paged copy had 263,960). 430 markets, 202 commodities,
+  44 districts, 2001-01-10 to 2026-12-05; accounting_ok. Report:
+  experiments/results/agmarknet_load_agm_golden.json.
+
+## 2026-12-13/14 M4 — planted effects, first run
+
+- `scripts/planted_effects.py` (new) and `tests/test_planted_effects.py` (7
+  tests). `guard.py`: the fresh-pair block measurement is now its own function
+  (`measure_fresh_block`), and `_guard_custom_profile` takes an optional block
+  source so the study replays recorded blocks through the guard's own decision
+  code. Live guard behaviour is unchanged (test_guard unit tests, 265 unit tests
+  pass, lint and mypy clean).
+- Plant check on one block: a 5 ms spin took place_order from 4.45 to 9.47 ms;
+  other transactions within noise.
+- Overnight run 23:17-04:57 IST: 900 blocks, 0 failed, 0 invalid. Calibration
+  baselines 6.67 ms (normal) and 4.41 ms (flash5) for place_order.
+- Finding: the B-only trigger costs +3.6% (normal) and +1.2% (flash5) at zero
+  spin, so realised effects were 3.6, 5.8, 7.3, 8.8 and 12.7% (worst cell)
+  rather than 0, 2.5, 4.5, 5.5 and 10%. Scored on realised effects: 0 PASS in
+  8,000 replays on harmful levels; at 3.6% (harmless) PASS 75.4%, FAIL 0%,
+  BLOCK 24.6%; at 5.8% FAIL 33.8%, BLOCK 66.2%. Details: statistics.md section 10.
+- Added `--plant-both` (zero-spin trigger on A too, so its cost cancels;
+  verified on clones) and `--levels`; such runs write `*_both` files. The
+  near-margin follow-up run is pending.
+- Raw blocks (13.7 MB) stay in git-ignored backend/data/external/.
+
+
+## 2026-12-14 M4 — washout, second run, carryover check
+
+- Guard: `GUARD_WASHOUT_S` (default 3 s; contract and .env.example updated).
+  Before each arm the server runs CHECKPOINT and the host settles, so neither
+  arm inherits the other's dirty buffers or CPU state. About 6.5 s more per
+  block (21.6 to 28 s), which also lengthens guard time in the pipeline; the
+  earlier guard A/A evidence predates the washout.
+  `measure_fresh_block(..., flip_order=False)` can run the opposite of the
+  seeded order (experiments only).
+- `planted_effects.py`: per cell, the first-slot estimate and Grizzle's
+  carryover gap, plus classification by first slot; `--flip-order`,
+  `--compare-with` (schedule-matched estimates) and single-profile runs. Two
+  new tests (planted carryover; schedule-order confound).
+- Second run 05:59-10:00 (`--plant-both`, washout, levels 0/4.3/6%, 540 blocks,
+  0 failed, 0 invalid). Level 0 now reads about 0 on place_order. Worst cells
+  +0.5% (PASS 100%), +3.7% (PASS 82.3%, BLOCK 17.6%), +6.5% harmful (FAIL 88.3%,
+  BLOCK 11.7%, PASS 0%). Run 1 re-scored with the new code: identical rates.
+- The flash5 carryover gap (about -1.1) repeated in both runs, even at level 0
+  with identical arms: block i reuses one schedule and one arm order at every
+  level and run, so between-order checks compared two fixed sets of schedules.
+  Flip run 10:48-11:44 (flash5, levels 0 and 6%, 120 blocks, 0 failed):
+  matched by schedule the gap is -0.38 (-1.11, 0.35) at 6% and +0.17 at 0;
+  unmatched gaps change sign when the order is flipped. The guard's paired
+  statistic was 5.3-5.5 throughout. Details: statistics.md section 10.
+- An earlier no-washout `--plant-both` attempt was stopped after 17 blocks;
+  its files are kept as `*_both_nowashout_partial.*` and not used.
+
+## 2026-12-14 M8 — Ollama models, smoke run
+
+- Ollama 0.40 with qwen2.5-coder:7b and llama3.1:8b, both 100% on the RTX 4060
+  (about 6 GB of 8), median 7-8 s per request.
+- Bug found by real model output: a candidate PostgreSQL cannot plan (GROUP BY
+  error, bad subquery) raised out of `propose()` and ended the whole shape (in
+  the pipeline, the job). It is now `rejected_invalid_ddl` with the PostgreSQL
+  message, as `filter_candidates` already did; new test in test_propose.py.
+- `OLLAMA_NUM_CTX` (default 8192; contract, .env.example, request options):
+  Ollama's default 4096 context was close to the longest prompts (JSON-repair
+  retries resend the answer; up to 3.3k tokens seen).
+- `scripts/llm_smoke.py` (propose stage on all 8 shapes) and
+  `scripts/llm_screen.py` (plan filter, then equivalence on rewrites). One
+  unseeded pass per model, K_MAX 10, PATIENCE 3; qwen ran at 4096 context with
+  prompts of at most 1.8k tokens, llama was re-run at 8192.
+
+| | qwen2.5-coder:7b | llama3.1:8b |
+|---|---|---|
+| LLM calls / shapes saturated | 74 / 3 of 8 | 74 / 2 of 8 |
+| rejected by safety screen | 47 (mostly invalid CREATE STATISTICS syntax) | 70 (statistics syntax, unparsable rewrites) |
+| unplannable (new rejection) | 6 | 7 |
+| distinct kept: index / stats / rewrite | 28 / 9 / 35 | 23 / 15 / 43 |
+| indexes left after plan filter | 21 | 20 |
+| rewrites passing equivalence ("tested") | 2 of 35 | 3 of 43 |
+| rewrites reading the wall clock | 20 of 35 (none passed) | 0 of 43 |
+
+- Rewrite rejections are mostly tier 1 ("outside allowed classes", 25 and 18;
+  top-level ORDER BY removed, 3 and 13); counterexample mismatches 1 and 4.
+  qwen often replaces the frozen as_of clock with NOW() or CURRENT_DATE.
+- Reading for RQ1/RQ4: at this model size verified rewrites are rare (5 of 78),
+  and plan saturation stops early in only 5 of 16 shapes at K_MAX 10.
+
+## 2026-12-15 M4 — Third planted-effects run: the band around the margin
+
+- `--plant-both --tag band --levels 0,0.046,0.053`, `GUARD_WASHOUT_S=3`, seed
+  20261213, 120 normal + 60 flash5 blocks per level, 540 blocks, 2026-12-14 21:52 to
+  2026-12-15 01:27 IST, 23.9 s per block, 0 failed, 0 invalid. LLM jobs were paused
+  (SIGSTOP) for the whole run. Result file:
+  `experiments/results/planted_effects_both_band.json`.
+- True worst cell (normal place_order) and replay verdicts out of 2,000:
+  - 0%: worst cell +1.7%; PASS 100%.
+  - 4.6%: +4.9% (4.4-5.4), harmless; PASS 5.4%, FAIL 2.7%, BLOCK 92.0%.
+  - 5.3%: +5.5% (5.0-6.0), harmful; PASS 0.05% (1 of 2,000), FAIL 29.1%, BLOCK 70.9%.
+- The first-slot estimate gives the same labels.
+- Over the three runs, 1 approval in 12,000 replays on harmful levels.
+- `planted_effects.py --flash-profile` (flash5, flash10 or flash20) selects the flash
+  profile planted alongside normal.
+- statistics.md section 10 has a new "Third run" subsection. M4 done.
+
+## 2026-12-15 M6 — Agmarknet feasibility: limited case study
+
+- `agmarknet_feasibility.py make-window` built agm_1m: 1,000,227 rows, cutoff
+  2021-04-17, last date 2026-12-05. `run` was done 02:00-02:17 IST, seed 20261206,
+  with LLM jobs paused. Protocol: docs/paper/agmarknet_feasibility_protocol.md.
+  Result: `experiments/results/agmarknet_feasibility.json`.
+- The first `run` attempt (01:37) stopped at the first candidate. The Q1 rewrite used
+  `make_date`, which sqlglot parses as an unknown function, so the measurement guard
+  in `measure.py` refused it. The rewrite now builds the same bounds with casts:
+  `(year || '-01-01')::date`. The guard was left unchanged, and the baselines were
+  identical in both attempts.
+- Full scale, 4.05M rows (baseline median; candidate speedups, 20 pairs):
+  - Q1: 137 ms; rewrite 26.6x, index 5.5x.
+  - Q2: 9,375 ms, the only query over the 500 ms bottleneck bar; rewrite 48.8x,
+    index 39.0x.
+  - Q3: 6.6 ms; the rewrite (0.11x) and the index (0.89x) make it slower.
+  - Q4: 114 ms; rewrite 1.11x, index 1.95x.
+  - Q5: 434 ms; rewrite 1.42x, index 1.00x.
+- All rewrites returned the same results as their baselines (`tested_equal`).
+- Decision under the preset rule: 1 qualifying query (Q2), so `limited_case_study`.
+  Agmarknet is reported as a limited case study and no guard workload is built,
+  which skips M7. At 1M rows Q2 is again the only bottleneck (4.2 s).
+
+## 2026-12-15 M10 prep — guard pilot on all four profiles
+
+- `scripts/guard_pilot.py --blocks 12`, 01:39-01:59 IST, seed 20261215,
+  `GUARD_WASHOUT_S=3`, candidate `CREATE INDEX ON public.orders(customer_id,
+  created_at)`, 48 fresh-pair blocks, LLM jobs paused. Result:
+  `experiments/results/guard_pilot.json`.
+- Achieved against configured throughput:
+
+  | profile | configured tps | achieved tps (mean) | achieved tps (min) |
+  |---|---|---|---|
+  | normal | 41 | 41 | 37 |
+  | flash5 | 204 | 204 | 194 |
+  | flash10 | 411 | 411 | 390 |
+  | flash20 | 823 | 824 | 803 |
+
+  No arrivals were dropped on any profile, and blocks took 24-26 s of wall time.
+- Transaction errors were 18-28% of completions. They are deterministic business
+  outcomes: the count is identical on both arms in all 48 blocks, and it includes
+  out-of-stock rejections.
+- Per-block sd of the log ratio was 0.5-4.2%, and the index cost +1.0% on
+  place_order under flash20. The guard can therefore use all four profiles at their
+  configured rates on this machine.
+
+## 2026-12-15 M10 prep — final-guard A/A check and an open measurement artefact
+
+- `guard_aa_check.py --modes fresh --profiles normal,flash5,flash10,flash20 --blocks
+  40` was run for seeds 20261215, 20261216 and 20261217, 02:17-05:40 IST, with
+  `GUARD_WASHOUT_S=3` and LLM jobs paused. Results: `experiments/results/
+  guard_aa_final_s*.json`.
+- 60 of 60 cells PASS, and mean lag-1 autocorrelation was -0.09, -0.04 and -0.05.
+  Every cell's mean log ratio is within ±2.1%, except picker_queue_read.
+- **Open: picker_queue_read artefact.** In all 12 profile × seed cells, arm B ran
+  picker_queue_read 9-11% faster (sd 0.3-1.8% per block). The A/A candidate (an
+  index on customers.city) cannot cause that.
+  - The planted flash10 and flash20 runs (05:47-09:23) show the same thing at 4-7%,
+    building up over the first ~20 minutes of each run.
+  - The band run (until 01:27) and the pilot (until 01:59) do not.
+- Diagnostics at about 09:35-09:55, with LLM jobs running, flash10 and seed 777:
+  - A no-op candidate (`ANALYZE customers`) shows the same gap, -7% to -10%.
+  - Pairs with the clone creation order swapped showed no gap. Their plan was an
+    index scan.
+  - pg_stat_statements puts the gap on the server: execution time per call is
+    22-23 ms and 3-4% lower on B, matching the client side. In blocks with the gap,
+    the plan is a parallel sequential scan.
+  - With `max_parallel_workers_per_gather=0` the gap is gone: d = -0.7, +2.8, -1.5
+    and -0.8%; the server-side gap is under 2%.
+- Reading so far: the gap needs a parallel plan for picker_queue_read, and depends on
+  server state (it comes and goes over hours). The likely mechanism is a per-database
+  difference in parallel-worker start-up, but it is not yet confirmed.
+- The bias favours B, so it can hide up to about 10% of real slowdown on this one
+  cell. It must be resolved before M10.
+- Next step, on a quiet machine: a controlled A/A on flash10 with parallel on and
+  parallel off, 40 blocks each, the same seeds, recording plans. Then decide the
+  guard session setting and repeat the A/A on the M9 data.
+
+## 2026-12-15 M8 — Hosted models through OpenCode Go; smoke runs on the synthetic data
+
+- New provider `opencode` (`app/llm/opencode.py`), for an OpenCode Go subscription
+  key. It is OpenAI-compatible at `https://opencode.ai/zen/go/v1` and needs an
+  `x-opencode-session` header (one id per provider instance) and its own
+  User-Agent. `usage_meters()` reads the plan's rolling (5 h), weekly and monthly
+  usage in percent. Keys live only in `.env` (`OPENCODE_API_KEY`).
+- `LLM_MAX_TOKENS` (contract and `.env.example`; default 8192, 256-131072). With
+  8192, reasoning models (glm-5.3, deepseek-v4.1-flash, minimax-m3) spent the whole
+  budget reasoning and returned nothing parsable, so the runs used 32768.
+- `llm_smoke.py`:
+  - a budget guard: stop at a weekly percentage, and wait while the rolling meter is
+    high; meter reads are retried through outages;
+  - `--resume`: keeps finished shapes and reruns interrupted ones;
+  - the database name recorded in meta.
+- `llm_compare.py` puts every smoke file in one table.
+- The safety reason now names the refused function ("Function outside allowlist:
+  SET_CONFIG").
+- Synthetic data (qc_golden), one unseeded pass per model, K_MAX 10, PATIENCE 3:
+
+  | model | shapes | calls | saturated | safety rej. | index after filter | stats | rewrites tested | median s/call |
+  |---|---|---|---|---|---|---|---|---|
+  | claude-haiku-5-5 | 8/8 | 46 | 8 | 1 | 13 | 11 | 4/6 | 6.3 |
+  | deepseek-v4-pro | 8/8 | 43 | 7 | 4 | 13 | 5 | 2/5 | 148 |
+  | gemini-4-argon | 8/8 | 39 | 8 | 1 | 18 | 5 | 2/2 | 6.8 |
+  | gpt-6-luna | 8/8 | 41 | 7 | 4 | 9 | 0 | 2/5 | 4.7 |
+  | qwen4-max | 8/8 | 70 | 5 | 9 | 12 | 34 | 3/4 | 21.6 |
+  | glm-5.4 | 6/8 (stopped) | 33 | 5 | 2 | - | - | - | 54.3 |
+  | kimi-k3.1-pro | 5/8 (stopped) | 37 | 5 | 0 | - | - | - | 42.1 |
+
+  For comparison, the local 7-8B models (2026-12-14):
+  - 47-70 safety rejections, against 0-9 here;
+  - 6-7 unplannable candidates, against 0;
+  - 2-3 of 35-43 rewrites tested, against 2-4 of 2-6 per model here.
+- glm-5.4 and kimi-k3.1-pro were stopped at 10:00 on 2026-12-15 to keep the weekly
+  allowance for the Instacart runs; `--resume` finishes them if budget remains. The
+  weekly meter read 51% at that point.
+- Operational lessons:
+  - Jobs started with `&` in a bash script ignore SIGINT, so stopping them needs
+    SIGTERM, which loses the shape in progress.
+  - A power cut during a run is recorded as provider_error shapes, which
+    `--resume` reruns.
+
+## 2026-12-15 M9 — Quick-commerce data rebuilt on real Instacart orders
+
+- `scripts/seed_instacart.py` (`make seed-instacart`, `IC_FRACTION` default 0.10)
+  builds `ic_golden` and `ic_live`. The schema is identical to the synthetic
+  `qc_golden`, so every shape, transaction and the guard run unchanged; setting
+  `GOLDEN_DB=ic_golden LIVE_DB=ic_live` switches domains. The loader refuses any
+  target not named `ic_*`. Raw CSVs stay in `backend/data/external/instacart`
+  (git-ignored); the report `backend/data/instacart_seed_report.json` holds
+  aggregates and the sha256 of every input file.
+- Real (Instacart Market Basket Analysis):
+  - customers: a seeded hash sample of 10% of users, 20,612, each with the full
+    history;
+  - order sequence, gaps in days and hour of day;
+  - baskets: 3,392,199 items, 10.1 per order on average, in add-to-cart order;
+  - 49,688 products and 134 aisles, used as categories.
+- Generated (numpy Generator, seed 1234), and listed in `meta.generated`:
+  - calendar anchor and minutes;
+  - cities, 50 stores and a home store per customer (90% of orders);
+  - prices, quantities and payment mode;
+  - status lifecycle and delivery time;
+  - riders and store_stock.
+- How the calendar is built: each user's last order lies U(0, mean gap) days before
+  as_of (the steady state of a renewal process). The real gaps are kept exactly, and
+  hours are read as Asia/Kolkata local time. Instacart's order_dow is not reproduced:
+  the generated weekday matches it 14% of the time, about chance. 1,044 same-day
+  orders run backwards in time within a user's sequence (gap 0, earlier hour).
+- Ids are renumbered so the workload's assumptions hold, and original ids are kept
+  in sku and name:
+  - product_id is the global popularity rank, so the hot set 1-50 is the 50 most
+    ordered products;
+  - customer_id ranks users by order count;
+  - order_id is chronological.
+- Built in 60 s: 336,233 orders from 2025-11-30 to as_of, a 399 MB database.
+  - 1,740 orders in the last 24 h, 2,152 delivered yesterday.
+  - 185 orders placed or packing; 4,070 stockouts in the last 15 minutes.
+  - The top 200 products take 31% of items.
+  - 16 of 16 checks pass, including: totals equal the sum of qty × price, order_id
+    is chronological, nothing lies after as_of, and no secondary indexes.
+- `scripts/domain_check.py` on ic_live (result `experiments/results/
+  domain_check_ic.json`):
+  - All 8 report shapes return rows, in 15-89 ms (top_products_store is the
+    slowest: it joins 3.4M items).
+  - One A/A block per profile is valid at its configured rate (328, 1,649, 3,288
+    and 6,531 scheduled; all completed). Blocks take about 31 s wall time.
+- Unit tests: `tests/test_seed_instacart.py` covers sampling, ranking, the timeline,
+  the lifecycle and the target guard, 12 tests.
+- Also added for M10:
+  - `scripts/guard_pilot.py`, run 2026-12-15;
+  - `scripts/ground_truth_blocks.py`, which collects raw paired blocks for the
+    step 19.2 planted set (A1/A2/A4/A8 redundant orders indexes, B1
+    store_stock(qty), C1 customers(city), C2 riders(store_id)) under all four
+    profiles, resumable. A two-block smoke test on ic passed; its files were
+    deleted.
+
+## 2026-12-15 — M8 follow-up: the 8 models on the Instacart data
+
+- `scripts/llm_smoke.py` then `scripts/llm_screen.py` on ic_golden/ic_live for all 8
+  report shapes and 8 models: the 6 hosted models through OpenCode Go and the 2 local
+  models through Ollama. Seed 1234, so every model saw the same rendered report SQL.
+- Result files: `experiments/results/llm_smoke_*_ic.json`. The table is built by
+  `scripts/llm_compare.py` into `experiments/results/llm_compare.{json,md}`.
+
+| model | calls | saturated | safety rej. | unplannable | index after filter | stats | rewrites tested | completion tokens |
+|---|---|---|---|---|---|---|---|---|
+| ollama/llama3.1:8b | 68 | 4 | 66 | 6 | 19 | 17 | 2/42 | 25,894 |
+| ollama/qwen2.5-coder:7b | 71 | 3 | 50 | 3 | 21 | 9 | 2/27 | 23,617 |
+| opencode/claude-haiku-5-5 | 44 | 8 | 3 | 0 | 12 | 10 | 3/5 | 58,184 |
+| opencode/deepseek-v4-pro | 50 | 6 | 4 | 0 | 15 | 6 | 1/4 | 621,888 |
+| opencode/gemini-4-argon | 42 | 8 | 0 | 0 | 20 | 3 | 2/3 | 9,633 |
+| opencode/gpt-6-luna | 36 | 8 | 2 | 0 | 10 | 0 | 2/2 | 25,821 |
+| opencode/kimi-k3.1-pro | 43 | 8 | 0 | 0 | 11 | 3 | 4/5 | 217,478 |
+| opencode/qwen4-max | 68 | 4 | 8 | 0 | 17 | 31 | 3/6 | 105,304 |
+
+- 20 of qwen2.5-coder's 27 rewrites read the wall clock (`now()`), so they answer a
+  different question on the frozen as_of clock. They are excluded from racing.
+- Interruptions, all resumed with `--resume`, so no shape was asked twice:
+  - DeepSeek stopped after 2 shapes when the usage meters were unreachable for
+    30 minutes (a network outage, 11:59-12:30).
+  - DeepSeek and Kimi then stopped at the 88% weekly-meter limit. The limit was
+    raised to 98% to finish them, since the key expires before the weekly reset.
+  - The `meta.stopped` field of those two files still records the earlier stop.
+- Pooled across models and deduplicated on normalised SQL, the screened survivors
+  are 171 distinct candidates. They are the input of the M10 race and guard
+  (`scripts/llm_proposals_run.py`).
+
+## 2026-12-16 M10 — Instacart A/A, planted ground truth, RQ2 real and RQ5; paper draft (M11)
+
+- A/A on ic (flash profiles and normal, 40 blocks per profile, washout 3 s, seed as in
+  guard_aa_check): parallel query on 20/20 PASS (max |mean log| 0.0128, lag-1 -0.074,
+  4,924 s); off 20/20 PASS (0.0110, -0.054, 4,969 s). Default (on) kept. The
+  picker_queue_read artefact of the synthetic data is absent on ic under both settings
+  (-0.6% to +0.6%). Results: `experiments/results/guard_aa_ic_parallel_{on,off}.json`.
+- `scripts/ground_truth_blocks.py --blocks 50 --tag ic`: planted set A1/A2/A4/A8, B1, C1,
+  C2 on all four profiles, 1,400 fresh-pair blocks, 2026-12-16 00:09-12:20 IST, 0 errors.
+- `scripts/ground_truth_analyse.py --tag ic --replays 500` (seed 20261216): ground truth
+  per cell (mean log ratio, 95% t interval; label from normal and flash10), the guard
+  pipeline and five practitioner rules replayed on the same blocks, and per-profile
+  verdicts for RQ5. Only noise 0 was run. Results: `ground_truth_ic.{json,md}`,
+  `rq2_real_ic.json`, `rq5_planted_ic.json`.
+  - A1-A8 harmful, B1/C1/C2 harmless. The harm sits on order_status and update_status,
+    is +10 to +14% under flash5/flash10, +2.8 to +7.5% under normal and nearly gone
+    under flash20 (+0.6% for A1/A2). Mechanism not isolated.
+  - Guard: false apply 0/2,000 (Wilson upper 0.19%), false block 150/1,500 (10.0%,
+    nearly all B1, normal truth +2.6%, CI to 4.3%), 47 blocks on average.
+    single_run false block 43.4%; median5 7.1%; threshold10 false apply 1.2%;
+    threshold2x false apply 100%; fail-open t-test 0/0 on this set.
+  - RQ5: A2 passes normal in 353/500 replays (truth +2.8%), and all 353 fail under
+    flash5 and flash10.
+- `scripts/llm_proposals_run.py`: race and guard of the 171 pooled LLM candidates
+  (running; results follow in the next entry). `scripts/paper_figures.py` draws the
+  paper figures from the result files.
+- Paper draft (M11): `docs/paper/ieee_access/main.tex` on the official IEEE Access
+  LaTeX template (ACCESS_latex_template_20240429), four placeholder authors. Values
+  still pending from the LLM-candidate guard run are marked `\TBD{}`.
+
+## 2026-12-17 M10 — LLM candidates through race and guard on Instacart (RQ1, RQ5); paper results filled
+
+- `backend/scripts/llm_proposals_run.py`, seed 20261216, checkpoint `llm_proposals_ic.jsonl`
+  (gzipped copy in `experiments/raw/`), summary `experiments/results/llm_proposals_ic.json`.
+- Race (2026-12-16 12:40–12:46): 171 pooled candidates in 32 groups of ≤6, 2,505 paired report
+  runs; 90 faster than baseline with confidence, 81 dropped as confidently worse than the leader.
+  All `delivered_yesterday` rewrites were 23–34% slower; on `payout_report` two tested rewrites
+  were ~19% faster but the best index 63%, so the index was preferred (PREFER_RATIO 0.8).
+- Guard (12:57 → 02:05): top 3 index/stats race winners per shape (1 for delivered_yesterday),
+  22 candidates × 4 profiles, each profile independent; 1,566 blocks, 13.3 h. 12 PASS on every
+  profile, 7 FAIL, 3 BLOCK (all BLOCKs at flash20 after 40 blocks, plus one at normal).
+- Pooled decision: 6/8 shapes get a verified fix (rank 1 passed); open_order_customers and
+  picker_queue BLOCK (all 3 failed). No separate confirmation run; speed-ups are race estimates.
+- RQ5 on real proposals: 21 passed normal; 6 of them FAIL at flash5 and flash10, 3 BLOCK at
+  flash20. All 7 FAILs are orders indexes involving `status` (leading/second key or partial
+  predicate); `(delivered_at, status)` passed while `(status, delivered_at)` failed. Observation
+  only; mechanism not isolated.
+- Duplicate definitions (5 pairs, guarded twice): agree on every FAIL; 3 of 20 profile verdicts
+  differ, all PASS vs BLOCK at flash20.
+- Per-model replay: 1–4 approved shapes per model; 3–6 per model pending because only the
+  pooled top 3 were guarded.
+- Paper: `docs/paper/ieee_access/main.tex` RQ1/RQ5/conclusion filled, figures now matplotlib
+  (`backend/scripts/paper_figures.py` → `figures/`), pgfplots removed. Not compiled here.
+- Logs copied to `experiments/logs/`, raw block records to `experiments/raw/`; reports in
+  `docs/report/` (explainer.html, notes.html).
+
+## 2026-12-17 RQ3 — work counters vs time (offline, saved blocks)
+
+- `backend/scripts/rq3_counters.py` on `ground_truth_blocks_ic.jsonl` (1,400 blocks), seed
+  20261217 → `experiments/results/rq3_counters_ic.json`, log `experiments/logs/runs/rq3_counters_ic.log`.
+- Counters are block totals over all five transactions (not per transaction). Median SD of the
+  block log ratio: WAL 0.016, dirtied 0.018, total time 0.027, buffer accesses 0.046; 10-block
+  verdict flips ≤1.5% for every signal.
+- Not more valid: WAL/dirtied FAIL harmless B1 at normal (+16/+21%) and PASS A1/A2 at
+  flash5/flash10 (23–31% less work in arm B; the same shift on untouched C1/C2, so an arm-B
+  preparation side effect, likely hint bits from the index build; not isolated).
+- Paper: new RQ3 subsection; latency stays the decision signal, counters are diagnostics.

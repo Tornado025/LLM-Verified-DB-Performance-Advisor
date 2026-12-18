@@ -32,6 +32,7 @@ def race(
     budget_s: float,
     progress: Callable[[dict], None] | None = None,
     rng=None,
+    order_seed: int | None = None,
 ) -> RaceResult:
     """Compare candidates in bounded paired rounds and discard clear losers."""
     del shape  # Kept in the interface for pipeline/event context compatibility.
@@ -59,16 +60,26 @@ def race(
         elif candidate.kind == "rewrite" and (candidate.equiv or {}).get("label") != "tested":
             candidate.status, candidate.reason = "rejected_equiv", "rewrite_not_tested"
             dropped[candidate.id] = "rewrite_not_tested"
+        elif len(eligible) >= settings.race_max_candidates:
+            # Admission is capped in proposal order, which does not depend on any
+            # race measurement, so the Bonferroni divisor below is fixed in advance.
+            candidate.status, candidate.reason = "dropped_race", "race_cap"
+            dropped[candidate.id] = "race_cap"
         else:
             eligible.append(candidate)
             tests[candidate.id] = SequentialTest(
                 settings.delta,
                 settings.alpha,
                 settings.looks,
-                len(candidates),
+                # Union over candidates: any one false PASS could be selected.
+                # Each admitted candidate gets alpha / RACE_MAX_CANDIDATES, a
+                # divisor set before the run, never the data-dependent number of
+                # candidates that plan saturation happened to produce.
+                settings.race_max_candidates,
                 settings.min_runs,
                 settings.max_runs,
                 mode="improvement",
+                spending=settings.seq_spending,
             )
     if not eligible:
         return RaceResult(states, dropped, time.perf_counter() - start, 0, 0)
@@ -133,13 +144,18 @@ def race(
                                     delta=settings.delta,
                                     alpha=settings.alpha,
                                     looks=settings.looks,
-                                    family=len(candidates),
+                                    family=settings.race_max_candidates,
                                     min_n=settings.min_runs,
                                     max_n=settings.max_runs,
                                     batch=settings.race_batch,
                                     mode="improvement",
                                     budget_s=remaining,
                                     rng=rng,
+                                    order_seed=(
+                                        None
+                                        if order_seed is None
+                                        else (order_seed, ids.index(candidate.id))
+                                    ),
                                     sequential_test=test,
                                     max_pairs=settings.race_batch,
                                     warmup_first=candidate.id not in warmed,

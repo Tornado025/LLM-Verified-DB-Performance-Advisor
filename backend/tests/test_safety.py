@@ -121,3 +121,11 @@ def test_exists_is_a_predicate_not_an_external_function(catalog):
         "(SELECT 1 FROM customers c WHERE c.customer_id=orders.customer_id)"
     )
     assert check(RawCandidate("rewrite", query, ""), catalog)[0]
+
+
+def test_allowlist_rejection_names_the_function(catalog):
+    ok, reason = check(
+        RawCandidate("rewrite", "SELECT set_config('x','y',false) AS order_id", ""), catalog
+    )
+    assert not ok
+    assert reason == "Function outside allowlist: SET_CONFIG"

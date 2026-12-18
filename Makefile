@@ -1,11 +1,14 @@
-.PHONY: up down seed reset-live test test-db lint api web experiments clean
+.PHONY: up down seed seed-instacart reset-live test test-db lint api web experiments clean
 SCALE ?= 1
+IC_FRACTION ?= 0.10
 up:
 	docker compose up -d db
 down:
 	docker compose down
 seed:
 	cd backend && python scripts/seed.py --scale $(SCALE)
+seed-instacart:
+	cd backend && python scripts/seed_instacart.py --replace --fraction $(IC_FRACTION)
 reset-live:
 	cd backend && python scripts/seed.py --live-only
 test:

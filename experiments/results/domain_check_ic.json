@@ -1,0 +1,301 @@
+{
+ "meta": {
+  "created_at": "2026-12-15T04:36:04.406760+00:00",
+  "golden_db": "ic_golden",
+  "live_db": "ic_live",
+  "seed": 1234,
+  "note": "smoke check, not a measurement: run on a busy machine is fine"
+ },
+ "shapes": {
+  "recent_orders": {
+   "rows": 4,
+   "median_ms": 14.342156995553523,
+   "top_node": "Limit",
+   "total_cost": 7642.21
+  },
+  "delivered_yesterday": {
+   "rows": 50,
+   "median_ms": 24.706435011466965,
+   "top_node": "Aggregate",
+   "total_cost": 7695.84
+  },
+  "stockouts_15m": {
+   "rows": 4070,
+   "median_ms": 25.322846980998293,
+   "top_node": "Gather Merge",
+   "total_cost": 13157.49
+  },
+  "hourly_sales": {
+   "rows": 741,
+   "median_ms": 16.19695298722945,
+   "top_node": "Aggregate",
+   "total_cost": 7579.48
+  },
+  "open_order_customers": {
+   "rows": 35,
+   "median_ms": 14.928432006854564,
+   "top_node": "Sort",
+   "total_cost": 7079.17
+  },
+  "payout_report": {
+   "rows": 50,
+   "median_ms": 16.066518001025543,
+   "top_node": "Sort",
+   "total_cost": 9169.0
+  },
+  "top_products_store": {
+   "rows": 20,
+   "median_ms": 88.94841998699121,
+   "top_node": "Limit",
+   "total_cost": 50881.36
+  },
+  "picker_queue": {
+   "rows": 4,
+   "median_ms": 15.110304986592382,
+   "top_node": "Limit",
+   "total_cost": 6941.73
+  }
+ },
+ "workload": {
+  "normal": {
+   "scheduled": 328,
+   "configured_tps": 41.0,
+   "wall_seconds": 27.720820004004054,
+   "a": {
+    "valid": true,
+    "dropped": 0,
+    "completed": 328,
+    "errors": {
+     "place_order": 121,
+     "update_status": 7,
+     "order_status": 10,
+     "stock_decrement": 26,
+     "picker_queue_read": 0
+    },
+    "oos": {
+     "place_order": 121,
+     "update_status": 0,
+     "order_status": 0,
+     "stock_decrement": 26,
+     "picker_queue_read": 0
+    },
+    "mean_ms": {
+     "place_order": 5.799903077904215,
+     "update_status": 3.918745554983616,
+     "order_status": 2.217240700900385,
+     "stock_decrement": 3.155315379262902,
+     "picker_queue_read": 36.10670171866122
+    }
+   },
+   "b": {
+    "valid": true,
+    "dropped": 0,
+    "completed": 328,
+    "errors": {
+     "place_order": 121,
+     "update_status": 7,
+     "order_status": 10,
+     "stock_decrement": 26,
+     "picker_queue_read": 0
+    },
+    "oos": {
+     "place_order": 121,
+     "update_status": 0,
+     "order_status": 0,
+     "stock_decrement": 26,
+     "picker_queue_read": 0
+    },
+    "mean_ms": {
+     "place_order": 5.830150561804193,
+     "update_status": 3.8971875832763723,
+     "order_status": 2.177187661238184,
+     "stock_decrement": 3.0764567345613614,
+     "picker_queue_read": 33.62060681236191
+    }
+   }
+  },
+  "flash5": {
+   "scheduled": 1649,
+   "configured_tps": 206.125,
+   "wall_seconds": 30.984359744004905,
+   "a": {
+    "valid": true,
+    "dropped": 0,
+    "completed": 1651,
+    "errors": {
+     "place_order": 489,
+     "update_status": 121,
+     "order_status": 178,
+     "stock_decrement": 82,
+     "picker_queue_read": 0
+    },
+    "oos": {
+     "place_order": 489,
+     "update_status": 0,
+     "order_status": 0,
+     "stock_decrement": 82,
+     "picker_queue_read": 0
+    },
+    "mean_ms": {
+     "place_order": 4.157610673084855,
+     "update_status": 1.6912918733450009,
+     "order_status": 0.992807518860386,
+     "stock_decrement": 2.0934039084362177,
+     "picker_queue_read": 28.402795117595634,
+     "report:hourly_sales": 27.923368994379416,
+     "report:stockouts_15m": 48.762324993731454
+    }
+   },
+   "b": {
+    "valid": true,
+    "dropped": 0,
+    "completed": 1651,
+    "errors": {
+     "place_order": 489,
+     "update_status": 121,
+     "order_status": 178,
+     "stock_decrement": 82,
+     "picker_queue_read": 0
+    },
+    "oos": {
+     "place_order": 489,
+     "update_status": 0,
+     "order_status": 0,
+     "stock_decrement": 82,
+     "picker_queue_read": 0
+    },
+    "mean_ms": {
+     "place_order": 4.245386458421126,
+     "update_status": 1.6798394678035573,
+     "order_status": 0.9887820822768845,
+     "stock_decrement": 2.106036128662747,
+     "picker_queue_read": 29.55367941629245,
+     "report:hourly_sales": 30.10593500221148,
+     "report:stockouts_15m": 53.90872500720434
+    }
+   }
+  },
+  "flash10": {
+   "scheduled": 3288,
+   "configured_tps": 411.0,
+   "wall_seconds": 31.753712047997396,
+   "a": {
+    "valid": true,
+    "dropped": 0,
+    "completed": 3292,
+    "errors": {
+     "place_order": 717,
+     "update_status": 222,
+     "order_status": 428,
+     "stock_decrement": 106,
+     "picker_queue_read": 0
+    },
+    "oos": {
+     "place_order": 717,
+     "update_status": 0,
+     "order_status": 0,
+     "stock_decrement": 106,
+     "picker_queue_read": 0
+    },
+    "mean_ms": {
+     "place_order": 3.509919275660781,
+     "update_status": 1.3944160874385982,
+     "order_status": 0.7905741764393501,
+     "stock_decrement": 1.713007172576536,
+     "picker_queue_read": 25.39415520183958,
+     "report:hourly_sales": 26.90734848147258,
+     "report:stockouts_15m": 44.35894750349689
+    }
+   },
+   "b": {
+    "valid": true,
+    "dropped": 0,
+    "completed": 3292,
+    "errors": {
+     "place_order": 717,
+     "update_status": 222,
+     "order_status": 428,
+     "stock_decrement": 106,
+     "picker_queue_read": 0
+    },
+    "oos": {
+     "place_order": 717,
+     "update_status": 0,
+     "order_status": 0,
+     "stock_decrement": 106,
+     "picker_queue_read": 0
+    },
+    "mean_ms": {
+     "place_order": 3.462947602357573,
+     "update_status": 1.3824638777081837,
+     "order_status": 0.7673498359354416,
+     "stock_decrement": 1.688027770272293,
+     "picker_queue_read": 25.518461842759702,
+     "report:hourly_sales": 29.36404499632772,
+     "report:stockouts_15m": 45.44523548975121
+    }
+   }
+  },
+  "flash20": {
+   "scheduled": 6531,
+   "configured_tps": 816.375,
+   "wall_seconds": 31.937646258011227,
+   "a": {
+    "valid": true,
+    "dropped": 0,
+    "completed": 6537,
+    "errors": {
+     "place_order": 956,
+     "update_status": 301,
+     "order_status": 951,
+     "stock_decrement": 142,
+     "picker_queue_read": 0
+    },
+    "oos": {
+     "place_order": 956,
+     "update_status": 0,
+     "order_status": 0,
+     "stock_decrement": 142,
+     "picker_queue_read": 0
+    },
+    "mean_ms": {
+     "place_order": 3.229029308926857,
+     "update_status": 1.2966207371293268,
+     "order_status": 0.6503341828621382,
+     "stock_decrement": 1.399662705327226,
+     "picker_queue_read": 23.557361700462184,
+     "report:hourly_sales": 23.951839335495606,
+     "report:stockouts_15m": 43.873330316273496
+    }
+   },
+   "b": {
+    "valid": true,
+    "dropped": 0,
+    "completed": 6537,
+    "errors": {
+     "place_order": 956,
+     "update_status": 301,
+     "order_status": 951,
+     "stock_decrement": 142,
+     "picker_queue_read": 0
+    },
+    "oos": {
+     "place_order": 956,
+     "update_status": 0,
+     "order_status": 0,
+     "stock_decrement": 142,
+     "picker_queue_read": 0
+    },
+    "mean_ms": {
+     "place_order": 3.400184795636837,
+     "update_status": 1.4211221987553244,
+     "order_status": 0.8832652450984078,
+     "stock_decrement": 1.5871729104579777,
+     "picker_queue_read": 24.11518502443546,
+     "report:hourly_sales": 24.402428321385134,
+     "report:stockouts_15m": 56.98280700986894
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,23 @@
+2026-12-15 10:09:15,076 INFO Created clone qc_sbx_82754314 in 1.053 seconds (399170583 template bytes)
+2026-12-15 10:09:40,722 INFO recent_orders: samples 4 saturated True kept {'index': 1} rejected {'skipped_duplicate': 7} (26 s)
+2026-12-15 10:09:41,517 INFO Created clone qc_sbx_629279e4 in 0.794 seconds (399170583 template bytes)
+2026-12-15 10:10:12,051 INFO delivered_yesterday: samples 4 saturated True kept {'rewrite': 1, 'index': 1} rejected {'skipped_duplicate': 9} (30 s)
+2026-12-15 10:10:12,862 INFO Created clone qc_sbx_532c77a7 in 0.810 seconds (399170583 template bytes)
+2026-12-15 10:10:20,085 WARNING 'CREATE STATISTICS store_stock_qty_updated_at_stats (dependencies, mcv) ON qty, updated_at FROM store' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 10:10:20,086 WARNING 'CREATE STATISTICS store_stock_qty_updated_at_stats (dependencies, mcv) ON qty, updated_at FROM store' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 10:11:15,026 INFO stockouts_15m: samples 8 saturated True kept {'index': 5, 'stats': 1} rejected {'skipped_duplicate': 19} (62 s)
+2026-12-15 10:11:15,844 INFO Created clone qc_sbx_80731f5d in 0.817 seconds (399170583 template bytes)
+2026-12-15 10:11:35,804 INFO hourly_sales: samples 4 saturated True kept {'index': 2} rejected {'skipped_duplicate': 6} (20 s)
+2026-12-15 10:11:36,711 INFO Created clone qc_sbx_8c804603 in 0.906 seconds (399170583 template bytes)
+2026-12-15 10:12:39,300 INFO open_order_customers: samples 8 saturated True kept {'index': 5, 'rewrite': 1} rejected {'skipped_duplicate': 23} (62 s)
+2026-12-15 10:12:40,182 INFO Created clone qc_sbx_a7df935b in 0.881 seconds (399170583 template bytes)
+2026-12-15 10:13:18,717 INFO payout_report: samples 5 saturated True kept {'rewrite': 1, 'index': 3} rejected {'skipped_duplicate': 9} (38 s)
+2026-12-15 10:13:19,513 INFO Created clone qc_sbx_65f03b30 in 0.794 seconds (399170583 template bytes)
+2026-12-15 10:13:45,056 INFO top_products_store: samples 4 saturated True kept {'index': 2} rejected {'skipped_duplicate': 11} (25 s)
+2026-12-15 10:13:45,854 INFO Created clone qc_sbx_e9c78c0f in 0.796 seconds (399170583 template bytes)
+2026-12-15 10:13:51,930 WARNING 'CREATE STATISTICS orders_store_status_stats ON store_id, status FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 10:13:51,931 WARNING 'CREATE STATISTICS orders_store_status_stats ON store_id, status FROM orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 10:14:00,961 WARNING 'CREATE STATISTICS orders_store_status_stats (dependencies, mcv) ON store_id, status FROM public.orde' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 10:14:00,961 WARNING 'CREATE STATISTICS orders_store_status_stats (dependencies, mcv) ON store_id, status FROM public.orde' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-15 10:14:22,582 INFO picker_queue: samples 5 saturated True kept {'index': 3, 'stats': 2} rejected {'skipped_duplicate': 11} (37 s)
+2026-12-15 10:14:22,894 INFO written to ../experiments/results/llm_smoke_opencode_gemini-4-argon_ic.json

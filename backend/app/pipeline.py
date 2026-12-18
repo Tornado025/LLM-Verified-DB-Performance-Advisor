@@ -20,6 +20,7 @@ from jsonschema import Draft202012Validator
 from app.cancel import JobCancelled, cancellation, check_cancelled
 from app.catalog import get_catalog
 from app.config import Settings, get_settings
+from app.confirm import confirm
 from app.decide import decide
 from app.equivalence import EquivConfig, check_rewrite
 from app.errors import AdvisorError, BadRequest, BudgetExceeded, LLMError
@@ -173,13 +174,7 @@ def _card(
     decision: Decision,
     budget: dict,
 ) -> dict:
-    model = (
-        "mock"
-        if settings.llm_provider == "mock"
-        else settings.openrouter_model
-        if settings.llm_provider == "openrouter"
-        else settings.ollama_model
-    )
+    model = settings.llm_model()
     card = {
         "job_id": job_id,
         "shape_id": shape_id,
@@ -216,6 +211,47 @@ def _card(
     Draft202012Validator(json.loads(_SCHEMA_PATH.read_text())).validate(card)
     json.dumps(card, allow_nan=False)
     return card
+
+
+def _confirm_selected(
+    job_id: str,
+    shape_id: str,
+    candidate: Candidate,
+    sql: str,
+    settings: Settings,
+    budget: Budget,
+    store: Store,
+    seed: int,
+) -> None:
+    """Re-measure the selected candidate on fresh clones; never changes the decision.
+
+    The race estimate is biased upward by selection; the confirmation estimate is
+    the one quoted. Running out of budget or a measurement error leaves the
+    decision as it is and records why the confirmation is missing.
+    """
+    try:
+        result = confirm(candidate, sql, settings, budget_s=budget.slice(0.5), seed=seed)
+    except Exception as exc:  # JobCancelled is a BaseException and still propagates
+        _LOG.warning("Confirmation of %s failed: %s", candidate.id, type(exc).__name__)
+        code = exc.code if isinstance(exc, AdvisorError) else type(exc).__name__
+        result = {"state": "error", "error": code, "n": 0}
+    candidate.confirmed_speedup = result
+    store.save_candidate(candidate)
+    store.emit(
+        job_id,
+        "confirm",
+        "info",
+        "Selected candidate re-measured on fresh clones",
+        {
+            "shape_id": shape_id,
+            "candidate_id": candidate.id,
+            "state": result.get("state"),
+            "n": result.get("n"),
+            "mean_rel": result.get("mean_rel"),
+            "lower": result.get("lower"),
+            "upper": result.get("upper"),
+        },
+    )
 
 
 def _validate_ddl_batch(candidates: list[Candidate], settings: Settings) -> list[Candidate]:
@@ -261,7 +297,7 @@ def _run_shape(
     }
     candidates: list[Candidate] = []
     race_result = RaceResult({}, {}, 0.0, 0, 0)
-    decision = Decision("block", None, "no candidate proven safe")
+    decision = Decision("block", None, "no candidate verified safe")
     clone_start = tracker.created
     clone_seconds_start = tracker.seconds
 
@@ -444,6 +480,7 @@ def _run_shape(
                 budget_s=max(0.001, budget.slice(0.4)),
                 progress=race_progress,
                 rng=np.random.default_rng(options["seed"]),
+                order_seed=options["seed"],
             )
             stage("race", began)
             budget.check()
@@ -475,6 +512,13 @@ def _run_shape(
 
             decision = decide(survivors, race_result, shape, settings, progress=decision_progress)
             stage("guard_decide", began)
+            selected = next((c for c in survivors if c.id == decision.candidate_id), None)
+            if selected is not None:
+                began = time.perf_counter()
+                _confirm_selected(
+                    job_id, shape_id, selected, sql, settings, budget, store, options["seed"]
+                )
+                stage("confirm", began)
         else:
             decision = Decision("block", None, "no candidate survived verification")
     except BudgetExceeded:

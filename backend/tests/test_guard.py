@@ -91,6 +91,7 @@ def _wire_guard(monkeypatch, *, invalid=False, candidate_errors=0, candidate_rat
     monkeypatch.setattr(module, "clone_pair", _clone_pair)
     monkeypatch.setattr(module, "prepare_clone", lambda *args: {"analyzed": True})
     monkeypatch.setattr(module, "load_pools", lambda *args: {})
+    monkeypatch.setattr(module, "warm_reports", lambda *args: None)
     monkeypatch.setattr(
         module,
         "build_schedule",
@@ -119,8 +120,22 @@ def test_guard_passes_when_all_paired_cells_are_noninferior(monkeypatch):
     assert all(c["state"] == "PASS" for c in result.profiles["normal"]["cells"].values())
 
 
-def test_guard_fails_immediately_when_candidate_adds_errors(monkeypatch):
+def test_guard_blocks_but_does_not_fail_on_weak_error_evidence(monkeypatch):
+    # One error in five attempts per block (3/15 vs 0/15 pooled) is not
+    # significant evidence of harm, but it is above the margin: never PASS.
     _wire_guard(monkeypatch, candidate_errors=1)
+    result = run_guard(_candidate(), ["normal"], _settings(), seed=1234)
+    assert not result.passed
+    assert result.failed_cell is None
+    cell = result.profiles["normal"]["cells"]["place_order"]
+    assert cell["state"] == "BLOCK"
+    assert cell["reason"] == "error_rate_unproven"
+    assert cell["error_rate_delta"] == pytest.approx(0.2)
+    assert result.blocks == {"normal": 3}
+
+
+def test_guard_fails_immediately_when_candidate_adds_errors(monkeypatch):
+    _wire_guard(monkeypatch, candidate_errors=5)
     events = []
     result = run_guard(_candidate(), ["normal"], _settings(), seed=1234, progress=events.append)
     assert not result.passed
@@ -150,6 +165,47 @@ def test_invalid_measurement_blocks_instead_of_passing(monkeypatch):
     assert not result.passed
     assert result.failed_cell is None
     assert all(c["state"] == "BLOCK" for c in result.profiles["normal"]["cells"].values())
+
+
+@pytest.mark.parametrize(("mode", "pairs", "warmed"), [("fresh", 3, 6), ("per_profile", 1, 0)])
+def test_guard_clone_mode_controls_pair_lifetime(monkeypatch, mode, pairs, warmed):
+    import app.guard as module
+
+    _wire_guard(monkeypatch)
+    opened, warm_calls, order = [], [], []
+
+    @contextmanager
+    def counting_pair(*_args, **_kwargs):
+        opened.append(1)
+        yield SimpleNamespace(a="clone-a", b="clone-b")
+
+    def run_block(dbname, *_args):
+        order.append(dbname)
+        return _block()
+
+    monkeypatch.setattr(module, "clone_pair", counting_pair)
+    monkeypatch.setattr(module, "warm_reports", warm_calls.append)
+    monkeypatch.setattr(module, "run_block", run_block)
+    settings = replace(_settings(), guard_clone_mode=mode)
+    result = run_guard(_candidate(), ["normal"], settings, seed=1234)
+    assert result.passed
+    assert len(opened) == pairs
+    assert len(warm_calls) == warmed
+    # Counterbalanced: A first on even blocks, B first on odd blocks.
+    assert order == ["clone-a", "clone-b", "clone-b", "clone-a", "clone-a", "clone-b"]
+    profile = result.profiles["normal"]
+    assert profile["clone_mode"] == mode
+    per_block_prepare = ["prepare" in block for block in profile["blocks"]]
+    if mode == "fresh":
+        assert all(per_block_prepare) and profile["prepare"] is None
+        assert warm_calls == order
+    else:
+        assert not any(per_block_prepare) and profile["prepare"] is not None
+
+
+def test_invalid_guard_clone_mode_is_rejected():
+    with pytest.raises(ValueError, match="GUARD_CLONE_MODE"):
+        replace(get_settings(), guard_clone_mode="reuse")
 
 
 def test_guard_estimate_and_profile_validation():
@@ -316,3 +372,48 @@ def test_guard_rejects_planted_order_errors(monkeypatch):
     assert result.failed_cell == ("normal", "place_order")
     assert result.blocks == {"normal": 1}
     assert result.profiles["normal"]["cells"]["place_order"]["reason"] == "errors_increased"
+
+
+def test_paired_block_washout_flushes_and_settles_before_each_arm(monkeypatch):
+    from types import SimpleNamespace
+
+    from app import guard as guard_module
+    from app.models import BlockResult
+
+    calls: list[tuple] = []
+
+    class _Conn:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def execute(self, statement):
+            calls.append(("sql", statement))
+
+    monkeypatch.setattr(guard_module, "admin_connect", lambda: _Conn())
+    monkeypatch.setattr(guard_module.time, "sleep", lambda s: calls.append(("sleep", s)))
+    monkeypatch.setattr(guard_module, "warm_reports", lambda db: calls.append(("warm", db)))
+    monkeypatch.setattr(
+        guard_module,
+        "run_block",
+        lambda db, schedule, workers: (
+            calls.append(("run", db)) or BlockResult(1.0, {}, {}, 0, {"valid": True})
+        ),
+    )
+    pair = SimpleNamespace(a="qc_sbx_aaaaaaaa", b="qc_sbx_bbbbbbbb")
+    a, b = guard_module._run_paired_block(pair, [], False, 4, True, 2.5)
+    kinds = [c[0] if c[0] != "run" else ("run", c[1]) for c in calls]
+    assert kinds == [
+        "sql", "sleep", "warm", ("run", pair.b),
+        "sql", "sleep", "warm", ("run", pair.a),
+    ]  # fmt: skip
+    assert all("CHECKPOINT" in c[1] for c in calls if c[0] == "sql")
+    assert [c[1] for c in calls if c[0] == "sleep"] == [2.5, 2.5]
+    assert a.metadata["washout"]["checkpoint"] == "done"
+    assert b.metadata["washout"]["settle_s"] == 2.5
+
+    calls.clear()
+    guard_module._run_paired_block(pair, [], True, 4, False, 0.0)
+    assert [c for c in calls if c[0] != "run"] == [("sleep", 1)]  # original 1 s gap only

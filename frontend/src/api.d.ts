@@ -548,7 +548,7 @@ export interface components {
        * @default mock
        * @enum {string}
        */
-      llm: "mock" | "openrouter" | "ollama";
+      llm: "mock" | "openrouter" | "gemini" | "opencode" | "ollama";
       /**
        * Seed
        * @default 1234

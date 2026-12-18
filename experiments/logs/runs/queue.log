@@ -1,0 +1,8 @@
+2026-12-14 20:54:27 start kimi-k3.1-pro  (weekly 37%)
+2026-12-14 20:54:27 start qwen4-max  (weekly 37%)
+2026-12-14 20:54:27 start glm-5.4  (weekly 37%)
+2026-12-15 09:51:34 end qwen4-max  rc=0 (weekly 48%)
+Terminated                 $PY scripts/llm_smoke.py --provider opencode --model "$m" --allow-paid --stop-weekly 95 --stop-rolling 85 --resume $out > "$LOG/smoke_${m}${sfx:+_$sfx}.log" 2>&1
+Terminated                 $PY scripts/llm_smoke.py --provider opencode --model "$m" --allow-paid --stop-weekly 95 --stop-rolling 85 --resume $out > "$LOG/smoke_${m}${sfx:+_$sfx}.log" 2>&1
+2026-12-15 09:59:24 end glm-5.4  rc=143 (weekly 52%)
+2026-12-15 09:59:24 end kimi-k3.1-pro  rc=143 (weekly 52%)

@@ -1,0 +1,48 @@
+2026-12-14 15:13:57,475 INFO Created clone qc_sbx_c73338cb in 0.606 seconds (126589975 template bytes)
+2026-12-14 15:15:33,618 WARNING 'CREATE STATISTICS created_at ON orders' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:15:33,671 INFO recent_orders: samples 10 saturated False kept {'stats': 1, 'index': 5, 'rewrite': 8} rejected {'rejected_safety': 8, 'skipped_duplicate': 19} (96 s)
+2026-12-14 15:15:34,169 INFO Created clone qc_sbx_0ec4fbd5 in 0.497 seconds (126589975 template bytes)
+2026-12-14 15:16:32,580 WARNING 'EXPLAIN (analyze true) SELECT store_id, count(*) AS delivered, sum(total) AS revenue FROM orders WHE' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:16:53,982 INFO delivered_yesterday: samples 10 saturated False kept {'rewrite': 11, 'stats': 2, 'index': 1} rejected {'skipped_duplicate': 9, 'rejected_safety': 6, 'rejected_invalid_ddl': 1} (80 s)
+2026-12-14 15:16:54,564 INFO Created clone qc_sbx_3788dc31 in 0.581 seconds (126589975 template bytes)
+2026-12-14 15:17:09,397 WARNING 'CREATE STATISTICS ON store_stock (updated_at)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:17:17,260 WARNING 'CREATE STATISTICS products_skew ON products (product_id)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:18:37,521 WARNING 'CREATE STATISTICS FOR STORED INDEX idx_store_stock_updated_at ON store_stock (updated_at, qty)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:18:37,578 INFO stockouts_15m: samples 10 saturated False kept {'stats': 2, 'index': 2, 'rewrite': 7} rejected {'rejected_safety': 10, 'skipped_duplicate': 12} (103 s)
+2026-12-14 15:18:38,489 INFO Created clone qc_sbx_a0877972 in 0.909 seconds (126589975 template bytes)
+2026-12-14 15:20:07,334 WARNING 'CREATE STATISTICS orders_created_at ON orders (created_at)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:20:46,627 WARNING 'CREATE STATISTICS orders (created_at, status, delivered_at)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:20:46,679 INFO hourly_sales: samples 10 saturated False kept {'index': 2, 'stats': 2, 'rewrite': 1} rejected {'rejected_safety': 12, 'skipped_duplicate': 10, 'rejected_invalid_ddl': 3} (128 s)
+2026-12-14 15:20:47,284 INFO Created clone qc_sbx_5a42894f in 0.604 seconds (126589975 template bytes)
+2026-12-14 15:21:55,663 INFO open_order_customers: samples 10 saturated False kept {'index': 3, 'rewrite': 8, 'stats': 2} rejected {'rejected_safety': 9, 'skipped_duplicate': 11, 'rejected_invalid_ddl': 1} (68 s)
+2026-12-14 15:21:56,401 INFO Created clone qc_sbx_8c756977 in 0.736 seconds (126589975 template bytes)
+2026-12-14 15:22:13,592 WARNING 'CREATE STATISTICS orders_status ON orders (status)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:22:13,592 WARNING 'CREATE STATISTICS orders_delivered_at ON orders (delivered_at)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:22:13,592 WARNING 'CREATE STATISTICS store_stock_qty ON store_stock (qty)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:22:13,592 WARNING 'CREATE STATISTICS store_stock_updated_at ON store_stock (updated_at)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:23:06,140 WARNING 'CREATE STATISTICS statistics_0 ON (orders.store_id) FROM orders WHERE status = 'delivered' AND deliv' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:23:12,089 INFO payout_report: samples 10 saturated False kept {'rewrite': 5, 'stats': 2, 'index': 4} rejected {'skipped_duplicate': 14, 'rejected_safety': 6, 'rejected_invalid_ddl': 1} (76 s)
+2026-12-14 15:23:12,647 INFO Created clone qc_sbx_75022123 in 0.556 seconds (126589975 template bytes)
+2026-12-14 15:23:40,778 WARNING 'CREATE STATISTICS orders_store_id ON orders (store_id)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:23:40,779 WARNING 'CREATE STATISTICS order_items_order_id ON order_items (order_id)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+2026-12-14 15:24:37,973 INFO top_products_store: samples 8 saturated True kept {'stats': 2, 'index': 4, 'rewrite': 2} rejected {'rejected_safety': 11, 'skipped_duplicate': 4} (85 s)
+2026-12-14 15:24:39,124 INFO Created clone qc_sbx_7ffe8e66 in 1.147 seconds (126589975 template bytes)
+2026-12-14 15:27:16,526 INFO picker_queue: samples 6 saturated True kept {'index': 2, 'stats': 2, 'rewrite': 1} rejected {'rejected_safety': 8, 'rejected_invalid_ddl': 1, 'skipped_duplicate': 5} (157 s)
+2026-12-14 15:27:16,596 INFO written to /home/subab/LLM-Verified-DB-Performance-Advisor/experiments/results/llm_smoke_ollama_llama3.1_8b.json
+2026-12-14 15:27:18,704 INFO Created clone qc_sbx_7b7b9ad2 in 0.719 seconds (126589975 template bytes)
+2026-12-14 15:27:19,208 INFO recent_orders: {'outcomes': {'rewrite:skipped_noplan': 1, 'stats:kept': 1, 'index:kept': 5, 'rewrite:rejected': 7}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 15:27:19,958 INFO Created clone qc_sbx_ac5c984c in 0.750 seconds (126589975 template bytes)
+2026-12-14 15:27:24,780 INFO delivered_yesterday: {'outcomes': {'index:skipped_noplan': 1, 'rewrite:rejected': 9, 'stats:kept': 2, 'rewrite:tested': 2}, 'rewrites_tested': 2, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 15:27:25,513 INFO Created clone qc_sbx_8b2d2170 in 0.733 seconds (126589975 template bytes)
+2026-12-14 15:27:25,878 INFO stockouts_15m: {'outcomes': {'index:skipped_noplan': 1, 'stats:kept': 2, 'index:kept': 1, 'rewrite:rejected': 7}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 15:27:26,620 INFO Created clone qc_sbx_7697fd16 in 0.741 seconds (126589975 template bytes)
+2026-12-14 15:27:26,817 INFO hourly_sales: {'outcomes': {'index:skipped_noplan': 1, 'index:kept': 1, 'stats:kept': 2, 'rewrite:rejected': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 15:27:27,557 INFO Created clone qc_sbx_3aa693d5 in 0.740 seconds (126589975 template bytes)
+2026-12-14 15:27:27,986 INFO open_order_customers: {'outcomes': {'rewrite:skipped_noplan': 1, 'index:kept': 3, 'rewrite:rejected': 7, 'stats:kept': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 15:27:28,704 INFO Created clone qc_sbx_3d2fa43f in 0.718 seconds (126589975 template bytes)
+2026-12-14 15:27:31,582 INFO payout_report: {'outcomes': {'rewrite:skipped_noplan': 1, 'stats:kept': 2, 'index:kept': 4, 'rewrite:rejected': 3, 'rewrite:tested': 1}, 'rewrites_tested': 1, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 15:27:32,135 INFO Created clone qc_sbx_ce80a31b in 0.552 seconds (126589975 template bytes)
+2026-12-14 15:27:32,453 INFO top_products_store: {'outcomes': {'stats:kept': 2, 'index:kept': 4, 'rewrite:rejected': 2}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 15:27:33,198 INFO Created clone qc_sbx_f95ae0c4 in 0.745 seconds (126589975 template bytes)
+2026-12-14 15:27:33,416 INFO picker_queue: {'outcomes': {'index:kept': 2, 'stats:kept': 2, 'rewrite:rejected': 1}, 'rewrites_tested': 0, 'rewrites_wall_clock': 0, 'wall_clock_tested': 0}
+2026-12-14 15:27:33,421 INFO screen written into ../experiments/results/llm_smoke_ollama_llama3.1_8b.json

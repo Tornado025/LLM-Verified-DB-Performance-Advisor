@@ -1,0 +1,37 @@
+2026-12-15 10:09:11 queue starts (weekly 52%)
+2026-12-15 10:09:11 start ollama qwen2.5-coder:7b
+2026-12-15 10:09:12 start opencode gpt-6-luna
+2026-12-15 10:09:12 start opencode claude-haiku-5-5
+2026-12-15 10:09:12 start opencode gemini-4-argon
+2026-12-15 10:12:51 end opencode gpt-6-luna rc=0
+2026-12-15 10:13:03 screen opencode gpt-6-luna rc=0
+2026-12-15 10:14:23 end opencode gemini-4-argon rc=0
+2026-12-15 10:14:24 end opencode claude-haiku-5-5 rc=0
+2026-12-15 10:14:35 screen opencode gemini-4-argon rc=0
+2026-12-15 10:14:38 screen opencode claude-haiku-5-5 rc=0
+2026-12-15 10:18:16 end ollama qwen2.5-coder:7b rc=0
+2026-12-15 10:18:32 screen ollama qwen2.5-coder:7b rc=0
+2026-12-15 10:18:32 start ollama llama3.1:8b
+2026-12-15 10:39:11 end ollama llama3.1:8b rc=0
+2026-12-15 10:39:27 screen ollama llama3.1:8b rc=0
+2026-12-15 10:39:29 phase 1 done (weekly 59%)
+2026-12-15 10:39:30 start opencode qwen4-max
+2026-12-15 10:39:30 start opencode deepseek-v4-pro
+2026-12-15 11:06:15 end opencode qwen4-max rc=0
+2026-12-15 11:06:33 screen opencode qwen4-max rc=0
+2026-12-15 12:24:06 end opencode deepseek-v4-pro rc=0
+2026-12-15 12:24:09 screen opencode deepseek-v4-pro rc=0
+2026-12-15 12:36:22 phase 2 done (weekly 71%)
+2026-12-15 12:36:24 start opencode kimi-k3.1-pro
+2026-12-15 15:21:07 end opencode kimi-k3.1-pro rc=0
+2026-12-15 15:21:24 screen opencode kimi-k3.1-pro rc=0
+2026-12-15 15:21:26 queue finished (weekly 88%)
+2026-12-15 15:22:43 deepseek resume rc=0
+2026-12-15 15:22:49 deepseek screen rc=0
+2026-12-15 15:22:50 kimi-k3.1-pro has 1 unfinished shapes: resuming with stop 98
+2026-12-15 15:26:59 kimi-k3.1-pro resume rc=0
+2026-12-15 15:27:18 kimi-k3.1-pro screen rc=0
+2026-12-15 15:27:18 deepseek-v4-pro has 4 unfinished shapes: resuming with stop 98
+2026-12-15 16:41:46 deepseek-v4-pro resume rc=0
+2026-12-15 16:41:58 deepseek-v4-pro screen rc=0
+2026-12-15 16:41:58 finisher done

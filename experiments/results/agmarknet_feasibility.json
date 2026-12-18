@@ -1,0 +1,1994 @@
+{
+ "meta": {
+  "protocol": "docs/paper/agmarknet_feasibility_protocol.md",
+  "created_at": "2026-12-14T20:30:04.405032+00:00",
+  "environment": {
+   "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+   "pg_settings": {
+    "effective_cache_size": "1310728kB",
+    "jit": "on",
+    "max_parallel_workers_per_gather": "2",
+    "random_page_cost": "4",
+    "shared_buffers": "327688kB",
+    "work_mem": "16384kB"
+   },
+   "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+   "cpus": 16,
+   "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+   "python": "3.11.18"
+  },
+  "criteria": {
+   "bottleneck_median_ms": 500.0,
+   "min_speedup": 2.0,
+   "ci_level": 0.95,
+   "baseline_runs": 15,
+   "pairs": 20,
+   "slow_baseline_ms": 30000.0,
+   "slow_runs": 5,
+   "slow_pairs": 6,
+   "statement_timeout_ms": 300000
+  },
+  "seconds": 1060.2739104270004
+ },
+ "parameters": {
+  "seed": 20261206,
+  "window_cutoff": "2021-04-17",
+  "data_last_date": "2026-12-05",
+  "top_commodities_in_window": [
+   [
+    "Arecanut(Betelnut/Supari)",
+    64110
+   ],
+   [
+    "Tomato",
+    37064
+   ],
+   [
+    "Maize",
+    30509
+   ],
+   [
+    "Brinjal",
+    29811
+   ],
+   [
+    "Beans",
+    28558
+   ],
+   [
+    "Green Chilli",
+    28531
+   ],
+   [
+    "Onion",
+    27032
+   ],
+   [
+    "Rice",
+    25359
+   ],
+   [
+    "Carrot",
+    23254
+   ],
+   [
+    "Cucumbar(Kheera)",
+    22081
+   ],
+   [
+    "Potato",
+    21795
+   ],
+   [
+    "Cabbage",
+    20952
+   ],
+   [
+    "Beetroot",
+    20949
+   ],
+   [
+    "Bengal Gram(Gram)(Whole)",
+    20213
+   ],
+   [
+    "Ridgeguard(Tori)",
+    20053
+   ],
+   [
+    "Raddish",
+    19044
+   ],
+   [
+    "Paddy(Dhan)(Common)",
+    17520
+   ],
+   [
+    "Cauliflower",
+    17042
+   ],
+   [
+    "Groundnut",
+    16316
+   ],
+   [
+    "Arhar (Tur/Red Gram)(Whole)",
+    15992
+   ]
+  ],
+  "Q1": {
+   "commodity": "Raddish",
+   "year": 2022
+  },
+  "Q2": {
+   "commodity": "Ridgeguard(Tori)"
+  },
+  "Q3": {
+   "commodity": "Tomato",
+   "start": "2026-09-07",
+   "end": "2026-12-06"
+  },
+  "Q4": {
+   "start": "2026-10-07",
+   "end": "2026-12-05"
+  },
+  "Q5": {
+   "month_from": "2026-06",
+   "month_to": "2026-11"
+  }
+ },
+ "scales": {
+  "1m": {
+   "template": "agm_1m",
+   "queries": {
+    "Q1": {
+     "sql": "SELECT m.district,\n       date_trunc('month', p.arrival_date)::date AS month,\n       round(avg(p.modal_price), 2) AS avg_modal,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE c.name = 'Raddish'\n  AND extract(year FROM p.arrival_date) = 2022\nGROUP BY m.district, date_trunc('month', p.arrival_date)\nORDER BY m.district, month",
+     "warmup_ms": [
+      41.456,
+      41.338
+     ],
+     "runs_ms": [
+      41.583,
+      41.408,
+      41.013,
+      41.582,
+      41.38,
+      42.198,
+      42.408,
+      42.209,
+      40.669,
+      41.474,
+      41.089,
+      41.579,
+      40.702,
+      41.211,
+      41.183
+     ],
+     "timeouts": 0,
+     "median_ms": 41.408,
+     "p10_ms": 40.8264,
+     "p90_ms": 42.2046,
+     "reduced_n": false,
+     "bottleneck": false,
+     "explain": "Incremental Sort  (cost=18461.89..18466.41 rows=25 width=61) (actual time=40.536..42.474 rows=121 loops=1)\n  Sort Key: m.district, (((date_trunc('month'::text, (p.arrival_date)::timestamp with time zone)))::date)\n  Presorted Key: m.district\n  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB\n  Buffers: shared hit=12913 read=9467\n  I/O Timings: shared read=12.488\n  ->  Finalize GroupAggregate  (cost=18461.74..18465.29 rows=25 width=61) (actual time=40.365..42.441 rows=121 loops=1)\n        Group Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n        Buffers: shared hit=12913 read=9467\n        I/O Timings: shared read=12.488\n        ->  Gather Merge  (cost=18461.74..18464.35 rows=20 width=61) (actual time=40.354..42.313 rows=353 loops=1)\n              Workers Planned: 2\n              Workers Launched: 2\n              Buffers: shared hit=12913 read=9467\n              I/O Timings: shared read=12.488\n              ->  Partial GroupAggregate  (cost=17461.72..17462.02 rows=10 width=61) (actual time=37.693..37.879 rows=118 loops=3)\n                    Group Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n                    Buffers: shared hit=12913 read=9467\n                    I/O Timings: shared read=12.488\n                    ->  Sort  (cost=17461.72..17461.74 rows=10 width=26) (actual time=37.679..37.714 rows=1235 loops=3)\n                          Sort Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n                          Sort Method: quicksort  Memory: 123kB\n                          Buffers: shared hit=12913 read=9467\n                          I/O Timings: shared read=12.488\n                          Worker 0:  Sort Method: quicksort  Memory: 119kB\n                          Worker 1:  Sort Method: quicksort  Memory: 118kB\n                          ->  Nested Loop  (cost=4.81..17461.55 rows=10 width=26) (actual time=4.493..37.258 rows=1235 loops=3)\n                                Buffers: shared hit=12881 read=9467\n                                I/O Timings: shared read=12.488\n                                ->  Hash Join  (cost=4.54..17458.54 rows=10 width=13) (actual time=4.478..36.250 rows=1235 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=1764 read=9467\n                                      I/O Timings: shared read=12.488\n                                      ->  Parallel Seq Scan on agm_price p  (cost=0.00..17448.42 rows=2084 width=17) (actual time=4.421..33.635 rows=62148 loops=3)\n                                            Filter: (EXTRACT(year FROM arrival_date) = '2022'::numeric)\n                                            Rows Removed by Filter: 271261\n                                            Buffers: shared hit=1730 read=9467\n                                            I/O Timings: shared read=12.488\n                                      ->  Hash  (cost=4.53..4.53 rows=1 width=4) (actual time=0.024..0.024 rows=1 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 9kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.016..0.019 rows=1 loops=3)\n                                                  Filter: (name = 'Raddish'::text)\n                                                  Rows Removed by Filter: 201\n                                                  Buffers: shared hit=6\n                                ->  Index Scan using agm_market_pkey on agm_market m  (cost=0.27..0.30 rows=1 width=13) (actual time=0.000..0.000 rows=1 loops=3705)\n                                      Index Cond: (market_id = p.market_id)\n                                      Buffers: shared hit=11117\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.209 ms\nExecution Time: 42.525 ms"
+    },
+    "Q2": {
+     "sql": "SELECT m.district, m.market, p.variety, p.grade, p.arrival_date, p.modal_price\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE c.name = 'Ridgeguard(Tori)'\n  AND p.arrival_date = (\n      SELECT max(p2.arrival_date)\n      FROM agm_price p2\n      WHERE p2.market_id = p.market_id\n        AND p2.commodity_id = p.commodity_id\n  )\nORDER BY m.district, m.market, p.variety, p.grade",
+     "warmup_ms": [
+      4376.467,
+      4353.813
+     ],
+     "runs_ms": [
+      4323.604,
+      4260.199,
+      4226.319,
+      4223.727,
+      4241.251,
+      4251.37,
+      4221.597,
+      4224.894,
+      4213.925,
+      4212.469,
+      4251.889,
+      4226.257,
+      4214.73,
+      4208.699,
+      4299.548
+     ],
+     "timeouts": 0,
+     "median_ms": 4226.257,
+     "p10_ms": 4213.0514,
+     "p90_ms": 4283.8084,
+     "reduced_n": false,
+     "bottleneck": true,
+     "explain": "Sort  (cost=549739.47..549739.53 rows=25 width=45) (actual time=4691.187..4691.190 rows=79 loops=1)\n  Sort Key: m.district, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 31kB\n  Buffers: shared hit=15570412\n  ->  Nested Loop  (cost=0.42..549738.89 rows=25 width=45) (actual time=463.717..4691.147 rows=79 loops=1)\n        Buffers: shared hit=15570412\n        ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=66.845..66.850 rows=1 loops=1)\n              Filter: (name = 'Ridgeguard(Tori)'::text)\n              Rows Removed by Filter: 201\n              Buffers: shared hit=2\n        ->  Nested Loop  (cost=0.42..549730.07 rows=430 width=49) (actual time=396.867..4624.282 rows=79 loops=1)\n              Buffers: shared hit=15570410\n              ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=26) (actual time=0.008..0.031 rows=430 loops=1)\n                    Buffers: shared hit=4\n              ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.42..1278.41 rows=1 width=31) (actual time=10.698..10.754 rows=0 loops=430)\n                    Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id))\n                    Filter: (arrival_date = (SubPlan 1))\n                    Rows Removed by Filter: 46\n                    Buffers: shared hit=15570406\n                    SubPlan 1\n                      ->  Aggregate  (cost=70.91..70.92 rows=1 width=4) (actual time=0.230..0.230 rows=1 loops=20053)\n                            Buffers: shared hit=15548933\n                            ->  Bitmap Heap Scan on agm_price p2  (cost=4.60..70.87 rows=17 width=4) (actual time=0.052..0.204 rows=768 loops=20053)\n                                  Recheck Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id))\n                                  Heap Blocks: exact=15376657\n                                  Buffers: shared hit=15548933\n                                  ->  Bitmap Index Scan on agm_price_market_id_commodity_id_variety_grade_arrival_date_key  (cost=0.00..4.59 rows=17 width=0) (actual time=0.027..0.027 rows=768 loops=20053)\n                                        Index Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id))\n                                        Buffers: shared hit=172276\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.216 ms\nJIT:\n  Functions: 23\n  Options: Inlining true, Optimization true, Expressions true, Deforming true\n  Timing: Generation 0.567 ms, Inlining 5.883 ms, Optimization 35.425 ms, Emission 25.549 ms, Total 67.425 ms\nExecution Time: 4691.824 ms"
+    },
+    "Q3": {
+     "sql": "SELECT m.market, p.variety, p.grade, p.arrival_date,\n       p.modal_price, prev.modal_price AS prev_modal\nFROM agm_price p\nJOIN agm_price prev\n  ON prev.market_id = p.market_id\n AND prev.commodity_id = p.commodity_id\n AND prev.variety = p.variety\n AND prev.grade = p.grade\n AND prev.arrival_date = p.arrival_date - 7\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE c.name = 'Tomato'\n  AND p.arrival_date >= '2026-09-07' AND p.arrival_date < '2026-12-06'\n  AND p.modal_price > 1.3 * prev.modal_price\nORDER BY p.arrival_date, m.market, p.variety, p.grade",
+     "warmup_ms": [
+      6.546,
+      4.476
+     ],
+     "runs_ms": [
+      5.276,
+      4.664,
+      4.351,
+      4.376,
+      4.358,
+      4.34,
+      4.333,
+      4.364,
+      4.353,
+      4.281,
+      4.349,
+      4.265,
+      4.305,
+      4.305,
+      4.311
+     ],
+     "timeouts": 0,
+     "median_ms": 4.349,
+     "p10_ms": 4.2905999999999995,
+     "p90_ms": 4.5488,
+     "reduced_n": false,
+     "bottleneck": false,
+     "explain": "Sort  (cost=4254.85..4254.85 rows=1 width=41) (actual time=4.542..4.551 rows=335 loops=1)\n  Sort Key: p.arrival_date, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 48kB\n  Buffers: shared hit=10903\n  ->  Nested Loop  (cost=0.85..4254.84 rows=1 width=41) (actual time=0.183..4.457 rows=335 loops=1)\n        Buffers: shared hit=10903\n        ->  Nested Loop  (cost=0.42..3758.12 rows=341 width=52) (actual time=0.158..1.759 rows=1942 loops=1)\n              Buffers: shared hit=3436\n              ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.004..0.009 rows=1 loops=1)\n                    Filter: (name = 'Tomato'::text)\n                    Rows Removed by Filter: 201\n                    Buffers: shared hit=2\n              ->  Nested Loop  (cost=0.42..3749.30 rows=430 width=48) (actual time=0.154..1.638 rows=1942 loops=1)\n                    Buffers: shared hit=3434\n                    ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=17) (actual time=0.001..0.017 rows=430 loops=1)\n                          Buffers: shared hit=4\n                    ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.42..8.69 rows=1 width=31) (actual time=0.002..0.003 rows=5 loops=430)\n                          Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id) AND (arrival_date >= '2026-09-07'::date) AND (arrival_date < '2026-12-06'::date))\n                          Buffers: shared hit=3430\n        ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price prev  (cost=0.43..1.45 rows=1 width=31) (actual time=0.001..0.001 rows=0 loops=1942)\n              Index Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id) AND (variety = p.variety) AND (grade = p.grade) AND (arrival_date = (p.arrival_date - 7)))\n              Filter: (p.modal_price > (1.3 * modal_price))\n              Rows Removed by Filter: 1\n              Buffers: shared hit=7467\nPlanning:\n  Buffers: shared hit=48\nPlanning Time: 0.611 ms\nExecution Time: 4.571 ms"
+    },
+    "Q4": {
+     "sql": "SELECT s.commodity_id, s.commodity, s.arrival_date,\n       round(stddev_samp(s.modal_price), 2) AS sd_modal,\n       max(s.modal_price) - min(s.modal_price) AS spread,\n       count(*) AS n\nFROM (\n    SELECT DISTINCT p.commodity_id, c.name AS commodity, p.arrival_date,\n           p.market_id, p.variety, p.grade, p.modal_price\n    FROM agm_price p\n    JOIN agm_commodity c ON c.commodity_id = p.commodity_id\n    WHERE p.arrival_date BETWEEN '2026-10-07' AND '2026-12-05'\n    ORDER BY c.name, p.arrival_date\n) s\nGROUP BY s.commodity_id, s.commodity, s.arrival_date\nORDER BY s.commodity, s.arrival_date",
+     "warmup_ms": [
+      59.722,
+      61.316
+     ],
+     "runs_ms": [
+      60.833,
+      62.045,
+      61.532,
+      60.808,
+      59.626,
+      61.797,
+      60.974,
+      61.033,
+      60.85,
+      61.281,
+      60.594,
+      60.625,
+      60.507,
+      60.095,
+      59.664
+     ],
+     "timeouts": 0,
+     "median_ms": 60.833,
+     "p10_ms": 59.8364,
+     "p90_ms": 61.690999999999995,
+     "reduced_n": false,
+     "bottleneck": false,
+     "explain": "GroupAggregate  (cost=19740.35..25788.51 rows=3513 width=92) (actual time=36.972..63.551 rows=5713 loops=1)\n  Group Key: c.name, p.arrival_date, p.commodity_id\n  Buffers: shared hit=11012 read=361\n  I/O Timings: shared read=0.652\n  ->  Unique  (cost=19740.35..24761.02 rows=35128 width=43) (actual time=36.956..52.713 rows=43635 loops=1)\n        Buffers: shared hit=11012 read=361\n        I/O Timings: shared read=0.652\n        ->  Gather Merge  (cost=19740.35..24146.28 rows=35128 width=43) (actual time=36.955..48.015 rows=43635 loops=1)\n              Workers Planned: 2\n              Workers Launched: 2\n              Buffers: shared hit=11012 read=361\n              I/O Timings: shared read=0.652\n              ->  Unique  (cost=18740.33..19091.61 rows=17564 width=43) (actual time=26.346..28.912 rows=14545 loops=3)\n                    Buffers: shared hit=11012 read=361\n                    I/O Timings: shared read=0.652\n                    ->  Sort  (cost=18740.33..18784.24 rows=17564 width=43) (actual time=26.346..26.939 rows=14545 loops=3)\n                          Sort Key: c.name, p.arrival_date, p.commodity_id, p.market_id, p.variety, p.grade, p.modal_price\n                          Sort Method: quicksort  Memory: 2016kB\n                          Buffers: shared hit=11012 read=361\n                          I/O Timings: shared read=0.652\n                          Worker 0:  Sort Method: quicksort  Memory: 1362kB\n                          Worker 1:  Sort Method: quicksort  Memory: 1378kB\n                          ->  Hash Join  (cost=6.54..17502.04 rows=17564 width=43) (actual time=14.929..17.509 rows=14545 loops=3)\n                                Hash Cond: (p.commodity_id = c.commodity_id)\n                                Buffers: shared hit=10894 read=361\n                                I/O Timings: shared read=0.652\n                                ->  Parallel Seq Scan on agm_price p  (cost=0.00..17448.42 rows=17564 width=31) (actual time=14.820..15.884 rows=14545 loops=3)\n                                      Filter: ((arrival_date >= '2026-10-07'::date) AND (arrival_date <= '2026-12-05'::date))\n                                      Rows Removed by Filter: 318864\n                                      Buffers: shared hit=10836 read=361\n                                      I/O Timings: shared read=0.652\n                                ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.050..0.051 rows=202 loops=3)\n                                      Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                      Buffers: shared hit=6\n                                      ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.019..0.029 rows=202 loops=3)\n                                            Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=2\nPlanning Time: 0.152 ms\nExecution Time: 63.730 ms"
+    },
+    "Q5": {
+     "sql": "SELECT c.name AS commodity, m.district,\n       to_char(p.arrival_date, 'YYYY-MM') AS month,\n       round(stddev_samp(p.modal_price), 2) AS sd_modal,\n       round(avg(p.modal_price), 2) AS avg_modal,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE to_char(p.arrival_date, 'YYYY-MM') BETWEEN '2026-06' AND '2026-11'\nGROUP BY c.name, m.district, to_char(p.arrival_date, 'YYYY-MM')\nHAVING count(*) >= 10\nORDER BY sd_modal DESC NULLS LAST, commodity, district, month\nLIMIT 50",
+     "warmup_ms": [
+      179.004,
+      180.064
+     ],
+     "runs_ms": [
+      180.633,
+      180.604,
+      179.205,
+      180.646,
+      181.418,
+      180.62,
+      180.132,
+      181.95,
+      181.135,
+      179.388,
+      180.845,
+      181.516,
+      181.738,
+      180.404,
+      180.009
+     ],
+     "timeouts": 0,
+     "median_ms": 180.633,
+     "p10_ms": 179.6364,
+     "p90_ms": 181.6492,
+     "reduced_n": false,
+     "bottleneck": false,
+     "explain": "Limit  (cost=23574.85..23574.97 rows=50 width=125) (actual time=179.568..184.684 rows=50 loops=1)\n  Buffers: shared hit=11317\n  ->  Sort  (cost=23574.85..23579.02 rows=1667 width=125) (actual time=179.567..184.681 rows=50 loops=1)\n        Sort Key: (round(stddev_samp(p.modal_price), 2)) DESC NULLS LAST, c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n        Sort Method: top-N heapsort  Memory: 37kB\n        Buffers: shared hit=11317\n        ->  Finalize GroupAggregate  (cost=22772.68..23519.47 rows=1667 width=125) (actual time=153.523..184.078 rows=3706 loops=1)\n              Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n              Filter: (count(*) >= 10)\n              Rows Removed by Filter: 2824\n              Buffers: shared hit=11317\n              ->  Gather Merge  (cost=22772.68..23331.93 rows=4168 width=125) (actual time=153.502..172.997 rows=16646 loops=1)\n                    Workers Planned: 2\n                    Workers Launched: 2\n                    Buffers: shared hit=11317\n                    ->  Partial GroupAggregate  (cost=21772.66..21850.81 rows=2084 width=125) (actual time=143.696..154.776 rows=5549 loops=3)\n                          Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                          Buffers: shared hit=11317\n                          ->  Sort  (cost=21772.66..21777.87 rows=2084 width=58) (actual time=143.685..145.345 rows=45440 loops=3)\n                                Sort Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                                Sort Method: quicksort  Memory: 4404kB\n                                Buffers: shared hit=11317\n                                Worker 0:  Sort Method: quicksort  Memory: 4372kB\n                                Worker 1:  Sort Method: quicksort  Memory: 4432kB\n                                ->  Hash Join  (cost=20.22..21657.78 rows=2084 width=58) (actual time=72.110..113.378 rows=45440 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=11243\n                                      ->  Hash Join  (cost=13.68..21635.23 rows=2084 width=22) (actual time=72.050..101.792 rows=45440 loops=3)\n                                            Hash Cond: (p.market_id = m.market_id)\n                                            Buffers: shared hit=11209\n                                            ->  Parallel Seq Scan on agm_price p  (cost=0.00..21616.03 rows=2084 width=17) (actual time=71.960..96.421 rows=45440 loops=3)\n                                                  Filter: ((to_char((arrival_date)::timestamp with time zone, 'YYYY-MM'::text) >= '2026-06'::text) AND (to_char((arrival_date)::timestamp with time zone, 'YYYY-MM'::text) <= '2026-11'::text))\n                                                  Rows Removed by Filter: 287969\n                                                  Buffers: shared hit=11197\n                                            ->  Hash  (cost=8.30..8.30 rows=430 width=13) (actual time=0.073..0.073 rows=430 loops=3)\n                                                  Buckets: 1024  Batches: 1  Memory Usage: 28kB\n                                                  Buffers: shared hit=12\n                                                  ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=13) (actual time=0.016..0.039 rows=430 loops=3)\n                                                        Buffers: shared hit=12\n                                      ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.037..0.037 rows=202 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.008..0.017 rows=202 loops=3)\n                                                  Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.224 ms\nExecution Time: 185.011 ms"
+    }
+   },
+   "rows": 1000227,
+   "agm_price_bytes": 161521664,
+   "candidates": {
+    "Q1-rewrite-range": {
+     "query": "Q1",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT m.district,\n       date_trunc('month', p.arrival_date)::date AS month,\n       round(avg(p.modal_price), 2) AS avg_modal,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE c.name = 'Raddish'\n  AND p.arrival_date >= (2022 || '-01-01')::date\n  AND p.arrival_date < ((2022 + 1) || '-01-01')::date\nGROUP BY m.district, date_trunc('month', p.arrival_date)\nORDER BY m.district, month",
+     "equivalence": "tested_equal",
+     "rows": [
+      121,
+      121
+     ],
+     "paired": {
+      "a_ms": [
+       41.003,
+       41.159,
+       41.921,
+       41.733,
+       41.291,
+       41.546,
+       41.743,
+       41.774,
+       41.569,
+       42.231,
+       41.718,
+       41.095,
+       41.25,
+       41.018,
+       41.627,
+       41.877,
+       41.56,
+       41.189,
+       41.228,
+       41.018
+      ],
+      "b_ms": [
+       5.421,
+       3.82,
+       4.366,
+       3.649,
+       4.366,
+       4.001,
+       4.371,
+       4.13,
+       4.385,
+       3.998,
+       4.38,
+       3.903,
+       4.352,
+       3.732,
+       4.375,
+       3.99,
+       4.651,
+       4.794,
+       4.926,
+       3.47
+      ],
+      "n": 20,
+      "time_ratio": 0.10199486566204269,
+      "ratio_ci": [
+       0.09692989233324982,
+       0.10732450404104714
+      ],
+      "speedup": 9.804415090005351,
+      "speedup_ci": [
+       9.317536651439282,
+       10.316734868145215
+      ],
+      "measurable_improvement": true
+     },
+     "explain": "Incremental Sort  (cost=7284.50..7353.04 rows=926 width=61) (actual time=4.541..4.938 rows=121 loops=1)\n  Sort Key: m.district, (((date_trunc('month'::text, (p.arrival_date)::timestamp with time zone)))::date)\n  Presorted Key: m.district\n  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB\n  Buffers: shared hit=5097\n  ->  GroupAggregate  (cost=7283.19..7320.23 rows=926 width=61) (actual time=4.381..4.916 rows=121 loops=1)\n        Group Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n        Buffers: shared hit=5097\n        ->  Sort  (cost=7283.19..7285.51 rows=926 width=26) (actual time=4.368..4.540 rows=3705 loops=1)\n              Sort Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n              Sort Method: quicksort  Memory: 311kB\n              Buffers: shared hit=5097\n              ->  Nested Loop  (cost=0.43..7237.57 rows=926 width=26) (actual time=0.108..3.610 rows=3705 loops=1)\n                    Buffers: shared hit=5097\n                    ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.014..0.018 rows=1 loops=1)\n                          Filter: (name = 'Raddish'::text)\n                          Rows Removed by Filter: 201\n                          Buffers: shared hit=2\n                    ->  Nested Loop  (cost=0.43..7215.51 rows=1290 width=22) (actual time=0.091..3.089 rows=3705 loops=1)\n                          Buffers: shared hit=5095\n                          ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=13) (actual time=0.003..0.022 rows=430 loops=1)\n                                Buffers: shared hit=4\n                          ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.43..16.73 rows=3 width=17) (actual time=0.002..0.006 rows=9 loops=430)\n                                Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id) AND (arrival_date >= ('2022-01-01'::cstring)::date) AND (arrival_date < ('2023-01-01'::cstring)::date))\n                                Buffers: shared hit=5091\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.475 ms\nExecution Time: 4.976 ms"
+    },
+    "Q1-index-commodity-date": {
+     "query": "Q1",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_commodity_date ON agm_price (commodity_id, arrival_date)",
+     "build_seconds": 0.21778237097896636,
+     "agm_price_index_bytes_after": "80560128",
+     "paired": {
+      "a_ms": [
+       40.729,
+       41.063,
+       41.929,
+       40.472,
+       41.419,
+       40.529,
+       41.436,
+       41.728,
+       40.946,
+       40.754,
+       40.949,
+       40.497,
+       40.664,
+       40.87,
+       40.726,
+       40.914,
+       40.469,
+       40.817,
+       40.833,
+       40.559
+      ],
+      "b_ms": [
+       11.756,
+       10.684,
+       12.17,
+       11.81,
+       11.817,
+       10.829,
+       11.733,
+       10.675,
+       11.754,
+       10.655,
+       11.894,
+       10.955,
+       11.788,
+       10.704,
+       11.694,
+       10.577,
+       11.69,
+       10.658,
+       11.694,
+       10.598
+      ],
+      "n": 20,
+      "time_ratio": 0.27602003433101824,
+      "ratio_ci": [
+       0.26962293349256045,
+       0.2825689134273835
+      ],
+      "speedup": 3.62292542432172,
+      "speedup_ci": [
+       3.5389597102902366,
+       3.7088833173295046
+      ],
+      "measurable_improvement": true
+     },
+     "explain": "Incremental Sort  (cost=10758.29..10760.37 rows=25 width=61) (actual time=11.845..12.152 rows=121 loops=1)\n  Sort Key: m.district, (((date_trunc('month'::text, (p.arrival_date)::timestamp with time zone)))::date)\n  Presorted Key: m.district\n  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB\n  Buffers: shared hit=19906\n  ->  GroupAggregate  (cost=10758.24..10759.24 rows=25 width=61) (actual time=11.687..12.131 rows=121 loops=1)\n        Group Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n        Buffers: shared hit=19906\n        ->  Sort  (cost=10758.24..10758.30 rows=25 width=26) (actual time=11.673..11.765 rows=3705 loops=1)\n              Sort Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n              Sort Method: quicksort  Memory: 311kB\n              Buffers: shared hit=19906\n              ->  Nested Loop  (cost=96.69..10757.66 rows=25 width=26) (actual time=2.537..10.835 rows=3705 loops=1)\n                    Buffers: shared hit=19906\n                    ->  Nested Loop  (cost=96.41..10750.13 rows=25 width=13) (actual time=2.532..8.341 rows=3705 loops=1)\n                          Buffers: shared hit=8791\n                          ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.006..0.010 rows=1 loops=1)\n                                Filter: (name = 'Raddish'::text)\n                                Rows Removed by Filter: 201\n                                Buffers: shared hit=2\n                          ->  Bitmap Heap Scan on agm_price p  (cost=96.41..10745.23 rows=37 width=17) (actual time=2.524..8.095 rows=3705 loops=1)\n                                Recheck Cond: (commodity_id = c.commodity_id)\n                                Filter: (EXTRACT(year FROM arrival_date) = '2022'::numeric)\n                                Rows Removed by Filter: 15339\n                                Heap Blocks: exact=8764\n                                Buffers: shared hit=8789\n                                ->  Bitmap Index Scan on agm_price_commodity_date  (cost=0.00..96.40 rows=7464 width=0) (actual time=1.041..1.041 rows=19044 loops=1)\n                                      Index Cond: (commodity_id = c.commodity_id)\n                                      Buffers: shared hit=25\n                    ->  Index Scan using agm_market_pkey on agm_market m  (cost=0.27..0.30 rows=1 width=13) (actual time=0.000..0.000 rows=1 loops=3705)\n                          Index Cond: (market_id = p.market_id)\n                          Buffers: shared hit=11115\nPlanning:\n  Buffers: shared hit=24\nPlanning Time: 0.223 ms\nExecution Time: 12.180 ms"
+    },
+    "Q2-rewrite-grouped-join": {
+     "query": "Q2",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT m.district, m.market, p.variety, p.grade, p.arrival_date, p.modal_price\nFROM agm_commodity c\nJOIN (\n    SELECT market_id, commodity_id, max(arrival_date) AS latest\n    FROM agm_price\n    GROUP BY market_id, commodity_id\n) l ON l.commodity_id = c.commodity_id\nJOIN agm_price p ON p.market_id = l.market_id\n                AND p.commodity_id = l.commodity_id\n                AND p.arrival_date = l.latest\nJOIN agm_market m ON m.market_id = p.market_id\nWHERE c.name = 'Ridgeguard(Tori)'\nORDER BY m.district, m.market, p.variety, p.grade",
+     "equivalence": "tested_equal",
+     "rows": [
+      79,
+      79
+     ],
+     "paired": {
+      "a_ms": [
+       5551.046,
+       5480.269,
+       5428.328,
+       5498.032,
+       5455.157,
+       5457.766,
+       5466.632,
+       5473.97,
+       5451.232,
+       5502.086,
+       5453.671,
+       5478.139,
+       5456.144,
+       5481.785,
+       5490.266,
+       5460.212,
+       5465.256,
+       5454.33,
+       5412.253,
+       5431.842
+      ],
+      "b_ms": [
+       126.17,
+       125.3,
+       122.984,
+       126.926,
+       125.276,
+       125.58,
+       124.578,
+       124.717,
+       125.563,
+       125.299,
+       124.48,
+       124.38,
+       125.424,
+       125.321,
+       124.402,
+       124.276,
+       125.483,
+       125.398,
+       124.313,
+       124.077
+      ],
+      "n": 20,
+      "time_ratio": 0.022862033910568246,
+      "ratio_ci": [
+       0.022801101884984343,
+       0.02292312876651712
+      ],
+      "speedup": 43.740640220892075,
+      "speedup_ci": [
+       43.62406241248617,
+       43.85752956345279
+      ],
+      "measurable_improvement": true
+     },
+     "explain": "Sort  (cost=30464.13..30464.13 rows=2 width=45) (actual time=149.373..149.378 rows=79 loops=1)\n  Sort Key: m.district, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 31kB\n  Buffers: shared hit=10667 read=1234\n  I/O Timings: shared read=1.939\n  ->  Nested Loop  (cost=28706.21..30464.12 rows=2 width=45) (actual time=147.442..149.327 rows=79 loops=1)\n        Buffers: shared hit=10667 read=1234\n        I/O Timings: shared read=1.939\n        ->  Nested Loop  (cost=28705.94..30463.54 rows=2 width=31) (actual time=147.433..149.261 rows=79 loops=1)\n              Buffers: shared hit=10430 read=1234\n              I/O Timings: shared read=1.939\n              ->  Hash Join  (cost=28705.51..29945.48 rows=271 width=16) (actual time=147.418..148.508 rows=79 loops=1)\n                    Hash Cond: (agm_price.commodity_id = c.commodity_id)\n                    Buffers: shared hit=9965 read=1234\n                    I/O Timings: shared read=1.939\n                    ->  HashAggregate  (cost=28700.97..29247.69 rows=54672 width=12) (actual time=147.379..148.186 rows=7928 loops=1)\n                          Group Key: agm_price.market_id, agm_price.commodity_id\n                          Batches: 1  Memory Usage: 2065kB\n                          Buffers: shared hit=9963 read=1234\n                          I/O Timings: shared read=1.939\n                          ->  Seq Scan on agm_price  (cost=0.00..21199.27 rows=1000227 width=12) (actual time=0.003..44.937 rows=1000227 loops=1)\n                                Buffers: shared hit=9963 read=1234\n                                I/O Timings: shared read=1.939\n                    ->  Hash  (cost=4.53..4.53 rows=1 width=4) (actual time=0.014..0.014 rows=1 loops=1)\n                          Buckets: 1024  Batches: 1  Memory Usage: 9kB\n                          Buffers: shared hit=2\n                          ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.008..0.012 rows=1 loops=1)\n                                Filter: (name = 'Ridgeguard(Tori)'::text)\n                                Rows Removed by Filter: 201\n                                Buffers: shared hit=2\n              ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.42..1.90 rows=1 width=31) (actual time=0.009..0.009 rows=1 loops=79)\n                    Index Cond: ((market_id = agm_price.market_id) AND (commodity_id = agm_price.commodity_id) AND (arrival_date = (max(agm_price.arrival_date))))\n                    Buffers: shared hit=465\n        ->  Index Scan using agm_market_pkey on agm_market m  (cost=0.27..0.29 rows=1 width=26) (actual time=0.001..0.001 rows=1 loops=79)\n              Index Cond: (market_id = p.market_id)\n              Buffers: shared hit=237\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 0.372 ms\nExecution Time: 149.497 ms"
+    },
+    "Q2-index-market-commodity-date": {
+     "query": "Q2",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_mkt_comm_date ON agm_price (market_id, commodity_id, arrival_date)",
+     "build_seconds": 0.27882159801083617,
+     "agm_price_index_bytes_after": "99762176",
+     "paired": {
+      "a_ms": [
+       5329.599,
+       5338.477,
+       5356.555,
+       5358.347,
+       5335.061,
+       5370.62,
+       5398.292,
+       5398.242,
+       5506.617,
+       5345.068,
+       5369.128,
+       5346.48,
+       5342.047,
+       5340.431,
+       5327.394,
+       5412.904,
+       5367.943,
+       5353.691,
+       5394.834,
+       5354.258
+      ],
+      "b_ms": [
+       73.813,
+       72.319,
+       74.293,
+       69.703,
+       71.618,
+       70.129,
+       75.156,
+       70.108,
+       71.61,
+       69.236,
+       71.547,
+       70.059,
+       72.163,
+       70.377,
+       71.532,
+       69.803,
+       72.032,
+       72.321,
+       71.684,
+       69.993
+      ],
+      "n": 20,
+      "time_ratio": 0.013313898509673834,
+      "ratio_ci": [
+       0.01316681319886199,
+       0.013462626897540835
+      ],
+      "speedup": 75.10948046309677,
+      "speedup_ci": [
+       74.27970838162841,
+       75.94852185541981
+      ],
+      "measurable_improvement": true
+     },
+     "explain": "Sort  (cost=64790.31..64790.38 rows=25 width=45) (actual time=77.258..77.261 rows=79 loops=1)\n  Sort Key: m.district, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 31kB\n  Buffers: shared hit=101618\n  ->  Nested Loop  (cost=4.60..64789.73 rows=25 width=45) (actual time=5.991..77.227 rows=79 loops=1)\n        Buffers: shared hit=101618\n        ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.006..0.011 rows=1 loops=1)\n              Filter: (name = 'Ridgeguard(Tori)'::text)\n              Rows Removed by Filter: 201\n              Buffers: shared hit=2\n        ->  Nested Loop  (cost=4.60..64780.91 rows=430 width=49) (actual time=5.984..77.207 rows=79 loops=1)\n              Buffers: shared hit=101616\n              ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=26) (actual time=0.001..0.024 rows=430 loops=1)\n                    Buffers: shared hit=4\n              ->  Bitmap Heap Scan on agm_price p  (cost=4.60..150.62 rows=1 width=31) (actual time=0.179..0.179 rows=0 loops=430)\n                    Recheck Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id))\n                    Filter: (arrival_date = (SubPlan 2))\n                    Rows Removed by Filter: 46\n                    Heap Blocks: exact=20029\n                    Buffers: shared hit=101612\n                    ->  Bitmap Index Scan on agm_price_mkt_comm_date  (cost=0.00..4.59 rows=17 width=0) (actual time=0.004..0.004 rows=47 loops=430)\n                          Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id))\n                          Buffers: shared hit=1371\n                    SubPlan 2\n                      ->  Result  (cost=4.68..4.69 rows=1 width=4) (actual time=0.003..0.003 rows=1 loops=20053)\n                            Buffers: shared hit=80212\n                            InitPlan 1 (returns $2)\n                              ->  Limit  (cost=0.42..4.68 rows=1 width=4) (actual time=0.003..0.003 rows=1 loops=20053)\n                                    Buffers: shared hit=80212\n                                    ->  Index Only Scan Backward using agm_price_mkt_comm_date on agm_price p2  (cost=0.42..72.75 rows=17 width=4) (actual time=0.003..0.003 rows=1 loops=20053)\n                                          Index Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id) AND (arrival_date IS NOT NULL))\n                                          Heap Fetches: 20053\n                                          Buffers: shared hit=80212\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.228 ms\nExecution Time: 77.296 ms"
+    },
+    "Q3-rewrite-window": {
+     "query": "Q3",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT m.market, s.variety, s.grade, s.arrival_date, s.modal_price, s.prev_modal\nFROM (\n    SELECT p.market_id, p.variety, p.grade, p.arrival_date, p.modal_price,\n           first_value(p.modal_price) OVER (\n               PARTITION BY p.market_id, p.variety, p.grade\n               ORDER BY p.arrival_date\n               RANGE BETWEEN INTERVAL '7 days' PRECEDING AND INTERVAL '7 days' PRECEDING\n           ) AS prev_modal\n    FROM agm_price p\n    JOIN agm_commodity c ON c.commodity_id = p.commodity_id\n    WHERE c.name = 'Tomato'\n      AND p.arrival_date >= '2026-09-07'::date - 7 AND p.arrival_date < '2026-12-06'\n) s\nJOIN agm_market m ON m.market_id = s.market_id\nWHERE s.arrival_date >= '2026-09-07'\n  AND s.modal_price > 1.3 * s.prev_modal\nORDER BY s.arrival_date, m.market, s.variety, s.grade",
+     "equivalence": "tested_equal",
+     "rows": [
+      335,
+      335
+     ],
+     "paired": {
+      "a_ms": [
+       5.105,
+       5.122,
+       4.529,
+       5.208,
+       5.291,
+       5.156,
+       4.508,
+       5.101,
+       4.49,
+       5.237,
+       5.315,
+       5.164,
+       4.466,
+       5.129,
+       4.59,
+       5.084,
+       4.475,
+       5.12,
+       4.519,
+       5.402
+      ],
+      "b_ms": [
+       23.267,
+       24.602,
+       23.472,
+       23.18,
+       22.847,
+       23.082,
+       23.333,
+       22.905,
+       22.944,
+       22.18,
+       22.42,
+       23.279,
+       23.382,
+       22.549,
+       22.623,
+       22.579,
+       22.843,
+       23.297,
+       23.216,
+       22.796
+      ],
+      "n": 20,
+      "time_ratio": 4.663653199023746,
+      "ratio_ci": [
+       4.497677203828482,
+       4.835754140437385
+      ],
+      "speedup": 0.21442417721140425,
+      "speedup_ci": [
+       0.20679297808749886,
+       0.222336987445161
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Sort  (cost=18615.03..18615.06 rows=9 width=68) (actual time=22.375..23.486 rows=335 loops=1)\n  Sort Key: s.arrival_date, m.market, s.variety, s.grade\n  Sort Method: quicksort  Memory: 48kB\n  Buffers: shared hit=3184 read=8221\n  I/O Timings: shared read=10.446\n  ->  Hash Join  (cost=18556.51..18614.89 rows=9 width=68) (actual time=20.729..23.390 rows=335 loops=1)\n        Hash Cond: (s.market_id = m.market_id)\n        Buffers: shared hit=3184 read=8221\n        I/O Timings: shared read=10.446\n        ->  Subquery Scan on s  (cost=18542.83..18601.19 rows=9 width=59) (actual time=20.674..23.294 rows=335 loops=1)\n              Filter: ((s.arrival_date >= '2026-09-07'::date) AND (s.modal_price > (1.3 * s.prev_modal)))\n              Rows Removed by Filter: 1770\n              Buffers: shared hit=3180 read=8221\n              I/O Timings: shared read=10.446\n              ->  WindowAgg  (cost=18542.83..18594.67 rows=373 width=59) (actual time=20.660..23.055 rows=2105 loops=1)\n                    Buffers: shared hit=3180 read=8221\n                    I/O Timings: shared read=10.446\n                    ->  Gather Merge  (cost=18542.83..18586.27 rows=373 width=27) (actual time=20.655..22.055 rows=2105 loops=1)\n                          Workers Planned: 2\n                          Workers Launched: 2\n                          Buffers: shared hit=3180 read=8221\n                          I/O Timings: shared read=10.446\n                          ->  Sort  (cost=17542.81..17543.20 rows=155 width=27) (actual time=18.515..18.534 rows=702 loops=3)\n                                Sort Key: p.market_id, p.variety, p.grade, p.arrival_date\n                                Sort Method: quicksort  Memory: 66kB\n                                Buffers: shared hit=3180 read=8221\n                                I/O Timings: shared read=10.446\n                                Worker 0:  Sort Method: quicksort  Memory: 61kB\n                                Worker 1:  Sort Method: quicksort  Memory: 62kB\n                                ->  Hash Join  (cost=4.54..17537.17 rows=155 width=27) (actual time=15.410..18.212 rows=702 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=3076 read=8221\n                                      I/O Timings: shared read=10.446\n                                      ->  Parallel Seq Scan on agm_price p  (cost=0.00..17448.42 rows=31420 width=31) (actual time=15.301..17.143 rows=24492 loops=3)\n                                            Filter: ((arrival_date >= '2026-08-31'::date) AND (arrival_date < '2026-12-06'::date))\n                                            Rows Removed by Filter: 308917\n                                            Buffers: shared hit=2976 read=8221\n                                            I/O Timings: shared read=10.446\n                                      ->  Hash  (cost=4.53..4.53 rows=1 width=4) (actual time=0.032..0.032 rows=1 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 9kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.022..0.028 rows=1 loops=3)\n                                                  Filter: (name = 'Tomato'::text)\n                                                  Rows Removed by Filter: 201\n                                                  Buffers: shared hit=6\n        ->  Hash  (cost=8.30..8.30 rows=430 width=17) (actual time=0.052..0.052 rows=430 loops=1)\n              Buckets: 1024  Batches: 1  Memory Usage: 30kB\n              Buffers: shared hit=4\n              ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=17) (actual time=0.003..0.024 rows=430 loops=1)\n                    Buffers: shared hit=4\nPlanning:\n  Buffers: shared hit=8\nPlanning Time: 0.140 ms\nExecution Time: 23.524 ms"
+    },
+    "Q3-index-commodity-date": {
+     "query": "Q3",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_commodity_date ON agm_price (commodity_id, arrival_date)",
+     "build_seconds": 0.2153839690145105,
+     "agm_price_index_bytes_after": "80560128",
+     "paired": {
+      "a_ms": [
+       4.839,
+       4.516,
+       4.395,
+       4.603,
+       4.446,
+       4.64,
+       4.401,
+       4.522,
+       4.39,
+       4.542,
+       4.383,
+       4.681,
+       4.479,
+       4.941,
+       4.468,
+       4.562,
+       4.438,
+       4.55,
+       4.412,
+       4.552
+      ],
+      "b_ms": [
+       7.942,
+       7.884,
+       7.962,
+       7.948,
+       8.021,
+       7.956,
+       7.975,
+       7.975,
+       8.031,
+       8.406,
+       7.963,
+       8.014,
+       8.124,
+       8.067,
+       8.179,
+       8.012,
+       8.054,
+       7.905,
+       8.012,
+       7.94
+      ],
+      "n": 20,
+      "time_ratio": 1.767669828053106,
+      "ratio_ci": [
+       1.7385260119580002,
+       1.7973021971009682
+      ],
+      "speedup": 0.5657165066291764,
+      "speedup_ci": [
+       0.5563894606110151,
+       0.5751999067726105
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Sort  (cost=2133.50..2133.50 rows=1 width=41) (actual time=9.677..9.686 rows=335 loops=1)\n  Sort Key: p.arrival_date, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 48kB\n  Buffers: shared hit=22515\n  ->  Nested Loop  (cost=11.21..2133.49 rows=1 width=41) (actual time=0.133..9.591 rows=335 loops=1)\n        Join Filter: (prev.market_id = m.market_id)\n        Rows Removed by Join Filter: 59454\n        Buffers: shared hit=22515\n        ->  Nested Loop  (cost=11.21..2119.81 rows=1 width=36) (actual time=0.125..5.521 rows=335 loops=1)\n              Buffers: shared hit=21885\n              ->  Nested Loop  (cost=10.79..1678.46 rows=341 width=35) (actual time=0.094..0.622 rows=1942 loops=1)\n                    Buffers: shared hit=718\n                    ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.004..0.011 rows=1 loops=1)\n                          Filter: (name = 'Tomato'::text)\n                          Rows Removed by Filter: 201\n                          Buffers: shared hit=2\n                    ->  Bitmap Heap Scan on agm_price p  (cost=10.79..1668.95 rows=499 width=31) (actual time=0.089..0.456 rows=1942 loops=1)\n                          Recheck Cond: ((commodity_id = c.commodity_id) AND (arrival_date >= '2026-09-07'::date) AND (arrival_date < '2026-12-06'::date))\n                          Heap Blocks: exact=711\n                          Buffers: shared hit=716\n                          ->  Bitmap Index Scan on agm_price_commodity_date  (cost=0.00..10.66 rows=499 width=0) (actual time=0.048..0.048 rows=1942 loops=1)\n                                Index Cond: ((commodity_id = c.commodity_id) AND (arrival_date >= '2026-09-07'::date) AND (arrival_date < '2026-12-06'::date))\n                                Buffers: shared hit=5\n              ->  Index Scan using agm_price_commodity_date on agm_price prev  (cost=0.43..1.28 rows=1 width=31) (actual time=0.002..0.002 rows=0 loops=1942)\n                    Index Cond: ((commodity_id = p.commodity_id) AND (arrival_date = (p.arrival_date - 7)))\n                    Filter: ((market_id = p.market_id) AND (variety = p.variety) AND (grade = p.grade) AND (p.modal_price > (1.3 * modal_price)))\n                    Rows Removed by Filter: 21\n                    Buffers: shared hit=21167\n        ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=17) (actual time=0.000..0.006 rows=178 loops=335)\n              Buffers: shared hit=630\nPlanning:\n  Buffers: shared hit=80\nPlanning Time: 0.715 ms\nExecution Time: 9.708 ms"
+    },
+    "Q3-stats-market-commodity": {
+     "query": "Q3",
+     "kind": "stats",
+     "pairs_planned": 20,
+     "sql": "CREATE STATISTICS agm_price_mkt_comm (dependencies, ndistinct) ON market_id, commodity_id, variety FROM agm_price",
+     "build_seconds": 0.010540981020312756,
+     "agm_price_index_bytes_after": "69787648",
+     "paired": {
+      "a_ms": [
+       4.754,
+       4.661,
+       4.469,
+       4.679,
+       4.452,
+       4.633,
+       4.455,
+       4.572,
+       4.386,
+       4.582,
+       4.414,
+       4.567,
+       4.416,
+       4.558,
+       4.383,
+       4.565,
+       4.444,
+       4.552,
+       4.388,
+       4.687
+      ],
+      "b_ms": [
+       4.595,
+       4.36,
+       4.645,
+       4.447,
+       4.686,
+       4.454,
+       4.662,
+       4.408,
+       4.577,
+       4.403,
+       4.606,
+       4.376,
+       4.591,
+       4.411,
+       4.54,
+       4.41,
+       4.531,
+       4.462,
+       4.627,
+       4.396
+      ],
+      "n": 20,
+      "time_ratio": 0.9952825758240176,
+      "ratio_ci": [
+       0.9750539325667822,
+       1.0159308861318244
+      ],
+      "speedup": 1.0047397837464167,
+      "speedup_ci": [
+       0.9843189272525402,
+       1.0255842949810463
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Sort  (cost=4247.92..4247.92 rows=1 width=41) (actual time=4.985..4.994 rows=335 loops=1)\n  Sort Key: p.arrival_date, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 48kB\n  Buffers: shared hit=10903\n  ->  Nested Loop  (cost=0.85..4247.91 rows=1 width=41) (actual time=0.207..4.890 rows=335 loops=1)\n        Buffers: shared hit=10903\n        ->  Nested Loop  (cost=0.42..3758.12 rows=326 width=52) (actual time=0.181..2.183 rows=1942 loops=1)\n              Buffers: shared hit=3436\n              ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.005..0.010 rows=1 loops=1)\n                    Filter: (name = 'Tomato'::text)\n                    Rows Removed by Filter: 201\n                    Buffers: shared hit=2\n              ->  Nested Loop  (cost=0.42..3749.30 rows=430 width=48) (actual time=0.175..2.055 rows=1942 loops=1)\n                    Buffers: shared hit=3434\n                    ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=17) (actual time=0.001..0.017 rows=430 loops=1)\n                          Buffers: shared hit=4\n                    ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.42..8.69 rows=1 width=31) (actual time=0.003..0.004 rows=5 loops=430)\n                          Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id) AND (arrival_date >= '2026-09-07'::date) AND (arrival_date < '2026-12-06'::date))\n                          Buffers: shared hit=3430\n        ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price prev  (cost=0.43..1.49 rows=1 width=31) (actual time=0.001..0.001 rows=0 loops=1942)\n              Index Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id) AND (variety = p.variety) AND (grade = p.grade) AND (arrival_date = (p.arrival_date - 7)))\n              Filter: (p.modal_price > (1.3 * modal_price))\n              Rows Removed by Filter: 1\n              Buffers: shared hit=7467\nPlanning:\n  Buffers: shared hit=48\nPlanning Time: 0.664 ms\nExecution Time: 5.019 ms"
+    },
+    "Q4-rewrite-no-distinct": {
+     "query": "Q4",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT p.commodity_id, c.name AS commodity, p.arrival_date,\n       round(stddev_samp(p.modal_price), 2) AS sd_modal,\n       max(p.modal_price) - min(p.modal_price) AS spread,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE p.arrival_date BETWEEN '2026-10-07' AND '2026-12-05'\nGROUP BY p.commodity_id, c.name, p.arrival_date\nORDER BY commodity, p.arrival_date",
+     "equivalence": "tested_equal",
+     "rows": [
+      5713,
+      5713
+     ],
+     "paired": {
+      "a_ms": [
+       50.651,
+       50.654,
+       49.89,
+       49.88,
+       51.027,
+       50.435,
+       50.921,
+       50.611,
+       50.992,
+       51.596,
+       50.923,
+       50.905,
+       50.998,
+       49.674,
+       50.584,
+       50.831,
+       51.178,
+       50.514,
+       51.118,
+       49.734
+      ],
+      "b_ms": [
+       40.733,
+       40.029,
+       41.124,
+       40.961,
+       41.179,
+       41.387,
+       40.282,
+       41.487,
+       41.314,
+       41.612,
+       40.386,
+       39.796,
+       40.124,
+       40.485,
+       42.226,
+       40.099,
+       40.707,
+       41.435,
+       40.945,
+       40.421
+      ],
+      "n": 20,
+      "time_ratio": 0.8061054936671783,
+      "ratio_ci": [
+       0.7992029309840512,
+       0.8130676724624935
+      ],
+      "speedup": 1.240532421446164,
+      "speedup_ci": [
+       1.2299099249283334,
+       1.2512466624324179
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Finalize GroupAggregate  (cost=19863.41..26455.80 rows=45814 width=92) (actual time=27.569..41.911 rows=5713 loops=1)\n  Group Key: c.name, p.arrival_date, p.commodity_id\n  Buffers: shared hit=4548 read=6781\n  I/O Timings: shared read=8.998\n  ->  Gather Merge  (cost=19863.41..24890.49 rows=38178 width=124) (actual time=27.557..34.938 rows=11939 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=4548 read=6781\n        I/O Timings: shared read=8.998\n        ->  Partial GroupAggregate  (cost=18863.39..19483.78 rows=19089 width=124) (actual time=24.960..29.479 rows=3980 loops=3)\n              Group Key: c.name, p.arrival_date, p.commodity_id\n              Buffers: shared hit=4548 read=6781\n              I/O Timings: shared read=8.998\n              ->  Sort  (cost=18863.39..18911.11 rows=19089 width=25) (actual time=24.949..25.445 rows=14545 loops=3)\n                    Sort Key: c.name, p.arrival_date, p.commodity_id\n                    Sort Method: quicksort  Memory: 1220kB\n                    Buffers: shared hit=4548 read=6781\n                    I/O Timings: shared read=8.998\n                    Worker 0:  Sort Method: quicksort  Memory: 1177kB\n                    Worker 1:  Sort Method: quicksort  Memory: 1164kB\n                    ->  Hash Join  (cost=6.54..17506.12 rows=19089 width=25) (actual time=15.789..18.338 rows=14545 loops=3)\n                          Hash Cond: (p.commodity_id = c.commodity_id)\n                          Buffers: shared hit=4444 read=6781\n                          I/O Timings: shared read=8.998\n                          ->  Parallel Seq Scan on agm_price p  (cost=0.00..17448.42 rows=19089 width=13) (actual time=15.694..16.757 rows=14545 loops=3)\n                                Filter: ((arrival_date >= '2026-10-07'::date) AND (arrival_date <= '2026-12-05'::date))\n                                Rows Removed by Filter: 318864\n                                Buffers: shared hit=4416 read=6781\n                                I/O Timings: shared read=8.998\n                          ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.053..0.053 rows=202 loops=3)\n                                Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                Buffers: shared hit=6\n                                ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.024..0.033 rows=202 loops=3)\n                                      Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=4\nPlanning Time: 0.144 ms\nExecution Time: 42.175 ms"
+    },
+    "Q4-index-date": {
+     "query": "Q4",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_date ON agm_price (arrival_date)",
+     "build_seconds": 0.12805214599939063,
+     "agm_price_index_bytes_after": "77029376",
+     "paired": {
+      "a_ms": [
+       50.916,
+       49.994,
+       50.854,
+       50.246,
+       50.667,
+       50.309,
+       50.719,
+       50.034,
+       50.061,
+       50.218,
+       49.941,
+       49.538,
+       49.519,
+       49.602,
+       49.149,
+       49.755,
+       50.37,
+       51.479,
+       49.912,
+       51.529
+      ],
+      "b_ms": [
+       52.418,
+       52.256,
+       52.315,
+       50.223,
+       51.446,
+       50.199,
+       51.619,
+       50.399,
+       50.533,
+       50.306,
+       50.63,
+       50.197,
+       50.621,
+       50.232,
+       50.694,
+       50.183,
+       50.702,
+       50.483,
+       50.711,
+       50.2
+      ],
+      "n": 20,
+      "time_ratio": 1.0114703743480047,
+      "ratio_ci": [
+       1.0037498913899146,
+       1.019250240482738
+      ],
+      "speedup": 0.9886597031026257,
+      "speedup_ci": [
+       0.9811133324102816,
+       0.9962641177627207
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "GroupAggregate  (cost=4717.34..6748.71 rows=4125 width=92) (actual time=39.327..55.457 rows=5713 loops=1)\n  Group Key: c.name, p.arrival_date, p.commodity_id\n  Buffers: shared hit=544\n  ->  Unique  (cost=4717.34..5542.26 rows=41246 width=43) (actual time=39.313..45.076 rows=43635 loops=1)\n        Buffers: shared hit=544\n        ->  Sort  (cost=4717.34..4820.46 rows=41246 width=43) (actual time=39.312..40.684 rows=43635 loops=1)\n              Sort Key: c.name, p.arrival_date, p.commodity_id, p.market_id, p.variety, p.grade, p.modal_price\n              Sort Method: quicksort  Memory: 4755kB\n              Buffers: shared hit=544\n              ->  Hash Join  (cost=6.97..1555.43 rows=41246 width=43) (actual time=0.037..8.614 rows=43635 loops=1)\n                    Hash Cond: (p.commodity_id = c.commodity_id)\n                    Buffers: shared hit=544\n                    ->  Index Scan using agm_price_date on agm_price p  (cost=0.42..1438.35 rows=41246 width=31) (actual time=0.005..2.859 rows=43635 loops=1)\n                          Index Cond: ((arrival_date >= '2026-10-07'::date) AND (arrival_date <= '2026-12-05'::date))\n                          Buffers: shared hit=542\n                    ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.028..0.028 rows=202 loops=1)\n                          Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                          Buffers: shared hit=2\n                          ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.004..0.014 rows=202 loops=1)\n                                Buffers: shared hit=2\nPlanning:\n  Buffers: shared hit=6\nPlanning Time: 0.154 ms\nExecution Time: 56.195 ms"
+    },
+    "Q5-rewrite-date-range": {
+     "query": "Q5",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT c.name AS commodity, m.district,\n       to_char(p.arrival_date, 'YYYY-MM') AS month,\n       round(stddev_samp(p.modal_price), 2) AS sd_modal,\n       round(avg(p.modal_price), 2) AS avg_modal,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE p.arrival_date >= to_date('2026-06', 'YYYY-MM')\n  AND p.arrival_date < to_date('2026-11', 'YYYY-MM') + interval '1 month'\nGROUP BY c.name, m.district, to_char(p.arrival_date, 'YYYY-MM')\nHAVING count(*) >= 10\nORDER BY sd_modal DESC NULLS LAST, commodity, district, month\nLIMIT 50",
+     "equivalence": "tested_equal",
+     "rows": [
+      50,
+      50
+     ],
+     "paired": {
+      "a_ms": [
+       170.591,
+       175.706,
+       170.798,
+       171.28,
+       169.641,
+       169.76,
+       170.155,
+       169.875,
+       169.816,
+       172.302,
+       171.122,
+       172.151,
+       169.516,
+       169.835,
+       170.15,
+       170.718,
+       170.026,
+       171.011,
+       170.495,
+       169.47
+      ],
+      "b_ms": [
+       134.032,
+       132.848,
+       133.994,
+       135.17,
+       133.788,
+       134.16,
+       136.389,
+       136.582,
+       134.911,
+       134.404,
+       134.582,
+       134.325,
+       135.234,
+       135.589,
+       134.557,
+       135.677,
+       136.337,
+       133.979,
+       133.641,
+       133.934
+      ],
+      "n": 20,
+      "time_ratio": 0.7890508310488369,
+      "ratio_ci": [
+       0.7840821026167784,
+       0.7940510463139057
+      ],
+      "speedup": 1.2673454746518185,
+      "speedup_ci": [
+       1.2593648791751333,
+       1.2753766431635438
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Limit  (cost=48517.76..48517.88 rows=50 width=125) (actual time=135.996..137.662 rows=50 loops=1)\n  Buffers: shared hit=4538 read=6779\n  I/O Timings: shared read=8.856\n  ->  Sort  (cost=48517.76..48631.31 rows=45419 width=125) (actual time=135.995..137.659 rows=50 loops=1)\n        Sort Key: (round(stddev_samp(p.modal_price), 2)) DESC NULLS LAST, c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n        Sort Method: top-N heapsort  Memory: 37kB\n        Buffers: shared hit=4538 read=6779\n        I/O Timings: shared read=8.856\n        ->  Finalize GroupAggregate  (cost=26664.04..47008.97 rows=45419 width=125) (actual time=109.845..137.077 rows=3706 loops=1)\n              Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n              Filter: (count(*) >= 10)\n              Rows Removed by Filter: 2824\n              Buffers: shared hit=4538 read=6779\n              I/O Timings: shared read=8.856\n              ->  Gather Merge  (cost=26664.04..41899.32 rows=113548 width=125) (actual time=109.824..125.985 rows=16648 loops=1)\n                    Workers Planned: 2\n                    Workers Launched: 2\n                    Buffers: shared hit=4538 read=6779\n                    I/O Timings: shared read=8.856\n                    ->  Partial GroupAggregate  (cost=25664.02..27793.04 rows=56774 width=125) (actual time=107.077..118.086 rows=5549 loops=3)\n                          Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                          Buffers: shared hit=4538 read=6779\n                          I/O Timings: shared read=8.856\n                          ->  Sort  (cost=25664.02..25805.95 rows=56774 width=58) (actual time=107.068..108.672 rows=45440 loops=3)\n                                Sort Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                                Sort Method: quicksort  Memory: 4397kB\n                                Buffers: shared hit=4538 read=6779\n                                I/O Timings: shared read=8.856\n                                Worker 0:  Sort Method: quicksort  Memory: 4439kB\n                                Worker 1:  Sort Method: quicksort  Memory: 4372kB\n                                ->  Hash Join  (cost=20.22..21180.88 rows=56774 width=58) (actual time=43.550..76.231 rows=45440 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=4464 read=6779\n                                      I/O Timings: shared read=8.856\n                                      ->  Hash Join  (cost=13.68..20738.30 rows=56774 width=22) (actual time=43.490..64.170 rows=45440 loops=3)\n                                            Hash Cond: (p.market_id = m.market_id)\n                                            Buffers: shared hit=4430 read=6779\n                                            I/O Timings: shared read=8.856\n                                            ->  Parallel Seq Scan on agm_price p  (cost=0.00..20574.13 rows=56774 width=17) (actual time=43.393..59.000 rows=45440 loops=3)\n                                                  Filter: ((arrival_date >= to_date('2026-06'::text, 'YYYY-MM'::text)) AND (arrival_date < (to_date('2026-11'::text, 'YYYY-MM'::text) + '1 mon'::interval)))\n                                                  Rows Removed by Filter: 287969\n                                                  Buffers: shared hit=4418 read=6779\n                                                  I/O Timings: shared read=8.856\n                                            ->  Hash  (cost=8.30..8.30 rows=430 width=13) (actual time=0.077..0.077 rows=430 loops=3)\n                                                  Buckets: 1024  Batches: 1  Memory Usage: 28kB\n                                                  Buffers: shared hit=12\n                                                  ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=13) (actual time=0.016..0.038 rows=430 loops=3)\n                                                        Buffers: shared hit=12\n                                      ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.037..0.037 rows=202 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.007..0.019 rows=202 loops=3)\n                                                  Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.411 ms\nExecution Time: 138.202 ms"
+    },
+    "Q5-index-date": {
+     "query": "Q5",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_date ON agm_price (arrival_date)",
+     "build_seconds": 0.1264094700163696,
+     "agm_price_index_bytes_after": "77029376",
+     "paired": {
+      "a_ms": [
+       170.579,
+       171.131,
+       170.855,
+       171.838,
+       171.075,
+       170.492,
+       172.077,
+       170.146,
+       172.147,
+       169.454,
+       169.541,
+       174.708,
+       174.734,
+       178.158,
+       169.973,
+       170.536,
+       170.729,
+       170.384,
+       169.377,
+       171.377
+      ],
+      "b_ms": [
+       170.869,
+       170.045,
+       170.869,
+       171.362,
+       170.21,
+       171.253,
+       170.74,
+       170.358,
+       170.697,
+       171.736,
+       173.598,
+       170.322,
+       170.315,
+       170.503,
+       170.787,
+       172.847,
+       170.065,
+       170.771,
+       169.971,
+       171.228
+      ],
+      "n": 20,
+      "time_ratio": 0.9969206727071888,
+      "ratio_ci": [
+       0.9899692025704866,
+       1.0039209554099142
+      ],
+      "speedup": 1.00308883883855,
+      "speedup_ci": [
+       0.9960943584365034,
+       1.010132433820636
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Limit  (cost=23574.85..23574.97 rows=50 width=125) (actual time=173.398..174.919 rows=50 loops=1)\n  Buffers: shared hit=2362 read=8955\n  I/O Timings: shared read=11.947\n  ->  Sort  (cost=23574.85..23579.02 rows=1667 width=125) (actual time=173.397..174.915 rows=50 loops=1)\n        Sort Key: (round(stddev_samp(p.modal_price), 2)) DESC NULLS LAST, c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n        Sort Method: top-N heapsort  Memory: 37kB\n        Buffers: shared hit=2362 read=8955\n        I/O Timings: shared read=11.947\n        ->  Finalize GroupAggregate  (cost=22772.68..23519.47 rows=1667 width=125) (actual time=147.504..174.321 rows=3706 loops=1)\n              Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n              Filter: (count(*) >= 10)\n              Rows Removed by Filter: 2824\n              Buffers: shared hit=2362 read=8955\n              I/O Timings: shared read=11.947\n              ->  Gather Merge  (cost=22772.68..23331.93 rows=4168 width=125) (actual time=147.479..163.454 rows=16647 loops=1)\n                    Workers Planned: 2\n                    Workers Launched: 2\n                    Buffers: shared hit=2362 read=8955\n                    I/O Timings: shared read=11.947\n                    ->  Partial GroupAggregate  (cost=21772.66..21850.81 rows=2084 width=125) (actual time=145.024..156.339 rows=5549 loops=3)\n                          Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                          Buffers: shared hit=2362 read=8955\n                          I/O Timings: shared read=11.947\n                          ->  Sort  (cost=21772.66..21777.87 rows=2084 width=58) (actual time=145.015..146.719 rows=45440 loops=3)\n                                Sort Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                                Sort Method: quicksort  Memory: 4428kB\n                                Buffers: shared hit=2362 read=8955\n                                I/O Timings: shared read=11.947\n                                Worker 0:  Sort Method: quicksort  Memory: 4374kB\n                                Worker 1:  Sort Method: quicksort  Memory: 4406kB\n                                ->  Hash Join  (cost=20.22..21657.78 rows=2084 width=58) (actual time=73.254..114.451 rows=45440 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=2288 read=8955\n                                      I/O Timings: shared read=11.947\n                                      ->  Hash Join  (cost=13.68..21635.23 rows=2084 width=22) (actual time=73.198..102.919 rows=45440 loops=3)\n                                            Hash Cond: (p.market_id = m.market_id)\n                                            Buffers: shared hit=2254 read=8955\n                                            I/O Timings: shared read=11.947\n                                            ->  Parallel Seq Scan on agm_price p  (cost=0.00..21616.03 rows=2084 width=17) (actual time=73.092..97.611 rows=45440 loops=3)\n                                                  Filter: ((to_char((arrival_date)::timestamp with time zone, 'YYYY-MM'::text) >= '2026-06'::text) AND (to_char((arrival_date)::timestamp with time zone, 'YYYY-MM'::text) <= '2026-11'::text))\n                                                  Rows Removed by Filter: 287969\n                                                  Buffers: shared hit=2242 read=8955\n                                                  I/O Timings: shared read=11.947\n                                            ->  Hash  (cost=8.30..8.30 rows=430 width=13) (actual time=0.081..0.082 rows=430 loops=3)\n                                                  Buckets: 1024  Batches: 1  Memory Usage: 28kB\n                                                  Buffers: shared hit=12\n                                                  ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=13) (actual time=0.022..0.043 rows=430 loops=3)\n                                                        Buffers: shared hit=12\n                                      ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.034..0.035 rows=202 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.008..0.017 rows=202 loops=3)\n                                                  Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.226 ms\nExecution Time: 175.270 ms"
+    }
+   }
+  },
+  "full": {
+   "template": "agm_golden",
+   "queries": {
+    "Q1": {
+     "sql": "SELECT m.district,\n       date_trunc('month', p.arrival_date)::date AS month,\n       round(avg(p.modal_price), 2) AS avg_modal,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE c.name = 'Raddish'\n  AND extract(year FROM p.arrival_date) = 2022\nGROUP BY m.district, date_trunc('month', p.arrival_date)\nORDER BY m.district, month",
+     "warmup_ms": [
+      135.316,
+      137.333
+     ],
+     "runs_ms": [
+      136.45,
+      136.609,
+      135.208,
+      135.953,
+      136.672,
+      135.673,
+      135.817,
+      137.426,
+      137.579,
+      136.507,
+      137.177,
+      136.764,
+      136.914,
+      137.417,
+      135.966
+     ],
+     "timeouts": 0,
+     "median_ms": 136.609,
+     "p10_ms": 135.7306,
+     "p90_ms": 137.42239999999998,
+     "reduced_n": false,
+     "bottleneck": false,
+     "explain": "Incremental Sort  (cost=71233.40..71250.53 rows=100 width=61) (actual time=135.466..137.544 rows=121 loops=1)\n  Sort Key: m.district, (((date_trunc('month'::text, (p.arrival_date)::timestamp with time zone)))::date)\n  Presorted Key: m.district\n  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB\n  Buffers: shared hit=12911 read=43162\n  I/O Timings: shared read=54.517\n  ->  Finalize GroupAggregate  (cost=71233.05..71247.81 rows=100 width=61) (actual time=135.340..137.522 rows=121 loops=1)\n        Group Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n        Buffers: shared hit=12911 read=43162\n        I/O Timings: shared read=54.517\n        ->  Gather Merge  (cost=71233.05..71244.01 rows=84 width=61) (actual time=135.324..137.384 rows=356 loops=1)\n              Workers Planned: 2\n              Workers Launched: 2\n              Buffers: shared hit=12911 read=43162\n              I/O Timings: shared read=54.517\n              ->  Partial GroupAggregate  (cost=70233.03..70234.29 rows=42 width=61) (actual time=133.066..133.247 rows=119 loops=3)\n                    Group Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n                    Buffers: shared hit=12911 read=43162\n                    I/O Timings: shared read=54.517\n                    ->  Sort  (cost=70233.03..70233.13 rows=42 width=26) (actual time=133.052..133.086 rows=1235 loops=3)\n                          Sort Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n                          Sort Method: quicksort  Memory: 121kB\n                          Buffers: shared hit=12911 read=43162\n                          I/O Timings: shared read=54.517\n                          Worker 0:  Sort Method: quicksort  Memory: 120kB\n                          Worker 1:  Sort Method: quicksort  Memory: 119kB\n                          ->  Nested Loop  (cost=4.81..70231.89 rows=42 width=26) (actual time=100.628..132.621 rows=1235 loops=3)\n                                Buffers: shared hit=12879 read=43162\n                                I/O Timings: shared read=54.517\n                                ->  Hash Join  (cost=4.54..70219.44 rows=42 width=13) (actual time=100.605..131.607 rows=1235 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=1762 read=43162\n                                      I/O Timings: shared read=54.517\n                                      ->  Parallel Seq Scan on agm_price p  (cost=0.00..70192.29 rows=8434 width=17) (actual time=100.519..128.983 rows=62148 loops=3)\n                                            Filter: (EXTRACT(year FROM arrival_date) = '2022'::numeric)\n                                            Rows Removed by Filter: 1287203\n                                            Buffers: shared hit=1728 read=43162\n                                            I/O Timings: shared read=54.517\n                                      ->  Hash  (cost=4.53..4.53 rows=1 width=4) (actual time=0.032..0.033 rows=1 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 9kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.024..0.028 rows=1 loops=3)\n                                                  Filter: (name = 'Raddish'::text)\n                                                  Rows Removed by Filter: 201\n                                                  Buffers: shared hit=6\n                                ->  Index Scan using agm_market_pkey on agm_market m  (cost=0.27..0.29 rows=1 width=13) (actual time=0.000..0.000 rows=1 loops=3705)\n                                      Index Cond: (market_id = p.market_id)\n                                      Buffers: shared hit=11117\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 0.215 ms\nExecution Time: 137.597 ms"
+    },
+    "Q2": {
+     "sql": "SELECT m.district, m.market, p.variety, p.grade, p.arrival_date, p.modal_price\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE c.name = 'Ridgeguard(Tori)'\n  AND p.arrival_date = (\n      SELECT max(p2.arrival_date)\n      FROM agm_price p2\n      WHERE p2.market_id = p.market_id\n        AND p2.commodity_id = p.commodity_id\n  )\nORDER BY m.district, m.market, p.variety, p.grade",
+     "warmup_ms": [
+      9701.631,
+      9548.088
+     ],
+     "runs_ms": [
+      9491.231,
+      9525.669,
+      9540.389,
+      9284.988,
+      9621.497,
+      9355.16,
+      9374.99,
+      9262.09,
+      9409.057,
+      9292.148,
+      9286.242,
+      9331.718,
+      9349.702,
+      9390.247,
+      9379.619
+     ],
+     "timeouts": 0,
+     "median_ms": 9374.99,
+     "p10_ms": 9285.489599999999,
+     "p90_ms": 9534.501,
+     "reduced_n": false,
+     "bottleneck": true,
+     "explain": "Sort  (cost=266669.84..266670.09 rows=100 width=44) (actual time=13799.449..13799.453 rows=91 loops=1)\n  Sort Key: m.district, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 32kB\n  Buffers: shared hit=2454835\n  ->  Nested Loop  (cost=5.06..266666.51 rows=100 width=44) (actual time=2193.902..13799.404 rows=91 loops=1)\n        Buffers: shared hit=2454835\n        ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=4.098..4.103 rows=1 loops=1)\n              Filter: (name = 'Ridgeguard(Tori)'::text)\n              Rows Removed by Filter: 201\n              Buffers: shared hit=2\n        ->  Nested Loop  (cost=5.06..266657.69 rows=430 width=48) (actual time=2189.800..13795.284 rows=91 loops=1)\n              Buffers: shared hit=2454833\n              ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=26) (actual time=0.004..0.036 rows=430 loops=1)\n                    Buffers: shared hit=4\n              ->  Bitmap Heap Scan on agm_price p  (cost=5.06..620.10 rows=1 width=30) (actual time=32.080..32.080 rows=0 loops=430)\n                    Recheck Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id))\n                    Filter: (arrival_date = (SubPlan 1))\n                    Rows Removed by Filter: 123\n                    Heap Blocks: exact=52836\n                    Buffers: shared hit=2454829\n                    ->  Bitmap Index Scan on agm_price_market_id_commodity_id_variety_grade_arrival_date_key  (cost=0.00..5.06 rows=63 width=0) (actual time=0.012..0.012 rows=123 loops=430)\n                          Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id))\n                          Buffers: shared hit=1914\n                    SubPlan 1\n                      ->  Aggregate  (cost=5.85..5.86 rows=1 width=4) (actual time=0.259..0.259 rows=1 loops=53010)\n                            Buffers: shared hit=2400079\n                            ->  Index Only Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p2  (cost=0.43..5.69 rows=63 width=4) (actual time=0.001..0.173 rows=3048 loops=53010)\n                                  Index Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id))\n                                  Heap Fetches: 0\n                                  Buffers: shared hit=2400079\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 0.215 ms\nJIT:\n  Functions: 21\n  Options: Inlining false, Optimization false, Expressions true, Deforming true\n  Timing: Generation 0.400 ms, Inlining 0.000 ms, Optimization 0.214 ms, Emission 3.912 ms, Total 4.526 ms\nExecution Time: 13799.924 ms"
+    },
+    "Q3": {
+     "sql": "SELECT m.market, p.variety, p.grade, p.arrival_date,\n       p.modal_price, prev.modal_price AS prev_modal\nFROM agm_price p\nJOIN agm_price prev\n  ON prev.market_id = p.market_id\n AND prev.commodity_id = p.commodity_id\n AND prev.variety = p.variety\n AND prev.grade = p.grade\n AND prev.arrival_date = p.arrival_date - 7\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE c.name = 'Tomato'\n  AND p.arrival_date >= '2026-09-07' AND p.arrival_date < '2026-12-06'\n  AND p.modal_price > 1.3 * prev.modal_price\nORDER BY p.arrival_date, m.market, p.variety, p.grade",
+     "warmup_ms": [
+      12.295,
+      7.148
+     ],
+     "runs_ms": [
+      6.74,
+      6.686,
+      6.584,
+      6.631,
+      6.618,
+      6.627,
+      6.591,
+      6.756,
+      6.697,
+      6.643,
+      6.586,
+      6.582,
+      6.565,
+      6.621,
+      6.566
+     ],
+     "timeouts": 0,
+     "median_ms": 6.621,
+     "p10_ms": 6.5724,
+     "p90_ms": 6.7228,
+     "reduced_n": false,
+     "bottleneck": false,
+     "explain": "Sort  (cost=5673.44..5673.45 rows=1 width=40) (actual time=6.818..6.826 rows=335 loops=1)\n  Sort Key: p.arrival_date, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 48kB\n  Buffers: shared hit=11727\n  ->  Nested Loop  (cost=0.86..5673.43 rows=1 width=40) (actual time=0.631..6.727 rows=335 loops=1)\n        Buffers: shared hit=11727\n        ->  Nested Loop  (cost=0.43..4056.98 rows=328 width=51) (actual time=0.607..3.975 rows=1942 loops=1)\n              Buffers: shared hit=4260\n              ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.005..0.010 rows=1 loops=1)\n                    Filter: (name = 'Tomato'::text)\n                    Rows Removed by Filter: 201\n                    Buffers: shared hit=2\n              ->  Nested Loop  (cost=0.43..4048.15 rows=430 width=47) (actual time=0.602..3.853 rows=1942 loops=1)\n                    Buffers: shared hit=4258\n                    ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=17) (actual time=0.001..0.017 rows=430 loops=1)\n                          Buffers: shared hit=4\n                    ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.43..9.38 rows=1 width=30) (actual time=0.007..0.008 rows=5 loops=430)\n                          Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id) AND (arrival_date >= '2026-09-07'::date) AND (arrival_date < '2026-12-06'::date))\n                          Buffers: shared hit=4254\n        ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price prev  (cost=0.43..4.92 rows=1 width=30) (actual time=0.001..0.001 rows=0 loops=1942)\n              Index Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id) AND (variety = p.variety) AND (grade = p.grade) AND (arrival_date = (p.arrival_date - 7)))\n              Filter: (p.modal_price > (1.3 * modal_price))\n              Rows Removed by Filter: 1\n              Buffers: shared hit=7467\nPlanning:\n  Buffers: shared hit=52\nPlanning Time: 0.608 ms\nExecution Time: 6.847 ms"
+    },
+    "Q4": {
+     "sql": "SELECT s.commodity_id, s.commodity, s.arrival_date,\n       round(stddev_samp(s.modal_price), 2) AS sd_modal,\n       max(s.modal_price) - min(s.modal_price) AS spread,\n       count(*) AS n\nFROM (\n    SELECT DISTINCT p.commodity_id, c.name AS commodity, p.arrival_date,\n           p.market_id, p.variety, p.grade, p.modal_price\n    FROM agm_price p\n    JOIN agm_commodity c ON c.commodity_id = p.commodity_id\n    WHERE p.arrival_date BETWEEN '2026-10-07' AND '2026-12-05'\n    ORDER BY c.name, p.arrival_date\n) s\nGROUP BY s.commodity_id, s.commodity, s.arrival_date\nORDER BY s.commodity, s.arrival_date",
+     "warmup_ms": [
+      112.561,
+      112.817
+     ],
+     "runs_ms": [
+      112.556,
+      113.016,
+      113.342,
+      113.399,
+      114.585,
+      113.737,
+      113.983,
+      115.01,
+      114.418,
+      113.845,
+      113.698,
+      113.368,
+      112.872,
+      112.667,
+      114.82
+     ],
+     "timeouts": 0,
+     "median_ms": 113.698,
+     "p10_ms": 112.749,
+     "p90_ms": 114.726,
+     "reduced_n": false,
+     "bottleneck": false,
+     "explain": "GroupAggregate  (cost=72512.88..78683.62 rows=3584 width=92) (actual time=83.370..115.103 rows=5713 loops=1)\n  Group Key: c.name, p.arrival_date, p.commodity_id\n  Buffers: shared hit=30299 read=14767\n  I/O Timings: shared read=20.336\n  ->  Unique  (cost=72512.88..77635.30 rows=35840 width=42) (actual time=83.355..104.408 rows=43635 loops=1)\n        Buffers: shared hit=30299 read=14767\n        I/O Timings: shared read=20.336\n        ->  Gather Merge  (cost=72512.88..77008.10 rows=35840 width=42) (actual time=83.354..100.165 rows=43635 loops=1)\n              Workers Planned: 2\n              Workers Launched: 2\n              Buffers: shared hit=30299 read=14767\n              I/O Timings: shared read=20.336\n              ->  Unique  (cost=71512.85..71871.25 rows=17920 width=42) (actual time=73.656..76.037 rows=14545 loops=3)\n                    Buffers: shared hit=30299 read=14767\n                    I/O Timings: shared read=20.336\n                    ->  Sort  (cost=71512.85..71557.65 rows=17920 width=42) (actual time=73.656..74.220 rows=14545 loops=3)\n                          Sort Key: c.name, p.arrival_date, p.commodity_id, p.market_id, p.variety, p.grade, p.modal_price\n                          Sort Method: quicksort  Memory: 1507kB\n                          Buffers: shared hit=30299 read=14767\n                          I/O Timings: shared read=20.336\n                          Worker 0:  Sort Method: quicksort  Memory: 1410kB\n                          Worker 1:  Sort Method: quicksort  Memory: 1456kB\n                          ->  Hash Join  (cost=6.54..70246.87 rows=17920 width=42) (actual time=62.034..64.640 rows=14545 loops=3)\n                                Hash Cond: (p.commodity_id = c.commodity_id)\n                                Buffers: shared hit=30181 read=14767\n                                I/O Timings: shared read=20.336\n                                ->  Parallel Seq Scan on agm_price p  (cost=0.00..70192.29 rows=17920 width=30) (actual time=61.922..62.984 rows=14545 loops=3)\n                                      Filter: ((arrival_date >= '2026-10-07'::date) AND (arrival_date <= '2026-12-05'::date))\n                                      Rows Removed by Filter: 1334807\n                                      Buffers: shared hit=30123 read=14767\n                                      I/O Timings: shared read=20.336\n                                ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.053..0.053 rows=202 loops=3)\n                                      Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                      Buffers: shared hit=6\n                                      ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.021..0.031 rows=202 loops=3)\n                                            Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=4\nPlanning Time: 0.158 ms\nExecution Time: 115.528 ms"
+    },
+    "Q5": {
+     "sql": "SELECT c.name AS commodity, m.district,\n       to_char(p.arrival_date, 'YYYY-MM') AS month,\n       round(stddev_samp(p.modal_price), 2) AS sd_modal,\n       round(avg(p.modal_price), 2) AS avg_modal,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE to_char(p.arrival_date, 'YYYY-MM') BETWEEN '2026-06' AND '2026-11'\nGROUP BY c.name, m.district, to_char(p.arrival_date, 'YYYY-MM')\nHAVING count(*) >= 10\nORDER BY sd_modal DESC NULLS LAST, commodity, district, month\nLIMIT 50",
+     "warmup_ms": [
+      428.483,
+      431.028
+     ],
+     "runs_ms": [
+      432.091,
+      432.052,
+      431.398,
+      434.239,
+      434.646,
+      434.107,
+      434.402,
+      434.517,
+      434.804,
+      433.98,
+      433.969,
+      435.864,
+      435.452,
+      433.587,
+      436.264
+     ],
+     "timeouts": 0,
+     "median_ms": 434.239,
+     "p10_ms": 432.0676,
+     "p90_ms": 435.69919999999996,
+     "reduced_n": false,
+     "bottleneck": false,
+     "explain": "Limit  (cost=91964.31..91964.43 rows=50 width=125) (actual time=422.254..433.770 rows=50 loops=1)\n  Buffers: shared hit=31971 read=13039\n  I/O Timings: shared read=18.317\n  ->  Sort  (cost=91964.31..91981.18 rows=6747 width=125) (actual time=422.253..433.767 rows=50 loops=1)\n        Sort Key: (round(stddev_samp(p.modal_price), 2)) DESC NULLS LAST, c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n        Sort Method: top-N heapsort  Memory: 37kB\n        Buffers: shared hit=31971 read=13039\n        I/O Timings: shared read=18.317\n        ->  Finalize GroupAggregate  (cost=88717.85..91740.18 rows=6747 width=125) (actual time=396.220..433.166 rows=3706 loops=1)\n              Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n              Filter: (count(*) >= 10)\n              Rows Removed by Filter: 2824\n              Buffers: shared hit=31971 read=13039\n              I/O Timings: shared read=18.317\n              ->  Gather Merge  (cost=88717.85..90981.11 rows=16868 width=125) (actual time=396.194..422.190 rows=16653 loops=1)\n                    Workers Planned: 2\n                    Workers Launched: 2\n                    Buffers: shared hit=31971 read=13039\n                    I/O Timings: shared read=18.317\n                    ->  Partial GroupAggregate  (cost=87717.83..88034.10 rows=8434 width=125) (actual time=386.454..397.548 rows=5551 loops=3)\n                          Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                          Buffers: shared hit=31971 read=13039\n                          I/O Timings: shared read=18.317\n                          ->  Sort  (cost=87717.83..87738.91 rows=8434 width=58) (actual time=386.442..388.157 rows=45440 loops=3)\n                                Sort Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                                Sort Method: quicksort  Memory: 4430kB\n                                Buffers: shared hit=31971 read=13039\n                                I/O Timings: shared read=18.317\n                                Worker 0:  Sort Method: quicksort  Memory: 4418kB\n                                Worker 1:  Sort Method: quicksort  Memory: 4360kB\n                                ->  Hash Join  (cost=20.22..87167.85 rows=8434 width=58) (actual time=314.568..355.744 rows=45440 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=31897 read=13039\n                                      I/O Timings: shared read=18.317\n                                      ->  Hash Join  (cost=13.68..87096.53 rows=8434 width=22) (actual time=314.505..344.378 rows=45440 loops=3)\n                                            Hash Cond: (p.market_id = m.market_id)\n                                            Buffers: shared hit=31863 read=13039\n                                            I/O Timings: shared read=18.317\n                                            ->  Parallel Seq Scan on agm_price p  (cost=0.00..87060.49 rows=8434 width=17) (actual time=314.412..339.212 rows=45440 loops=3)\n                                                  Filter: ((to_char((arrival_date)::timestamp with time zone, 'YYYY-MM'::text) >= '2026-06'::text) AND (to_char((arrival_date)::timestamp with time zone, 'YYYY-MM'::text) <= '2026-11'::text))\n                                                  Rows Removed by Filter: 1303912\n                                                  Buffers: shared hit=31851 read=13039\n                                                  I/O Timings: shared read=18.317\n                                            ->  Hash  (cost=8.30..8.30 rows=430 width=13) (actual time=0.076..0.076 rows=430 loops=3)\n                                                  Buckets: 1024  Batches: 1  Memory Usage: 28kB\n                                                  Buffers: shared hit=12\n                                                  ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=13) (actual time=0.017..0.040 rows=430 loops=3)\n                                                        Buffers: shared hit=12\n                                      ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.040..0.041 rows=202 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.011..0.021 rows=202 loops=3)\n                                                  Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 0.235 ms\nExecution Time: 434.226 ms"
+    }
+   },
+   "rows": 4048055,
+   "agm_price_bytes": 774406144,
+   "candidates": {
+    "Q1-rewrite-range": {
+     "query": "Q1",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT m.district,\n       date_trunc('month', p.arrival_date)::date AS month,\n       round(avg(p.modal_price), 2) AS avg_modal,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE c.name = 'Raddish'\n  AND p.arrival_date >= (2022 || '-01-01')::date\n  AND p.arrival_date < ((2022 + 1) || '-01-01')::date\nGROUP BY m.district, date_trunc('month', p.arrival_date)\nORDER BY m.district, month",
+     "equivalence": "tested_equal",
+     "rows": [
+      121,
+      121
+     ],
+     "paired": {
+      "a_ms": [
+       137.067,
+       134.994,
+       135.851,
+       137.427,
+       137.157,
+       135.94,
+       136.74,
+       138.751,
+       137.413,
+       136.012,
+       138.259,
+       136.389,
+       137.533,
+       136.322,
+       136.714,
+       136.834,
+       137.673,
+       135.97,
+       136.543,
+       136.389
+      ],
+      "b_ms": [
+       5.683,
+       5.209,
+       5.438,
+       4.772,
+       5.315,
+       4.759,
+       5.348,
+       4.985,
+       5.352,
+       5.08,
+       5.424,
+       5.271,
+       5.327,
+       4.537,
+       5.331,
+       4.474,
+       5.329,
+       4.492,
+       5.656,
+       5.295
+      ],
+      "n": 20,
+      "time_ratio": 0.037582351969403835,
+      "ratio_ci": [
+       0.03633670232539518,
+       0.03887070342552862
+      ],
+      "speedup": 26.608233588310544,
+      "speedup_ci": [
+       25.72631601370102,
+       27.520383964538105
+      ],
+      "measurable_improvement": true
+     },
+     "explain": "Incremental Sort  (cost=7577.94..7648.81 rows=955 width=61) (actual time=5.421..5.733 rows=121 loops=1)\n  Sort Key: m.district, (((date_trunc('month'::text, (p.arrival_date)::timestamp with time zone)))::date)\n  Presorted Key: m.district\n  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB\n  Buffers: shared hit=5426\n  ->  GroupAggregate  (cost=7576.59..7614.79 rows=955 width=61) (actual time=5.262..5.712 rows=121 loops=1)\n        Group Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n        Buffers: shared hit=5426\n        ->  Sort  (cost=7576.59..7578.98 rows=955 width=26) (actual time=5.245..5.337 rows=3705 loops=1)\n              Sort Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n              Sort Method: quicksort  Memory: 311kB\n              Buffers: shared hit=5426\n              ->  Nested Loop  (cost=0.44..7529.32 rows=955 width=26) (actual time=0.136..4.482 rows=3705 loops=1)\n                    Buffers: shared hit=5426\n                    ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.007..0.011 rows=1 loops=1)\n                          Filter: (name = 'Raddish'::text)\n                          Rows Removed by Filter: 201\n                          Buffers: shared hit=2\n                    ->  Nested Loop  (cost=0.44..7507.12 rows=1290 width=22) (actual time=0.128..3.962 rows=3705 loops=1)\n                          Buffers: shared hit=5424\n                          ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=13) (actual time=0.001..0.019 rows=430 loops=1)\n                                Buffers: shared hit=4\n                          ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.44..17.41 rows=3 width=17) (actual time=0.004..0.008 rows=9 loops=430)\n                                Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id) AND (arrival_date >= ('2022-01-01'::cstring)::date) AND (arrival_date < ('2023-01-01'::cstring)::date))\n                                Buffers: shared hit=5420\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 0.240 ms\nExecution Time: 5.757 ms"
+    },
+    "Q1-index-commodity-date": {
+     "query": "Q1",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_commodity_date ON agm_price (commodity_id, arrival_date)",
+     "build_seconds": 0.9389735069999006,
+     "agm_price_index_bytes_after": "450854912",
+     "paired": {
+      "a_ms": [
+       137.553,
+       136.461,
+       137.373,
+       136.502,
+       137.225,
+       136.692,
+       137.12,
+       136.312,
+       137.041,
+       137.434,
+       138.003,
+       136.484,
+       138.815,
+       136.085,
+       137.84,
+       137.317,
+       136.843,
+       136.325,
+       136.787,
+       136.396
+      ],
+      "b_ms": [
+       24.881,
+       24.543,
+       25.448,
+       24.053,
+       25.012,
+       24.078,
+       24.938,
+       24.032,
+       24.865,
+       24.071,
+       25.047,
+       24.119,
+       25.967,
+       24.653,
+       26.982,
+       24.076,
+       24.926,
+       23.995,
+       24.969,
+       24.078
+      ],
+      "n": 20,
+      "time_ratio": 0.18044184733256421,
+      "ratio_ci": [
+       0.17816157352390924,
+       0.18275130615872656
+      ],
+      "speedup": 5.5419516857247935,
+      "speedup_ci": [
+       5.471917115226861,
+       5.6128826223338235
+      ],
+      "measurable_improvement": true
+     },
+     "explain": "Incremental Sort  (cost=39986.07..39992.69 rows=100 width=61) (actual time=24.891..25.196 rows=121 loops=1)\n  Sort Key: m.district, (((date_trunc('month'::text, (p.arrival_date)::timestamp with time zone)))::date)\n  Presorted Key: m.district\n  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB\n  Buffers: shared hit=37534\n  ->  GroupAggregate  (cost=39985.96..39989.96 rows=100 width=61) (actual time=24.734..25.175 rows=121 loops=1)\n        Group Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n        Buffers: shared hit=37534\n        ->  Sort  (cost=39985.96..39986.21 rows=100 width=26) (actual time=24.716..24.808 rows=3705 loops=1)\n              Sort Key: m.district, (date_trunc('month'::text, (p.arrival_date)::timestamp with time zone))\n              Sort Method: quicksort  Memory: 311kB\n              Buffers: shared hit=37534\n              ->  Nested Loop  (cost=316.72..39982.64 rows=100 width=26) (actual time=15.957..23.875 rows=3705 loops=1)\n                    Buffers: shared hit=37534\n                    ->  Nested Loop  (cost=316.45..39952.98 rows=100 width=13) (actual time=15.946..21.397 rows=3705 loops=1)\n                          Buffers: shared hit=26419\n                          ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.007..0.012 rows=1 loops=1)\n                                Filter: (name = 'Raddish'::text)\n                                Rows Removed by Filter: 201\n                                Buffers: shared hit=2\n                          ->  Bitmap Heap Scan on agm_price p  (cost=316.45..39947.23 rows=123 width=17) (actual time=15.937..21.156 rows=3705 loops=1)\n                                Recheck Cond: (commodity_id = c.commodity_id)\n                                Filter: (EXTRACT(year FROM arrival_date) = '2022'::numeric)\n                                Rows Removed by Filter: 48489\n                                Heap Blocks: exact=26346\n                                Buffers: shared hit=26417\n                                ->  Bitmap Index Scan on agm_price_commodity_date  (cost=0.00..316.42 rows=24532 width=0) (actual time=2.548..2.548 rows=52194 loops=1)\n                                      Index Cond: (commodity_id = c.commodity_id)\n                                      Buffers: shared hit=71\n                    ->  Index Scan using agm_market_pkey on agm_market m  (cost=0.27..0.29 rows=1 width=13) (actual time=0.000..0.000 rows=1 loops=3705)\n                          Index Cond: (market_id = p.market_id)\n                          Buffers: shared hit=11115\nPlanning:\n  Buffers: shared hit=26\nPlanning Time: 0.229 ms\nExecution Time: 25.227 ms"
+    },
+    "Q2-rewrite-grouped-join": {
+     "query": "Q2",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT m.district, m.market, p.variety, p.grade, p.arrival_date, p.modal_price\nFROM agm_commodity c\nJOIN (\n    SELECT market_id, commodity_id, max(arrival_date) AS latest\n    FROM agm_price\n    GROUP BY market_id, commodity_id\n) l ON l.commodity_id = c.commodity_id\nJOIN agm_price p ON p.market_id = l.market_id\n                AND p.commodity_id = l.commodity_id\n                AND p.arrival_date = l.latest\nJOIN agm_market m ON m.market_id = p.market_id\nWHERE c.name = 'Ridgeguard(Tori)'\nORDER BY m.district, m.market, p.variety, p.grade",
+     "equivalence": "tested_equal",
+     "rows": [
+      91,
+      91
+     ],
+     "paired": {
+      "a_ms": [
+       9551.48,
+       9382.826,
+       9361.577,
+       9429.708,
+       9347.862,
+       9293.126,
+       9335.103,
+       9493.631,
+       9498.881,
+       9279.294,
+       9270.583,
+       9340.319,
+       9327.208,
+       9674.591,
+       9797.375,
+       9627.312,
+       9288.277,
+       9655.354,
+       9811.758,
+       9397.631
+      ],
+      "b_ms": [
+       196.212,
+       196.899,
+       197.037,
+       195.952,
+       192.28,
+       194.194,
+       193.308,
+       193.581,
+       196.803,
+       193.865,
+       191.725,
+       194.144,
+       191.196,
+       192.407,
+       193.634,
+       192.468,
+       192.382,
+       192.659,
+       192.291,
+       193.394
+      ],
+      "n": 20,
+      "time_ratio": 0.02049480888366552,
+      "ratio_ci": [
+       0.020293647263544937,
+       0.02069796452668815
+      ],
+      "speedup": 48.79284338176999,
+      "speedup_ci": [
+       48.31392955141026,
+       49.27650446533473
+      ],
+      "measurable_improvement": true
+     },
+     "explain": "Sort  (cost=94049.85..94049.86 rows=2 width=44) (actual time=227.570..229.730 rows=91 loops=1)\n  Sort Key: m.district, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 32kB\n  Buffers: shared hit=31618 read=14536\n  I/O Timings: shared read=20.331\n  ->  Nested Loop  (cost=90071.04..94049.84 rows=2 width=44) (actual time=224.396..229.673 rows=91 loops=1)\n        Buffers: shared hit=31618 read=14536\n        I/O Timings: shared read=20.331\n        ->  Nested Loop  (cost=90070.77..94049.26 rows=2 width=30) (actual time=224.387..229.593 rows=91 loops=1)\n              Buffers: shared hit=31345 read=14536\n              I/O Timings: shared read=20.331\n              ->  Nested Loop  (cost=90070.34..92205.06 rows=323 width=16) (actual time=224.365..227.758 rows=91 loops=1)\n                    Join Filter: (c.commodity_id = agm_price.commodity_id)\n                    Rows Removed by Join Filter: 11385\n                    Buffers: shared hit=30357 read=14536\n                    I/O Timings: shared read=20.331\n                    ->  Index Scan using agm_commodity_pkey on agm_commodity c  (cost=0.14..16.68 rows=1 width=4) (actual time=0.013..0.023 rows=1 loops=1)\n                          Filter: (name = 'Ridgeguard(Tori)'::text)\n                          Rows Removed by Filter: 201\n                          Buffers: shared hit=3\n                    ->  Finalize HashAggregate  (cost=90070.19..90721.94 rows=65175 width=12) (actual time=224.339..227.373 rows=11476 loops=1)\n                          Group Key: agm_price.market_id, agm_price.commodity_id\n                          Batches: 1  Memory Usage: 4113kB\n                          Buffers: shared hit=30354 read=14536\n                          I/O Timings: shared read=20.331\n                          ->  Gather  (cost=75405.82..89092.57 rows=130350 width=12) (actual time=217.266..222.424 rows=30024 loops=1)\n                                Workers Planned: 2\n                                Workers Launched: 2\n                                Buffers: shared hit=30354 read=14536\n                                I/O Timings: shared read=20.331\n                                ->  Partial HashAggregate  (cost=74405.82..75057.57 rows=65175 width=12) (actual time=214.243..215.502 rows=10008 loops=3)\n                                      Group Key: agm_price.market_id, agm_price.commodity_id\n                                      Batches: 1  Memory Usage: 4113kB\n                                      Buffers: shared hit=30354 read=14536\n                                      I/O Timings: shared read=20.331\n                                      Worker 0:  Batches: 1  Memory Usage: 4113kB\n                                      Worker 1:  Batches: 1  Memory Usage: 4113kB\n                                      ->  Parallel Seq Scan on agm_price  (cost=0.00..61756.18 rows=1686618 width=12) (actual time=0.017..64.575 rows=1349352 loops=3)\n                                            Buffers: shared hit=30354 read=14536\n                                            I/O Timings: shared read=20.331\n              ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.43..5.70 rows=1 width=30) (actual time=0.019..0.020 rows=1 loops=91)\n                    Index Cond: ((market_id = agm_price.market_id) AND (commodity_id = agm_price.commodity_id) AND (arrival_date = (max(agm_price.arrival_date))))\n                    Buffers: shared hit=988\n        ->  Index Scan using agm_market_pkey on agm_market m  (cost=0.27..0.29 rows=1 width=26) (actual time=0.001..0.001 rows=1 loops=91)\n              Index Cond: (market_id = p.market_id)\n              Buffers: shared hit=273\nPlanning:\n  Buffers: shared hit=20\nPlanning Time: 0.509 ms\nExecution Time: 230.057 ms"
+    },
+    "Q2-index-market-commodity-date": {
+     "query": "Q2",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_mkt_comm_date ON agm_price (market_id, commodity_id, arrival_date)",
+     "build_seconds": 1.1674949520092923,
+     "agm_price_index_bytes_after": "526139392",
+     "paired": {
+      "a_ms": [
+       9473.571,
+       9438.316,
+       9696.053,
+       9472.526,
+       9573.44,
+       9417.24,
+       9386.303,
+       9522.534,
+       9367.535,
+       9455.931,
+       9441.599,
+       9426.247,
+       9500.164,
+       10454.476,
+       9720.853,
+       9473.07,
+       9366.983,
+       9723.567,
+       9487.776,
+       9768.633
+      ],
+      "b_ms": [
+       274.751,
+       193.056,
+       273.845,
+       225.491,
+       271.886,
+       222.097,
+       271.623,
+       230.517,
+       283.654,
+       230.267,
+       275.814,
+       225.565,
+       269.625,
+       220.486,
+       270.079,
+       216.826,
+       270.745,
+       219.334,
+       270.789,
+       218.653
+      ],
+      "n": 20,
+      "time_ratio": 0.025658090600117905,
+      "ratio_ci": [
+       0.02419954406624885,
+       0.027204546145232687
+      ],
+      "speedup": 38.97406146018538,
+      "speedup_ci": [
+       36.758562141101535,
+       41.323092586471574
+      ],
+      "measurable_improvement": true
+     },
+     "explain": "Sort  (cost=120380.79..120381.04 rows=100 width=44) (actual time=266.847..266.851 rows=91 loops=1)\n  Sort Key: m.district, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 32kB\n  Buffers: shared hit=188033 read=25350\n  I/O Timings: shared read=46.225\n  ->  Nested Loop  (cost=5.05..120377.47 rows=100 width=44) (actual time=36.206..266.793 rows=91 loops=1)\n        Buffers: shared hit=188033 read=25350\n        I/O Timings: shared read=46.225\n        ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=4.104..4.112 rows=1 loops=1)\n              Filter: (name = 'Ridgeguard(Tori)'::text)\n              Rows Removed by Filter: 201\n              Buffers: shared read=2\n              I/O Timings: shared read=0.006\n        ->  Nested Loop  (cost=5.05..120368.64 rows=430 width=48) (actual time=32.098..262.660 rows=91 loops=1)\n              Buffers: shared hit=188033 read=25348\n              I/O Timings: shared read=46.219\n              ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=26) (actual time=0.011..0.054 rows=430 loops=1)\n                    Buffers: shared read=4\n                    I/O Timings: shared read=0.013\n              ->  Bitmap Heap Scan on agm_price p  (cost=5.05..279.90 rows=1 width=30) (actual time=0.609..0.609 rows=0 loops=430)\n                    Recheck Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id))\n                    Filter: (arrival_date = (SubPlan 2))\n                    Rows Removed by Filter: 123\n                    Heap Blocks: exact=52836\n                    Buffers: shared hit=188033 read=25344\n                    I/O Timings: shared read=46.206\n                    ->  Bitmap Index Scan on agm_price_mkt_comm_date  (cost=0.00..5.05 rows=62 width=0) (actual time=0.013..0.013 rows=123 loops=430)\n                          Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id))\n                          Buffers: shared hit=962 read=530\n                          I/O Timings: shared read=0.976\n                    SubPlan 2\n                      ->  Result  (cost=0.52..0.53 rows=1 width=4) (actual time=0.003..0.003 rows=1 loops=53010)\n                            Buffers: shared hit=159049\n                            InitPlan 1 (returns $2)\n                              ->  Limit  (cost=0.43..0.52 rows=1 width=4) (actual time=0.003..0.003 rows=1 loops=53010)\n                                    Buffers: shared hit=159049\n                                    ->  Index Only Scan Backward using agm_price_mkt_comm_date on agm_price p2  (cost=0.43..5.83 rows=62 width=4) (actual time=0.002..0.002 rows=1 loops=53010)\n                                          Index Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id) AND (arrival_date IS NOT NULL))\n                                          Heap Fetches: 0\n                                          Buffers: shared hit=159049\nPlanning:\n  Buffers: shared hit=10 read=8\n  I/O Timings: shared read=0.028\nPlanning Time: 0.492 ms\nJIT:\n  Functions: 22\n  Options: Inlining false, Optimization false, Expressions true, Deforming true\n  Timing: Generation 0.521 ms, Inlining 0.000 ms, Optimization 0.215 ms, Emission 3.911 ms, Total 4.647 ms\nExecution Time: 267.459 ms"
+    },
+    "Q3-rewrite-window": {
+     "query": "Q3",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT m.market, s.variety, s.grade, s.arrival_date, s.modal_price, s.prev_modal\nFROM (\n    SELECT p.market_id, p.variety, p.grade, p.arrival_date, p.modal_price,\n           first_value(p.modal_price) OVER (\n               PARTITION BY p.market_id, p.variety, p.grade\n               ORDER BY p.arrival_date\n               RANGE BETWEEN INTERVAL '7 days' PRECEDING AND INTERVAL '7 days' PRECEDING\n           ) AS prev_modal\n    FROM agm_price p\n    JOIN agm_commodity c ON c.commodity_id = p.commodity_id\n    WHERE c.name = 'Tomato'\n      AND p.arrival_date >= '2026-09-07'::date - 7 AND p.arrival_date < '2026-12-06'\n) s\nJOIN agm_market m ON m.market_id = s.market_id\nWHERE s.arrival_date >= '2026-09-07'\n  AND s.modal_price > 1.3 * s.prev_modal\nORDER BY s.arrival_date, m.market, s.variety, s.grade",
+     "equivalence": "tested_equal",
+     "rows": [
+      335,
+      335
+     ],
+     "paired": {
+      "a_ms": [
+       9.389,
+       7.767,
+       7.34,
+       8.188,
+       7.316,
+       7.8,
+       7.228,
+       7.84,
+       7.309,
+       7.872,
+       7.395,
+       7.816,
+       7.228,
+       7.835,
+       7.27,
+       7.854,
+       7.331,
+       7.899,
+       7.243,
+       7.849
+      ],
+      "b_ms": [
+       70.975,
+       71.008,
+       71.321,
+       72.059,
+       71.623,
+       72.136,
+       71.155,
+       71.94,
+       71.684,
+       71.275,
+       71.279,
+       72.005,
+       71.813,
+       72.117,
+       72.122,
+       72.151,
+       71.708,
+       71.702,
+       72.23,
+       71.73
+      ],
+      "n": 20,
+      "time_ratio": 9.343277773655437,
+      "ratio_ci": [
+       9.07098813709129,
+       9.62374090191197
+      ],
+      "speedup": 0.10702882053015993,
+      "speedup_ci": [
+       0.10390969688318684,
+       0.11024157290108207
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Sort  (cost=71356.01..71356.01 rows=2 width=67) (actual time=71.074..72.353 rows=335 loops=1)\n  Sort Key: s.arrival_date, m.market, s.variety, s.grade\n  Sort Method: quicksort  Memory: 48kB\n  Buffers: shared hit=3179 read=41919\n  I/O Timings: shared read=51.700\n  ->  Hash Join  (cost=71345.53..71356.00 rows=2 width=67) (actual time=70.949..72.276 rows=335 loops=1)\n        Hash Cond: (m.market_id = s.market_id)\n        Buffers: shared hit=3179 read=41919\n        I/O Timings: shared read=51.700\n        ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=17) (actual time=0.002..0.020 rows=430 loops=1)\n              Buffers: shared hit=4\n        ->  Hash  (cost=71345.50..71345.50 rows=2 width=58) (actual time=70.938..72.208 rows=335 loops=1)\n              Buckets: 1024  Batches: 1  Memory Usage: 31kB\n              Buffers: shared hit=3175 read=41919\n              I/O Timings: shared read=51.700\n              ->  Subquery Scan on s  (cost=71285.42..71345.50 rows=2 width=58) (actual time=69.428..72.172 rows=335 loops=1)\n                    Filter: ((s.arrival_date >= '2026-09-07'::date) AND (s.modal_price > (1.3 * s.prev_modal)))\n                    Rows Removed by Filter: 1770\n                    Buffers: shared hit=3175 read=41919\n                    I/O Timings: shared read=51.700\n                    ->  WindowAgg  (cost=71285.42..71338.78 rows=384 width=58) (actual time=69.413..71.952 rows=2105 loops=1)\n                          Buffers: shared hit=3175 read=41919\n                          I/O Timings: shared read=51.700\n                          ->  Gather Merge  (cost=71285.42..71330.14 rows=384 width=26) (actual time=69.407..70.984 rows=2105 loops=1)\n                                Workers Planned: 2\n                                Workers Launched: 2\n                                Buffers: shared hit=3175 read=41919\n                                I/O Timings: shared read=51.700\n                                ->  Sort  (cost=70285.40..70285.80 rows=160 width=26) (actual time=67.176..67.197 rows=702 loops=3)\n                                      Sort Key: p.market_id, p.variety, p.grade, p.arrival_date\n                                      Sort Method: quicksort  Memory: 70kB\n                                      Buffers: shared hit=3175 read=41919\n                                      I/O Timings: shared read=51.700\n                                      Worker 0:  Sort Method: quicksort  Memory: 58kB\n                                      Worker 1:  Sort Method: quicksort  Memory: 60kB\n                                      ->  Hash Join  (cost=4.54..70279.54 rows=160 width=26) (actual time=63.958..66.878 rows=702 loops=3)\n                                            Hash Cond: (p.commodity_id = c.commodity_id)\n                                            Buffers: shared hit=3071 read=41919\n                                            I/O Timings: shared read=51.700\n                                            ->  Parallel Seq Scan on agm_price p  (cost=0.00..70188.44 rows=32296 width=30) (actual time=63.828..65.785 rows=24492 loops=3)\n                                                  Filter: ((arrival_date >= '2026-08-31'::date) AND (arrival_date < '2026-12-06'::date))\n                                                  Rows Removed by Filter: 1324860\n                                                  Buffers: shared hit=2971 read=41919\n                                                  I/O Timings: shared read=51.700\n                                            ->  Hash  (cost=4.53..4.53 rows=1 width=4) (actual time=0.037..0.038 rows=1 loops=3)\n                                                  Buckets: 1024  Batches: 1  Memory Usage: 9kB\n                                                  Buffers: shared hit=6\n                                                  ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.026..0.033 rows=1 loops=3)\n                                                        Filter: (name = 'Tomato'::text)\n                                                        Rows Removed by Filter: 201\n                                                        Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=10\nPlanning Time: 0.163 ms\nExecution Time: 72.386 ms"
+    },
+    "Q3-index-commodity-date": {
+     "query": "Q3",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_commodity_date ON agm_price (commodity_id, arrival_date)",
+     "build_seconds": 0.9354636800126173,
+     "agm_price_index_bytes_after": "450854912",
+     "paired": {
+      "a_ms": [
+       7.324,
+       7.216,
+       6.955,
+       7.122,
+       6.869,
+       7.063,
+       6.909,
+       8.445,
+       7.153,
+       7.539,
+       7.998,
+       7.103,
+       7.715,
+       7.207,
+       6.973,
+       7.178,
+       6.969,
+       7.162,
+       7.762,
+       7.133
+      ],
+      "b_ms": [
+       8.282,
+       7.991,
+       8.301,
+       7.977,
+       8.181,
+       7.964,
+       8.284,
+       8.145,
+       8.229,
+       7.915,
+       8.2,
+       7.968,
+       8.236,
+       8.027,
+       8.362,
+       8.071,
+       9.168,
+       7.929,
+       8.238,
+       8.062
+      ],
+      "n": 20,
+      "time_ratio": 1.1226606651340256,
+      "ratio_ci": [
+       1.0883213980965425,
+       1.1580834220879377
+      ],
+      "speedup": 0.8907411037516112,
+      "speedup_ci": [
+       0.8634956523227617,
+       0.9188462174399812
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Sort  (cost=2827.47..2827.48 rows=1 width=40) (actual time=9.964..9.973 rows=335 loops=1)\n  Sort Key: p.arrival_date, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 48kB\n  Buffers: shared hit=22304\n  ->  Nested Loop  (cost=10.41..2827.46 rows=1 width=40) (actual time=0.138..9.869 rows=335 loops=1)\n        Join Filter: (prev.market_id = m.market_id)\n        Rows Removed by Join Filter: 59454\n        Buffers: shared hit=22304\n        ->  Nested Loop  (cost=10.41..2813.79 rows=1 width=35) (actual time=0.130..5.747 rows=335 loops=1)\n              Buffers: shared hit=21674\n              ->  Nested Loop  (cost=9.98..1630.89 rows=349 width=34) (actual time=0.097..0.743 rows=1942 loops=1)\n                    Buffers: shared hit=714\n                    ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.004..0.009 rows=1 loops=1)\n                          Filter: (name = 'Tomato'::text)\n                          Rows Removed by Filter: 201\n                          Buffers: shared hit=2\n                    ->  Bitmap Heap Scan on agm_price p  (cost=9.98..1622.01 rows=435 width=30) (actual time=0.091..0.580 rows=1942 loops=1)\n                          Recheck Cond: ((commodity_id = c.commodity_id) AND (arrival_date >= '2026-09-07'::date) AND (arrival_date < '2026-12-06'::date))\n                          Heap Blocks: exact=707\n                          Buffers: shared hit=712\n                          ->  Bitmap Index Scan on agm_price_commodity_date  (cost=0.00..9.87 rows=435 width=0) (actual time=0.049..0.049 rows=1942 loops=1)\n                                Index Cond: ((commodity_id = c.commodity_id) AND (arrival_date >= '2026-09-07'::date) AND (arrival_date < '2026-12-06'::date))\n                                Buffers: shared hit=5\n              ->  Index Scan using agm_price_commodity_date on agm_price prev  (cost=0.43..3.38 rows=1 width=30) (actual time=0.002..0.002 rows=0 loops=1942)\n                    Index Cond: ((commodity_id = p.commodity_id) AND (arrival_date = (p.arrival_date - 7)))\n                    Filter: ((market_id = p.market_id) AND (variety = p.variety) AND (grade = p.grade) AND (p.modal_price > (1.3 * modal_price)))\n                    Rows Removed by Filter: 21\n                    Buffers: shared hit=20960\n        ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=17) (actual time=0.000..0.006 rows=178 loops=335)\n              Buffers: shared hit=630\nPlanning:\n  Buffers: shared hit=84\nPlanning Time: 0.716 ms\nExecution Time: 10.000 ms"
+    },
+    "Q3-stats-market-commodity": {
+     "query": "Q3",
+     "kind": "stats",
+     "pairs_planned": 20,
+     "sql": "CREATE STATISTICS agm_price_mkt_comm (dependencies, ndistinct) ON market_id, commodity_id, variety FROM agm_price",
+     "build_seconds": 0.011122869997052476,
+     "agm_price_index_bytes_after": "406528000",
+     "paired": {
+      "a_ms": [
+       7.531,
+       7.557,
+       7.186,
+       7.68,
+       7.163,
+       7.72,
+       7.087,
+       7.515,
+       7.145,
+       7.553,
+       7.022,
+       7.544,
+       6.967,
+       7.546,
+       7.185,
+       7.535,
+       7.06,
+       7.538,
+       7.146,
+       7.587
+      ],
+      "b_ms": [
+       7.436,
+       6.862,
+       8.465,
+       7.596,
+       7.718,
+       7.596,
+       7.676,
+       7.195,
+       7.624,
+       7.002,
+       7.549,
+       7.106,
+       7.53,
+       7.13,
+       7.583,
+       7.007,
+       7.565,
+       6.993,
+       7.573,
+       7.105
+      ],
+      "n": 20,
+      "time_ratio": 1.006460458715557,
+      "ratio_ci": [
+       0.972211536223103,
+       1.041915897123725
+      ],
+      "speedup": 0.9935810108985287,
+      "speedup_ci": [
+       0.9597703641537321,
+       1.0285827340465956
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Sort  (cost=5691.88..5691.89 rows=1 width=40) (actual time=7.702..7.711 rows=335 loops=1)\n  Sort Key: p.arrival_date, m.market, p.variety, p.grade\n  Sort Method: quicksort  Memory: 48kB\n  Buffers: shared hit=11727\n  ->  Nested Loop  (cost=0.86..5691.87 rows=1 width=40) (actual time=0.725..7.609 rows=335 loops=1)\n        Buffers: shared hit=11727\n        ->  Nested Loop  (cost=0.43..4069.88 rows=330 width=51) (actual time=0.697..4.816 rows=1942 loops=1)\n              Buffers: shared hit=4260\n              ->  Seq Scan on agm_commodity c  (cost=0.00..4.53 rows=1 width=4) (actual time=0.005..0.011 rows=1 loops=1)\n                    Filter: (name = 'Tomato'::text)\n                    Rows Removed by Filter: 201\n                    Buffers: shared hit=2\n              ->  Nested Loop  (cost=0.43..4061.05 rows=430 width=47) (actual time=0.691..4.692 rows=1942 loops=1)\n                    Buffers: shared hit=4258\n                    ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=17) (actual time=0.002..0.020 rows=430 loops=1)\n                          Buffers: shared hit=4\n                    ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price p  (cost=0.43..9.41 rows=1 width=30) (actual time=0.009..0.010 rows=5 loops=430)\n                          Index Cond: ((market_id = m.market_id) AND (commodity_id = c.commodity_id) AND (arrival_date >= '2026-09-07'::date) AND (arrival_date < '2026-12-06'::date))\n                          Buffers: shared hit=4254\n        ->  Index Scan using agm_price_market_id_commodity_id_variety_grade_arrival_date_key on agm_price prev  (cost=0.43..4.91 rows=1 width=30) (actual time=0.001..0.001 rows=0 loops=1942)\n              Index Cond: ((market_id = p.market_id) AND (commodity_id = p.commodity_id) AND (variety = p.variety) AND (grade = p.grade) AND (arrival_date = (p.arrival_date - 7)))\n              Filter: (p.modal_price > (1.3 * modal_price))\n              Rows Removed by Filter: 1\n              Buffers: shared hit=7467\nPlanning:\n  Buffers: shared hit=52\nPlanning Time: 0.652 ms\nExecution Time: 7.738 ms"
+    },
+    "Q4-rewrite-no-distinct": {
+     "query": "Q4",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT p.commodity_id, c.name AS commodity, p.arrival_date,\n       round(stddev_samp(p.modal_price), 2) AS sd_modal,\n       max(p.modal_price) - min(p.modal_price) AS spread,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE p.arrival_date BETWEEN '2026-10-07' AND '2026-12-05'\nGROUP BY p.commodity_id, c.name, p.arrival_date\nORDER BY commodity, p.arrival_date",
+     "equivalence": "tested_equal",
+     "rows": [
+      5713,
+      5713
+     ],
+     "paired": {
+      "a_ms": [
+       98.467,
+       99.621,
+       98.576,
+       98.608,
+       99.935,
+       99.529,
+       98.846,
+       98.865,
+       99.304,
+       99.018,
+       99.496,
+       100.152,
+       99.53,
+       99.718,
+       102.302,
+       99.948,
+       100.841,
+       100.991,
+       99.896,
+       101.094
+      ],
+      "b_ms": [
+       88.949,
+       88.582,
+       89.253,
+       89.804,
+       89.474,
+       89.422,
+       89.94,
+       89.801,
+       90.036,
+       91.258,
+       89.895,
+       88.961,
+       89.649,
+       89.197,
+       91.192,
+       90.507,
+       90.462,
+       90.114,
+       90.856,
+       90.559
+      ],
+      "n": 20,
+      "time_ratio": 0.9013388551301071,
+      "ratio_ci": [
+       0.8973372718042065,
+       0.905358283105525
+      ],
+      "speedup": 1.109460658783706,
+      "speedup_ci": [
+       1.1045350980496236,
+       1.1144081845495812
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Finalize GroupAggregate  (cost=72582.09..79078.45 rows=45146 width=92) (actual time=75.698..90.829 rows=5713 loops=1)\n  Group Key: c.name, p.arrival_date, p.commodity_id\n  Buffers: shared hit=4548 read=40474\n  I/O Timings: shared read=49.897\n  ->  Gather Merge  (cost=72582.09..77535.96 rows=37622 width=124) (actual time=75.686..83.838 rows=12049 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=4548 read=40474\n        I/O Timings: shared read=49.897\n        ->  Partial GroupAggregate  (cost=71582.07..72193.42 rows=18811 width=124) (actual time=73.293..77.596 rows=4016 loops=3)\n              Group Key: c.name, p.arrival_date, p.commodity_id\n              Buffers: shared hit=4548 read=40474\n              I/O Timings: shared read=49.897\n              ->  Sort  (cost=71582.07..71629.09 rows=18811 width=25) (actual time=73.282..73.747 rows=14545 loops=3)\n                    Sort Key: c.name, p.arrival_date, p.commodity_id\n                    Sort Method: quicksort  Memory: 1254kB\n                    Buffers: shared hit=4548 read=40474\n                    I/O Timings: shared read=49.897\n                    Worker 0:  Sort Method: quicksort  Memory: 1142kB\n                    Worker 1:  Sort Method: quicksort  Memory: 1164kB\n                    ->  Hash Join  (cost=6.54..70246.55 rows=18811 width=25) (actual time=63.942..66.617 rows=14545 loops=3)\n                          Hash Cond: (p.commodity_id = c.commodity_id)\n                          Buffers: shared hit=4444 read=40474\n                          I/O Timings: shared read=49.897\n                          ->  Parallel Seq Scan on agm_price p  (cost=0.00..70189.59 rows=18811 width=13) (actual time=63.847..65.003 rows=14545 loops=3)\n                                Filter: ((arrival_date >= '2026-10-07'::date) AND (arrival_date <= '2026-12-05'::date))\n                                Rows Removed by Filter: 1334807\n                                Buffers: shared hit=4416 read=40474\n                                I/O Timings: shared read=49.897\n                          ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.052..0.052 rows=202 loops=3)\n                                Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                Buffers: shared hit=6\n                                ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.021..0.032 rows=202 loops=3)\n                                      Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=6\nPlanning Time: 0.146 ms\nExecution Time: 91.090 ms"
+    },
+    "Q4-index-date": {
+     "query": "Q4",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_date ON agm_price (arrival_date)",
+     "build_seconds": 0.46682143400539644,
+     "agm_price_index_bytes_after": "435724288",
+     "paired": {
+      "a_ms": [
+       98.813,
+       98.117,
+       99.492,
+       98.357,
+       98.379,
+       99.446,
+       98.623,
+       98.992,
+       98.461,
+       98.216,
+       99.378,
+       97.639,
+       99.296,
+       99.537,
+       99.234,
+       98.16,
+       98.453,
+       98.634,
+       98.224,
+       101.034
+      ],
+      "b_ms": [
+       52.67,
+       51.893,
+       52.487,
+       50.079,
+       50.214,
+       49.942,
+       50.28,
+       49.828,
+       50.397,
+       49.773,
+       51.982,
+       50.392,
+       50.606,
+       49.849,
+       50.238,
+       49.819,
+       50.271,
+       49.894,
+       50.944,
+       50.415
+      ],
+      "n": 20,
+      "time_ratio": 0.511942549468222,
+      "ratio_ci": [
+       0.5074918510551552,
+       0.5164322804614632
+      ],
+      "speedup": 1.953344180980357,
+      "speedup_ci": [
+       1.9363623031202466,
+       1.9704749897379499
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "GroupAggregate  (cost=5450.31..7780.67 rows=4732 width=92) (actual time=39.044..55.464 rows=5713 loops=1)\n  Group Key: c.name, p.arrival_date, p.commodity_id\n  Buffers: shared hit=546\n  ->  Unique  (cost=5450.31..6396.65 rows=47317 width=42) (actual time=39.030..44.997 rows=43635 loops=1)\n        Buffers: shared hit=546\n        ->  Sort  (cost=5450.31..5568.60 rows=47317 width=42) (actual time=39.029..40.529 rows=43635 loops=1)\n              Sort Key: c.name, p.arrival_date, p.commodity_id, p.market_id, p.variety, p.grade, p.modal_price\n              Sort Method: quicksort  Memory: 4755kB\n              Buffers: shared hit=546\n              ->  Hash Join  (cost=6.97..1776.13 rows=47317 width=42) (actual time=0.074..8.541 rows=43635 loops=1)\n                    Hash Cond: (p.commodity_id = c.commodity_id)\n                    Buffers: shared hit=546\n                    ->  Index Scan using agm_price_date on agm_price p  (cost=0.43..1642.77 rows=47317 width=30) (actual time=0.007..3.015 rows=43635 loops=1)\n                          Index Cond: ((arrival_date >= '2026-10-07'::date) AND (arrival_date <= '2026-12-05'::date))\n                          Buffers: shared hit=544\n                    ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.062..0.063 rows=202 loops=1)\n                          Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                          Buffers: shared hit=2\n                          ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.006..0.031 rows=202 loops=1)\n                                Buffers: shared hit=2\nPlanning:\n  Buffers: shared hit=12\nPlanning Time: 0.379 ms\nExecution Time: 55.933 ms"
+    },
+    "Q5-rewrite-date-range": {
+     "query": "Q5",
+     "kind": "rewrite",
+     "pairs_planned": 20,
+     "sql": "SELECT c.name AS commodity, m.district,\n       to_char(p.arrival_date, 'YYYY-MM') AS month,\n       round(stddev_samp(p.modal_price), 2) AS sd_modal,\n       round(avg(p.modal_price), 2) AS avg_modal,\n       count(*) AS n\nFROM agm_price p\nJOIN agm_market m ON m.market_id = p.market_id\nJOIN agm_commodity c ON c.commodity_id = p.commodity_id\nWHERE p.arrival_date >= to_date('2026-06', 'YYYY-MM')\n  AND p.arrival_date < to_date('2026-11', 'YYYY-MM') + interval '1 month'\nGROUP BY c.name, m.district, to_char(p.arrival_date, 'YYYY-MM')\nHAVING count(*) >= 10\nORDER BY sd_modal DESC NULLS LAST, commodity, district, month\nLIMIT 50",
+     "equivalence": "tested_equal",
+     "rows": [
+      50,
+      50
+     ],
+     "paired": {
+      "a_ms": [
+       424.014,
+       425.769,
+       425.85,
+       426.673,
+       424.772,
+       426.098,
+       426.073,
+       425.968,
+       428.434,
+       425.82,
+       428.44,
+       424.484,
+       428.028,
+       426.131,
+       428.5,
+       428.308,
+       428.541,
+       426.996,
+       426.717,
+       427.485
+      ],
+      "b_ms": [
+       299.831,
+       298.81,
+       300.373,
+       300.387,
+       299.991,
+       300.189,
+       300.409,
+       300.714,
+       300.925,
+       300.025,
+       301.308,
+       301.479,
+       301.743,
+       302.233,
+       302.405,
+       301.762,
+       300.586,
+       301.928,
+       301.535,
+       302.309
+      ],
+      "n": 20,
+      "time_ratio": 0.7053641126084229,
+      "ratio_ci": [
+       0.7043102675949646,
+       0.7064195344685686
+      ],
+      "speedup": 1.4177075103835652,
+      "speedup_ci": [
+       1.4155893929975882,
+       1.4198287970651606
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Limit  (cost=109809.26..109809.39 rows=50 width=125) (actual time=298.615..303.259 rows=50 loops=1)\n  Buffers: shared hit=4530 read=40474\n  I/O Timings: shared read=50.840\n  ->  Sort  (cost=109809.26..109918.75 rows=43796 width=125) (actual time=291.515..296.157 rows=50 loops=1)\n        Sort Key: (round(stddev_samp(p.modal_price), 2)) DESC NULLS LAST, c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n        Sort Method: top-N heapsort  Memory: 37kB\n        Buffers: shared hit=4530 read=40474\n        I/O Timings: shared read=50.840\n        ->  Finalize GroupAggregate  (cost=88736.53..108354.39 rows=43796 width=125) (actual time=265.995..295.572 rows=3706 loops=1)\n              Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n              Filter: (count(*) >= 10)\n              Rows Removed by Filter: 2824\n              Buffers: shared hit=4530 read=40474\n              I/O Timings: shared read=50.840\n              ->  Gather Merge  (cost=88736.53..103427.33 rows=109490 width=125) (actual time=265.955..284.676 rows=16672 loops=1)\n                    Workers Planned: 2\n                    Workers Launched: 2\n                    Buffers: shared hit=4530 read=40474\n                    I/O Timings: shared read=50.840\n                    ->  Partial GroupAggregate  (cost=87736.50..89789.44 rows=54745 width=125) (actual time=254.455..265.142 rows=5557 loops=3)\n                          Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                          Buffers: shared hit=4530 read=40474\n                          I/O Timings: shared read=50.840\n                          ->  Sort  (cost=87736.50..87873.36 rows=54745 width=58) (actual time=254.428..256.107 rows=45440 loops=3)\n                                Sort Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                                Sort Method: quicksort  Memory: 4432kB\n                                Buffers: shared hit=4530 read=40474\n                                I/O Timings: shared read=50.840\n                                Worker 0:  Sort Method: quicksort  Memory: 4406kB\n                                Worker 1:  Sort Method: quicksort  Memory: 4369kB\n                                ->  Hash Join  (cost=20.22..83427.95 rows=54745 width=58) (actual time=190.762..223.646 rows=45440 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=4456 read=40474\n                                      I/O Timings: shared read=50.840\n                                      ->  Hash Join  (cost=13.68..83000.96 rows=54745 width=22) (actual time=186.007..207.057 rows=45440 loops=3)\n                                            Hash Cond: (p.market_id = m.market_id)\n                                            Buffers: shared hit=4428 read=40474\n                                            I/O Timings: shared read=50.840\n                                            ->  Parallel Seq Scan on agm_price p  (cost=0.00..82842.17 rows=54745 width=17) (actual time=185.903..201.896 rows=45440 loops=3)\n                                                  Filter: ((arrival_date >= to_date('2026-06'::text, 'YYYY-MM'::text)) AND (arrival_date < (to_date('2026-11'::text, 'YYYY-MM'::text) + '1 mon'::interval)))\n                                                  Rows Removed by Filter: 1303912\n                                                  Buffers: shared hit=4416 read=40474\n                                                  I/O Timings: shared read=50.840\n                                            ->  Hash  (cost=8.30..8.30 rows=430 width=13) (actual time=0.089..0.089 rows=430 loops=3)\n                                                  Buckets: 1024  Batches: 1  Memory Usage: 28kB\n                                                  Buffers: shared hit=12\n                                                  ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=13) (actual time=0.033..0.057 rows=430 loops=3)\n                                                        Buffers: shared hit=12\n                                      ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=4.728..4.728 rows=202 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=4.692..4.705 rows=202 loops=3)\n                                                  Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 0.262 ms\nJIT:\n  Functions: 83\n  Options: Inlining false, Optimization false, Expressions true, Deforming true\n  Timing: Generation 2.271 ms, Inlining 0.000 ms, Optimization 0.967 ms, Emission 20.303 ms, Total 23.541 ms\nExecution Time: 304.288 ms"
+    },
+    "Q5-index-date": {
+     "query": "Q5",
+     "kind": "index",
+     "pairs_planned": 20,
+     "sql": "CREATE INDEX agm_price_date ON agm_price (arrival_date)",
+     "build_seconds": 0.4627860260079615,
+     "agm_price_index_bytes_after": "435724288",
+     "paired": {
+      "a_ms": [
+       416.581,
+       419.954,
+       417.361,
+       418.972,
+       417.846,
+       416.811,
+       415.48,
+       416.424,
+       418.722,
+       419.945,
+       416.008,
+       417.778,
+       417.104,
+       417.056,
+       417.553,
+       420.297,
+       418.157,
+       417.758,
+       418.047,
+       418.97
+      ],
+      "b_ms": [
+       417.157,
+       415.801,
+       415.366,
+       418.584,
+       415.537,
+       417.631,
+       414.553,
+       416.987,
+       417.296,
+       422.993,
+       419.589,
+       421.686,
+       417.309,
+       417.77,
+       419.512,
+       417.743,
+       417.274,
+       418.454,
+       418.982,
+       420.113
+      ],
+      "n": 20,
+      "time_ratio": 1.0004133797643129,
+      "ratio_ci": [
+       0.9980912655058124,
+       1.0027408965494315
+      ],
+      "speedup": 0.9995867910479064,
+      "speedup_ci": [
+       0.9972665954297233,
+       1.0019123847288858
+      ],
+      "measurable_improvement": false
+     },
+     "explain": "Limit  (cost=91957.98..91958.10 rows=50 width=125) (actual time=422.299..424.053 rows=50 loops=1)\n  Buffers: shared hit=2360 read=42650\n  I/O Timings: shared read=55.812\n  ->  Sort  (cost=91957.98..91974.84 rows=6746 width=125) (actual time=422.298..424.049 rows=50 loops=1)\n        Sort Key: (round(stddev_samp(p.modal_price), 2)) DESC NULLS LAST, c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n        Sort Method: top-N heapsort  Memory: 37kB\n        Buffers: shared hit=2360 read=42650\n        I/O Timings: shared read=55.812\n        ->  Finalize GroupAggregate  (cost=88711.93..91733.88 rows=6746 width=125) (actual time=395.789..423.454 rows=3706 loops=1)\n              Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n              Filter: (count(*) >= 10)\n              Rows Removed by Filter: 2824\n              Buffers: shared hit=2360 read=42650\n              I/O Timings: shared read=55.812\n              ->  Gather Merge  (cost=88711.93..90974.92 rows=16866 width=125) (actual time=395.768..412.202 rows=16659 loops=1)\n                    Workers Planned: 2\n                    Workers Launched: 2\n                    Buffers: shared hit=2360 read=42650\n                    I/O Timings: shared read=55.812\n                    ->  Partial GroupAggregate  (cost=87711.90..88028.14 rows=8433 width=125) (actual time=392.675..403.655 rows=5553 loops=3)\n                          Group Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                          Buffers: shared hit=2360 read=42650\n                          I/O Timings: shared read=55.812\n                          ->  Sort  (cost=87711.90..87732.99 rows=8433 width=58) (actual time=392.666..394.281 rows=45440 loops=3)\n                                Sort Key: c.name, m.district, (to_char((p.arrival_date)::timestamp with time zone, 'YYYY-MM'::text))\n                                Sort Method: quicksort  Memory: 4474kB\n                                Buffers: shared hit=2360 read=42650\n                                I/O Timings: shared read=55.812\n                                Worker 0:  Sort Method: quicksort  Memory: 4392kB\n                                Worker 1:  Sort Method: quicksort  Memory: 4342kB\n                                ->  Hash Join  (cost=20.22..87161.99 rows=8433 width=58) (actual time=319.993..361.899 rows=45440 loops=3)\n                                      Hash Cond: (p.commodity_id = c.commodity_id)\n                                      Buffers: shared hit=2286 read=42650\n                                      I/O Timings: shared read=55.812\n                                      ->  Hash Join  (cost=13.68..87090.68 rows=8433 width=22) (actual time=319.932..350.388 rows=45440 loops=3)\n                                            Hash Cond: (p.market_id = m.market_id)\n                                            Buffers: shared hit=2252 read=42650\n                                            I/O Timings: shared read=55.812\n                                            ->  Parallel Seq Scan on agm_price p  (cost=0.00..87054.65 rows=8433 width=17) (actual time=319.823..345.096 rows=45440 loops=3)\n                                                  Filter: ((to_char((arrival_date)::timestamp with time zone, 'YYYY-MM'::text) >= '2026-06'::text) AND (to_char((arrival_date)::timestamp with time zone, 'YYYY-MM'::text) <= '2026-11'::text))\n                                                  Rows Removed by Filter: 1303912\n                                                  Buffers: shared hit=2240 read=42650\n                                                  I/O Timings: shared read=55.812\n                                            ->  Hash  (cost=8.30..8.30 rows=430 width=13) (actual time=0.091..0.091 rows=430 loops=3)\n                                                  Buckets: 1024  Batches: 1  Memory Usage: 28kB\n                                                  Buffers: shared hit=12\n                                                  ->  Seq Scan on agm_market m  (cost=0.00..8.30 rows=430 width=13) (actual time=0.026..0.050 rows=430 loops=3)\n                                                        Buffers: shared hit=12\n                                      ->  Hash  (cost=4.02..4.02 rows=202 width=16) (actual time=0.038..0.039 rows=202 loops=3)\n                                            Buckets: 1024  Batches: 1  Memory Usage: 18kB\n                                            Buffers: shared hit=6\n                                            ->  Seq Scan on agm_commodity c  (cost=0.00..4.02 rows=202 width=16) (actual time=0.010..0.020 rows=202 loops=3)\n                                                  Buffers: shared hit=6\nPlanning:\n  Buffers: shared hit=18\nPlanning Time: 0.231 ms\nExecution Time: 424.398 ms"
+    }
+   }
+  }
+ },
+ "decision": {
+  "qualifying_queries": [
+   {
+    "query": "Q2",
+    "candidates": [
+     "Q2-rewrite-grouped-join",
+     "Q2-index-market-commodity-date"
+    ]
+   }
+  ],
+  "count": 1,
+  "outcome": "limited_case_study",
+  "queries_evaluated": [
+   "Q1",
+   "Q2",
+   "Q3",
+   "Q4",
+   "Q5"
+  ]
+ }
+}

@@ -199,3 +199,133 @@ def test_verdict_microbenchmark():
     milliseconds = (perf_counter() - started) * 1000 / 1000
     print(f"cached_verdict_mean_ms={milliseconds:.6f}")
     assert milliseconds < 5
+
+
+# --- group-sequential boundaries (app.boundaries) ---------------------------
+
+from app.boundaries import crossing_probability, spend, t_critical, z_bounds  # noqa: E402
+
+
+def test_obf_matches_published_lan_demets_table():
+    # Lan-DeMets O'Brien-Fleming-type, K=5 equally spaced, one-sided 0.025
+    # (Jennison & Turnbull 2000, Table 7.6; gsDesign/ldbounds give the same).
+    expected = [4.8769, 3.3569, 2.6803, 2.2898, 2.0310]
+    assert z_bounds((1, 2, 3, 4, 5), 5, 0.025, "obf") == pytest.approx(expected, abs=2e-4)
+
+
+def test_pocock_matches_published_lan_demets_table():
+    expected = [2.4380, 2.4268, 2.4101, 2.3966, 2.3859]
+    assert z_bounds((1, 2, 3, 4, 5), 5, 0.025, "pocock") == pytest.approx(expected, abs=2e-4)
+
+
+@pytest.mark.parametrize("spending", ["obf", "pocock", "linear", "hsd:-4"])
+def test_exact_alpha_spent_on_guard_schedule(spending):
+    looks = tuple(range(6, 41))
+    c = z_bounds(looks, 40, 0.05, spending)
+    assert sum(crossing_probability(looks, c)) == pytest.approx(0.05, abs=1e-5)
+    assert spend(spending, 0.05, 1.0) == pytest.approx(0.05)
+
+
+def test_spending_is_much_less_conservative_than_bonferroni():
+    looks = tuple(range(6, 41))
+    old = t_critical(looks, 40, 0.05 / 20, "bonferroni", bonferroni_looks=35)
+    new = t_critical(looks, 40, 0.05, "obf")
+    assert new < old / 2
+
+
+def _sequential_pass_rate(theta, spending, trials, seed, noise=None):
+    rng = np.random.default_rng(seed)
+    passes = 0
+    for _ in range(trials):
+        eps = rng.normal(0, 0.05, 40) if noise is None else noise(rng)
+        values = np.log1p(theta) + eps
+        test = SequentialTest(0.05, 0.05, 35, 1, 6, 40, spending=spending)
+        test.add(values[:6])
+        i = 6
+        while test.state == "CONTINUE" and i < 40:
+            test.add(values[i : i + 1])
+            i += 1
+        passes += test.state == "PASS"
+    return passes / trials
+
+
+@pytest.mark.parametrize("spending", ["obf", "pocock"])
+def test_type_i_error_at_delta_with_student_t_conversion(spending):
+    # 4000 trials: binomial SE about 0.0034, so 0.05 + 3 SE allows MC error only.
+    rate = _sequential_pass_rate(0.05, spending, 4000, 7101)
+    print(f"type_i_{spending}=" + json.dumps({"seed": 7101, "trials": 4000, "rate": rate}))
+    assert rate <= 0.05 + 3 * math.sqrt(0.05 * 0.95 / 4000)
+
+
+def test_type_i_error_under_heavy_tails():
+    def heavy(rng):
+        return rng.standard_t(3, 40) * 0.05 / math.sqrt(3)
+
+    rate = _sequential_pass_rate(0.05, "obf", 3000, 7102, heavy)
+    print("type_i_heavy_t3=" + json.dumps({"seed": 7102, "trials": 3000, "rate": rate}))
+    assert rate <= 0.05 + 3 * math.sqrt(0.05 * 0.95 / 3000)
+
+
+def test_sequential_records_look_sizes_and_repeated_bounds():
+    test = SequentialTest(0.05, 0.05, 35, 1, 6, 40)
+    test.add(draws(0.0, 6))
+    test.add(draws(0.0, 1, seed=9))
+    assert test.look_sizes == [6, 7]
+    summary = test.summary()
+    expected = stats_interval_reference(test.d, test.t_crit * test.inflation)
+    assert (summary.lower, summary.upper) == pytest.approx(expected)
+
+
+def stats_interval_reference(d, t_crit):
+    se = np.std(d, ddof=1) / np.sqrt(len(d))
+    return np.expm1(d.mean() - t_crit * se), np.expm1(d.mean() + t_crit * se)
+
+
+def test_unknown_spending_rejected():
+    with pytest.raises(ValueError):
+        SequentialTest(0.05, 0.05, 10, 1, 6, 60, spending="magic")
+    with pytest.raises(ValueError):
+        SequentialTest(0.05, 0.05, 10, 1, 6, 60, spending="hsd:abc")
+
+
+@pytest.mark.parametrize("spending", ["obf", "pocock"])
+def test_calibrated_type_i_error_large_sample(spending):
+    """100k independent null trials on the guard schedule: error <= alpha + 2 SE."""
+    from scipy.stats import norm as _norm
+
+    from app.boundaries import calibrated_alpha, regular_schedule, z_bounds
+
+    looks = regular_schedule(6, 40, 1)
+    level = calibrated_alpha(6, 40, 1, 0.05, spending)
+    assert level < 0.05  # the uncalibrated t conversion is anti-conservative here
+    c = np.asarray(z_bounds(looks, 40, level, spending))
+    crit = t.isf(_norm.sf(c), np.asarray(looks) - 1)
+    rng = np.random.default_rng(424242)
+    rejected = 0
+    trials = 100_000
+    for _ in range(4):
+        x = rng.standard_normal((trials // 4, 40))
+        sizes = np.asarray(looks)
+        s1, s2 = np.cumsum(x, 1)[:, sizes - 1], np.cumsum(x * x, 1)[:, sizes - 1]
+        mean = s1 / sizes
+        stat = mean / np.sqrt((s2 - sizes * mean**2) / (sizes - 1) / sizes)
+        rejected += int((stat > crit).any(1).sum())
+    rate = rejected / trials
+    print(f"calibrated_type_i_{spending}=" + json.dumps({"seed": 424242, "rate": rate}))
+    assert rate <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / trials)
+
+
+def test_ar1_inflation_only_widens_and_detects_dependence():
+    from app.stats import ar1_inflation, lag1_autocorr
+
+    rng = np.random.default_rng(31)
+    assert ar1_inflation(rng.normal(0, 1, 4)) == 1.0  # below min_n
+    trend = np.linspace(0, 1, 30)  # strongly dependent sequence
+    assert lag1_autocorr(trend) > 0.8
+    assert ar1_inflation(trend) > 2
+    alternating = np.array([1.0, -1.0] * 15)
+    assert lag1_autocorr(alternating) < 0
+    assert ar1_inflation(alternating) == 1.0  # negative rho never narrows
+    test = SequentialTest(0.05, 0.05, 35, 1, 6, 40, autocorr_adjust=False)
+    test.add(trend[:10] * 0.01)
+    assert test.inflation == 1.0
